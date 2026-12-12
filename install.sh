@@ -133,7 +133,134 @@ EOF_XR_SVC
 (crontab -l 2>/dev/null | grep -v "autolimit.sh"; echo "* * * * * /etc/thevincel/autolimit.sh") | crontab -
 (crontab -l 2>/dev/null | grep -v "autoheal.sh"; echo "*/5 * * * * /etc/thevincel/autoheal.sh") | crontab -
 systemctl daemon-reload
-systemctl enable --now badvpn-udpgw ws-vincel xray squid 2>/dev/null
+
+# Auto-configurar y encender TODOS los protocolos al instalar
+mkdir -p /etc/hysteria /etc/slowdns /usr/local/etc/xray
+
+# 1. Squid puerto 8080
+cat << 'EOF_SQ_BASE' > /etc/squid/squid.conf
+http_port 8080
+acl all src 0.0.0.0/0
+http_access allow all
+visible_hostname thevincel
+EOF_SQ_BASE
+
+# 2. SSL Stunnel puerto 443 -> 22
+cat << 'EOF_ST_BASE' > /etc/stunnel/stunnel.conf
+pid = /var/run/stunnel4/stunnel.pid
+cert = /etc/stunnel/stunnel.pem
+[ssh]
+accept = 443
+connect = 127.0.0.1:22
+EOF_ST_BASE
+sed -i 's/ENABLED=0/ENABLED=1/g' /etc/default/stunnel4 2>/dev/null
+
+# 3. Hysteria2 puerto 36712
+cat << 'EOF_HY_BASE' > /etc/hysteria/config.yaml
+listen: :36712
+tls:
+  cert: /etc/stunnel/stunnel.pem
+  key: /etc/stunnel/stunnel.pem
+auth:
+  type: password
+  password: thevincel2026
+EOF_HY_BASE
+
+cat << 'EOF_HY_SVC' > /etc/systemd/system/hysteria-server.service
+[Unit]
+Description=Hysteria2 By The Vincel
+After=network.target
+[Service]
+ExecStart=/usr/local/bin/hysteria server -c /etc/hysteria/config.yaml
+Restart=always
+[Install]
+WantedBy=multi-user.target
+EOF_HY_SVC
+
+# 4. SlowDNS / HCR DNS puerto 5300
+[[ ! -f /etc/slowdns/server.key ]] && /usr/local/bin/dnstt-server -gen-key -privkey-file /etc/slowdns/server.key -pubkey-file /etc/slowdns/server.pub 2>/dev/null
+cat << 'EOF_DNS_SVC' > /etc/systemd/system/dnstt-server.service
+[Unit]
+Description=SlowDNS By The Vincel
+After=network.target
+[Service]
+ExecStart=/usr/local/bin/dnstt-server -udp :5300 -privkey-file /etc/slowdns/server.key https://thevincel.com 127.0.0.1:22
+Restart=always
+[Install]
+WantedBy=multi-user.target
+EOF_DNS_SVC
+
+# 5. Xray XHTTP / PRHTTP puerto 10002 & CloudFront WS puerto 2082
+cat << 'EOF_XH_CFG' > /usr/local/etc/xray/xhttp.json
+{
+  "inbounds": [{"port": 10002, "protocol": "vless", "settings": {"clients": [], "decryption": "none"}, "streamSettings": {"network": "xhttp", "xhttpSettings": {"path": "/xhttp"}}}],
+  "outbounds": [{"protocol": "freedom"}]
+}
+EOF_XH_CFG
+
+cat << 'EOF_XH_SVC' > /etc/systemd/system/xray-xhttp.service
+[Unit]
+Description=Xray XHTTP By The Vincel
+After=network.target
+[Service]
+ExecStart=/usr/local/bin/xray run -config /usr/local/etc/xray/xhttp.json
+Restart=always
+[Install]
+WantedBy=multi-user.target
+EOF_XH_SVC
+
+# 6. CloudFront / WebSocket puerto 2082
+cat << 'EOF_CF_PY' > /etc/thevincel/cf_proxy.py
+import socket, threading, select
+s = socket.socket(socket.AF_INET, socket.SOCK_STREAM)
+s.setsockopt(socket.SOL_SOCKET, socket.SO_REUSEADDR, 1)
+s.bind(('0.0.0.0', 2082))
+s.listen(500)
+def h(c):
+    try:
+        d = c.recv(4096)
+        if not d: c.close(); return
+        c.sendall(b"HTTP/1.1 101 Switching Protocols\r\nUpgrade: websocket\r\nConnection: Upgrade\r\n\r\n")
+        r = socket.create_connection(('127.0.0.1', 22))
+        while True:
+            rd, _, _ = select.select([c, r], [], [])
+            if c in rd:
+                x = c.recv(4096)
+                if not x: break
+                r.sendall(x)
+            if r in rd:
+                x = r.recv(4096)
+                if not x: break
+                c.sendall(x)
+    except: pass
+    finally:
+        try: c.close()
+        except: pass
+while True:
+    cl, _ = s.accept()
+    threading.Thread(target=h, args=(cl,), daemon=True).start()
+EOF_CF_PY
+
+cat << 'EOF_CF_SVC' > /etc/systemd/system/vincel-cf.service
+[Unit]
+Description=CloudFront WS By The Vincel
+After=network.target
+[Service]
+ExecStart=/usr/bin/python3 /etc/thevincel/cf_proxy.py
+Restart=always
+[Install]
+WantedBy=multi-user.target
+EOF_CF_SVC
+
+# Liberar puerto 80 si Apache/Nginx lo ocupa y encender TODOS los servicios
+systemctl stop apache2 nginx 2>/dev/null
+systemctl disable apache2 nginx 2>/dev/null
+systemctl daemon-reload
+for s in ssh stunnel4 badvpn-udpgw ws-vincel xray xray-xhttp hysteria-server dnstt-server squid vincel-cf; do
+    systemctl enable --now "$s" >/dev/null 2>&1
+    systemctl restart "$s" >/dev/null 2>&1
+done
+
 
 echo -e "${C_YELLOW}[5/5] Finalizando instalacion...${C_RESET}"
 echo -e "\n${C_GREEN}╔══════════════════════════════════════════════════╗${C_RESET}"
