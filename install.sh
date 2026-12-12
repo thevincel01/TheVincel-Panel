@@ -135,7 +135,7 @@ EOF_XR_SVC
 systemctl daemon-reload
 
 # Auto-configurar y encender TODOS los protocolos al instalar
-mkdir -p /etc/hysteria /etc/slowdns /usr/local/etc/xray
+mkdir -p /var/run/stunnel4 /etc/hysteria /etc/slowdns /usr/local/etc/xray /etc/squid
 
 # 1. Squid puerto 8080
 cat << 'EOF_SQ_BASE' > /etc/squid/squid.conf
