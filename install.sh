@@ -22,7 +22,7 @@ killall -9 apt apt-get dpkg 2>/dev/null
 rm -f /var/lib/apt/lists/lock /var/cache/apt/archives/lock /var/lib/dpkg/lock* 2>/dev/null
 dpkg --configure -a >/dev/null 2>&1
 apt-get update -y >/dev/null 2>&1
-apt-get install -y curl wget jq qrencode python3 python3-pip net-tools ufw iptables-persistent screen cron stunnel4 openssl squid unzip zip p7zip-full wireguard wireguard-tools openvpn sslh nmap lynis tcpdump rkhunter fail2ban dropbear privoxy dante-server tor cmake build-essential git >/dev/null 2>&1
+for pkg in curl wget jq qrencode python3 python3-pip net-tools ufw iptables-persistent screen cron stunnel4 openssl squid unzip zip p7zip-full wireguard wireguard-tools openvpn sslh nmap lynis tcpdump rkhunter fail2ban dropbear privoxy dante-server tor cmake build-essential git; do apt-get install -y "$pkg" >/dev/null 2>&1; done
 
 echo -e "${C_YELLOW}[2/5] Instalando nucleo y modulos By: The Vincel...${C_RESET}"
 mkdir -p /etc/thevincel /etc/thevincel/limits /var/log/thevincel /usr/local/etc/xray /etc/hysteria /etc/slowdns /etc/stunnel
