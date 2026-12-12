@@ -1,0 +1,260 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <!-- Google tag (gtag.js) -->
+    <script async src="https://www.googletagmanager.com/gtag/js?id=G-1RSGEH3YG0"></script>
+    <script>
+        window.dataLayer = window.dataLayer || [];
+        function gtag(){dataLayer.push(arguments);}
+        gtag('js', new Date());
+
+        gtag('config', 'G-1RSGEH3YG0');
+    </script>
+
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>dnstt DNS Tunnel: VPN Configuration</title>
+    <style>
+        body {
+            font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, Arial, sans-serif;
+            max-width: 1200px;
+            margin: 0 auto;
+            padding: 20px;
+            background: #f8f9fa;
+        }
+        .container {
+            background: white;
+            padding: 30px;
+            border-radius: 8px;
+            box-shadow: 0 2px 10px rgba(0,0,0,0.1);
+        }
+        h1 {
+            color: #2c3e50;
+            border-bottom: 3px solid #3498db;
+            padding-bottom: 10px;
+        }
+        .platform-section {
+            margin: 30px 0;
+            padding: 20px;
+            background: #f8f9fa;
+            border-radius: 6px;
+            border-left: 4px solid #3498db;
+        }
+        .download-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(300px, 1fr));
+            gap: 15px;
+            margin-top: 15px;
+        }
+        .download-item {
+            background: white;
+            padding: 15px;
+            border-radius: 6px;
+            border: 1px solid #dee2e6;
+            transition: transform 0.2s, box-shadow 0.2s;
+        }
+        .download-item:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 4px 12px rgba(0,0,0,0.15);
+        }
+        .download-link {
+            display: block;
+            color: #2c3e50;
+            text-decoration: none;
+            font-weight: 500;
+            margin-bottom: 8px;
+        }
+        .download-link:hover {
+            color: #3498db;
+        }
+        .file-info {
+            font-size: 0.9em;
+            color: #6c757d;
+        }
+        .checksum-section {
+            background: #e8f4f8;
+            padding: 20px;
+            border-radius: 6px;
+            margin: 30px 0;
+        }
+        .verification-code {
+            background: #2c3e50;
+            color: #ecf0f1;
+            padding: 15px;
+            border-radius: 4px;
+            font-family: 'Monaco', 'Menlo', 'Ubuntu Mono', monospace;
+            font-size: 0.9em;
+            overflow-x: auto;
+            margin: 10px 0;
+        }
+        .warning {
+            background: #fff3cd;
+            border: 1px solid #ffeaa7;
+            color: #856404;
+            padding: 15px;
+            border-radius: 6px;
+            margin: 20px 0;
+        }
+        .github-section {
+            background: #f8f9fa;
+            border: 2px solid #28a745;
+            border-radius: 8px;
+            padding: 25px;
+            margin: 30px 0;
+            text-align: center;
+        }
+        .github-button {
+            display: inline-block;
+            background: #28a745;
+            color: white;
+            text-decoration: none;
+            padding: 12px 30px;
+            border-radius: 6px;
+            font-weight: 600;
+            font-size: 1.1em;
+            margin: 10px;
+            transition: background-color 0.3s;
+        }
+        .github-button:hover {
+            background: #218838;
+            color: white;
+        }
+        .footer {
+            margin-top: 40px;
+            padding-top: 20px;
+            border-top: 1px solid #dee2e6;
+            color: #6c757d;
+            font-size: 0.9em;
+        }
+    </style>
+</head>
+<body>
+<div class="container">
+    <h1>🚀 dnstt DNS Tunnel: VPN Configuration</h1>
+
+    <p>Precompiled binaries for <strong>dnstt</strong> - DNS tunnel with DoH/DoT support.</p>
+    <p>For more information, check the main project: <a href="https://www.bamsoftware.com/software/dnstt/">https://www.bamsoftware.com/software/dnstt/</a></p>
+
+    <div class="github-section">
+        <h2>🚀 Easy Server Deployment</h2>
+        <p>For automated server setup and management, use our deployment script!</p>
+        <p>The script provides one-click installation, interactive configuration, and easy management for dnstt servers.</p>
+        <a href="https://github.com/bugfloyd/dnstt-deploy" class="github-button">📖 View Setup Guide on GitHub</a>
+        <div style="margin-top: 15px;">
+            <strong>Quick Install:</strong>
+            <div class="verification-code">
+                <pre>bash &lt;(curl -Ls https://raw.githubusercontent.com/bugfloyd/dnstt-deploy/main/dnstt-deploy.sh)</pre>
+            </div>
+        </div>
+    </div>
+
+    <div class="platform-section">
+        <h2>🐧 Linux</h2>
+        <div class="download-grid">
+            <div class="download-item">
+                <a href="dnstt-client-linux-amd64" class="download-link">Client - Linux x64</a>
+                <div class="file-info">Intel/AMD 64-bit processors</div>
+            </div>
+            <div class="download-item">
+                <a href="dnstt-client-linux-arm64" class="download-link">Client - Linux ARM64</a>
+                <div class="file-info">ARM 64-bit (Raspberry Pi 4, AWS Graviton)</div>
+            </div>
+            <div class="download-item">
+                <a href="dnstt-server-linux-amd64" class="download-link">Server - Linux x64</a>
+                <div class="file-info">Intel/AMD 64-bit processors</div>
+            </div>
+            <div class="download-item">
+                <a href="dnstt-server-linux-arm64" class="download-link">Server - Linux ARM64</a>
+                <div class="file-info">ARM 64-bit processors</div>
+            </div>
+        </div>
+    </div>
+
+    <div class="platform-section">
+        <h2>🪟 Windows</h2>
+        <div class="download-grid">
+            <div class="download-item">
+                <a href="dnstt-client-windows-amd64.exe" class="download-link">Client - Windows x64</a>
+                <div class="file-info">Intel/AMD 64-bit processors</div>
+            </div>
+            <div class="download-item">
+                <a href="dnstt-client-windows-386.exe" class="download-link">Client - Windows x86</a>
+                <div class="file-info">32-bit processors (legacy)</div>
+            </div>
+            <div class="download-item">
+                <a href="dnstt-server-windows-amd64.exe" class="download-link">Server - Windows x64</a>
+                <div class="file-info">Intel/AMD 64-bit processors</div>
+            </div>
+        </div>
+    </div>
+
+    <div class="platform-section">
+        <h2>🍎 macOS</h2>
+        <div class="download-grid">
+            <div class="download-item">
+                <a href="dnstt-client-darwin-amd64" class="download-link">Client - macOS Intel</a>
+                <div class="file-info">Intel-based Macs</div>
+            </div>
+            <div class="download-item">
+                <a href="dnstt-client-darwin-arm64" class="download-link">Client - macOS Apple Silicon</a>
+                <div class="file-info">M1, M2, M3 processors</div>
+            </div>
+            <div class="download-item">
+                <a href="dnstt-server-darwin-amd64" class="download-link">Server - macOS Intel</a>
+                <div class="file-info">Intel-based Macs</div>
+            </div>
+            <div class="download-item">
+                <a href="dnstt-server-darwin-arm64" class="download-link">Server - macOS Apple Silicon</a>
+                <div class="file-info">M1, M2, M3 processors</div>
+            </div>
+        </div>
+    </div>
+
+    <div class="warning">
+        <strong>⚠️ Security Notice:</strong> Verify file integrity using the checksums below before running any downloaded binary.
+    </div>
+
+    <div class="checksum-section">
+        <h2>🔐 File Verification</h2>
+        <p>Verify file integrity before use:</p>
+
+        <div class="download-grid">
+            <div class="download-item">
+                <a href="SHA256SUMS" class="download-link">SHA256SUMS</a>
+                <div class="file-info">Recommended verification file</div>
+            </div>
+            <div class="download-item">
+                <a href="SHA1SUMS" class="download-link">SHA1SUMS</a>
+                <div class="file-info">Alternative verification file</div>
+            </div>
+            <div class="download-item">
+                <a href="MD5SUMS" class="download-link">MD5SUMS</a>
+                <div class="file-info">Legacy verification file</div>
+            </div>
+        </div>
+
+        <h3>Verification Commands:</h3>
+        <div class="verification-code">
+            <pre>
+# Download checksum file and verify all binaries:
+wget https://dnstt-server-client.s3.amazonaws.com/SHA256SUMS
+sha256sum -c SHA256SUMS
+
+# Or verify a single file:
+sha256sum dnstt-client-linux-amd64
+# Compare output with corresponding line in SHA256SUMS
+            </pre>
+        </div>
+    </div>
+
+    <div class="footer">
+        <p><strong>Original Project:</strong> <a href="https://www.bamsoftware.com/software/dnstt/">https://www.bamsoftware.com/software/dnstt/</a></p>
+        <p><strong>Author:</strong> David Fifield &lt;david@bamsoftware.com&gt;</p>
+        <p><strong>Release:</strong> <a href="https://x.com/bugfloyd">bugfloyd</a></p>
+        <p><strong>One-Click deployment Git repository:</strong> <a href="https://github.com/bugfloyd/dnstt-deploy">bugfloyd/dnstt-deploy</a></p>
+        <p><strong>License:</strong> CC0 1.0 Universal (Public Domain)</p>
+        <p><strong>Notice:</strong> These are unofficial precompiled binaries provided for convenience. No warranty provided.</p>
+    </div>
+</div>
+</body>
+</html>
