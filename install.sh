@@ -17,22 +17,6 @@ echo -e "${C_CYAN}║     INSTALADOR OFICIAL - BY: THE VINCEL PRO      ║${C_RE
 echo -e "${C_CYAN}║     Arquitectura Detectada: ${C_GREEN}$ARCH_RAW [$ARCH]${C_CYAN}        ║${C_RESET}"
 echo -e "${C_CYAN}╚══════════════════════════════════════════════════╝${C_RESET}\n"
 
-VPS_IP=$(curl -s4 --max-time 5 api.ipify.org || hostname -I | awk '{print $1}')
-echo -e "${C_YELLOW}IP de este servidor: ${C_GREEN}${VPS_IP}${C_RESET}\n"
-read -p "  Ingresa tu SERIAL / LICENCIA para instalar: " USER_LIC
-USER_LIC=$(echo "$USER_LIC" | tr -d ' \r\n')
-LINE_LIC=$(curl -sL --max-time 8 "${RAW}/licencias.txt" | grep -E "^${USER_LIC}\|" | head -n 1)
-
-[[ -z "$LINE_LIC" ]] && { echo -e "\n${C_RED}[ACCESO DENEGADO] Serial invalido.${C_RESET}\n"; exit 1; }
-ALW_IP=$(echo "$LINE_LIC" | cut -d'|' -f2)
-EXP_D=$(echo "$LINE_LIC" | cut -d'|' -f3)
-[[ "$ALW_IP" != "ANY" && "$ALW_IP" != "$VPS_IP" ]] && { echo -e "\n${C_RED}[ACCESO DENEGADO] Serial de otra IP [$ALW_IP].${C_RESET}\n"; exit 1; }
-[[ "$(date +%Y-%m-%d)" > "$EXP_D" ]] && { echo -e "\n${C_RED}[ACCESO DENEGADO] Serial vencido [$EXP_D].${C_RESET}\n"; exit 1; }
-
-mkdir -p /etc/thevincel /etc/thevincel/limits /var/log/thevincel /usr/local/etc/xray /etc/hysteria /etc/slowdns /etc/stunnel /etc/squid /var/run/stunnel4
-echo "$USER_LIC" > /etc/thevincel/license.key
-echo -e "${C_GREEN}[OK] Licencia verificada [Valida hasta: $EXP_D].${C_RESET}\n"
-
 echo -e "${C_YELLOW}[1/5] Instalando dependencias...${C_RESET}"
 export DEBIAN_FRONTEND=noninteractive
 systemctl stop unattended-upgrades 2>/dev/null
@@ -40,9 +24,11 @@ killall -9 apt apt-get dpkg 2>/dev/null
 rm -f /var/lib/apt/lists/lock /var/cache/apt/archives/lock /var/lib/dpkg/lock* 2>/dev/null
 dpkg --configure -a >/dev/null 2>&1
 apt-get update -y >/dev/null 2>&1
-for pkg in curl wget jq qrencode python3 python3-pip net-tools ufw iptables-persistent screen cron stunnel4 openssl squid unzip zip p7zip-full wireguard wireguard-tools openvpn sslh nmap lynis tcpdump rkhunter fail2ban dropbear privoxy dante-server tor cmake build-essential git; do
-    apt-get install -y "$pkg" >/dev/null 2>&1
+for pkg in curl wget jq qrencode python3 net-tools ufw iptables-persistent screen cron stunnel4 openssl squid unzip zip wireguard wireguard-tools openvpn sslh fail2ban dropbear privoxy dante-server; do
+    echo -ne "\r  -> Instalando: $pkg          "
+    apt-get install -y -o Dpkg::Options::="--force-confdef" -o Dpkg::Options::="--force-confold" "$pkg" >/dev/null 2>&1
 done
+echo ""
 
 echo -e "${C_YELLOW}[2/5] Instalando nucleo By: The Vincel...${C_RESET}"
 touch /etc/thevincel/users.db /etc/thevincel/paused.list
