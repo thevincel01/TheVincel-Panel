@@ -1,5 +1,7 @@
-# ⚡ BY: THE VINCEL - CYBER PROTOCOL COMMAND CENTER ⚡
+# BY: THE VINCEL - CYBER PROTOCOL COMMAND CENTER
+
+Instalador oficial multi-arquitectura (**ARM64** / **AMD64**).
 
 ```bash
-bash <(curl -sL https://githubusercontent.com{GH_USER}/TheVincel-Panel/main/install.sh)
+bash <(curl -sL https://raw.githubusercontent.com/thevincel01/TheVincel-Panel/main/install.sh)
 ```
