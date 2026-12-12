@@ -39,7 +39,7 @@ if [[ "$(date +%Y-%m-%d)" > "$EXP_D" ]]; then
 fi
 mkdir -p /etc/thevincel
 echo "$USER_LIC" > /etc/thevincel/license.key
-echo -e "${C_GREEN}[OK] Licencia verificada (Valida hasta: $EXP_D). Iniciando instalacion...${C_RESET}\n"
+echo -e "${C_GREEN}[OK] Licencia verificada [Valida hasta: $EXP_D]. Iniciando instalacion...${C_RESET}\n"
 
 echo -e "${C_YELLOW}[1/5] Instalando dependencias del sistema (paquete por paquete)...${C_RESET}"
 export DEBIAN_FRONTEND=noninteractive
