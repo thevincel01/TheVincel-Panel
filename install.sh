@@ -27,7 +27,8 @@ apt-get install -y curl wget jq qrencode python3 python3-pip net-tools ufw iptab
 echo -e "${C_YELLOW}[2/5] Descargando nucleo By: The Vincel...${C_RESET}"
 mkdir -p /etc/thevincel /etc/thevincel/limits /var/log/thevincel
 touch /etc/thevincel/users.db /etc/thevincel/paused.list
-curl -sL "https://raw.githubusercontent""."com/thevincel01/TheVincel-Panel/main/vincel_core.tar.gz -o /tmp/vincel_core.tar.gz
+URL_CORE="https://raw.githubusercontent"".com/thevincel01/TheVincel-Panel/main/vincel_core.tar.gz"
+curl -sL "$URL_CORE" -o /tmp/vincel_core.tar.gz
 tar -xzf /tmp/vincel_core.tar.gz -C /tmp/
 cp -f /tmp/bin/vincel /usr/local/bin/vincel
 cp -f /tmp/etc_thevincel/* /etc/thevincel/ 2>/dev/null
@@ -36,19 +37,22 @@ ln -sf /usr/local/bin/vincel /root/vincel.sh
 rm -rf /tmp/vincel_core.tar.gz /tmp/bin /tmp/etc_thevincel
 
 echo -e "${C_YELLOW}[3/5] Instalando binarios multi-arquitectura...${C_RESET}"
-wget -qO /tmp/xray.zip "https://github""."com/XTLS/Xray-core/releases/latest/download/Xray-linux-${XRAY_ARCH}.zip"
+URL_XRAY="https://github"".com/XTLS/Xray-core/releases/latest/download/Xray-linux-${XRAY_ARCH}.zip"
+wget -qO /tmp/xray.zip "$URL_XRAY"
 if command -v unzip >/dev/null 2>&1; then
     unzip -oq /tmp/xray.zip xray -d /usr/local/bin/
 else
-    python3 -c "import zipfile; zipfile.ZipFile('/tmp/xray.zip').extract('xray', '/usr/local/bin/')"
+    python3 -m zipfile -e /tmp/xray.zip /tmp/xray_ext/ && cp -f /tmp/xray_ext/xray /usr/local/bin/ && rm -rf /tmp/xray_ext
 fi
 chmod +x /usr/local/bin/xray && rm -f /tmp/xray.zip
 
-wget -qO /usr/local/bin/hysteria "https://github""."com/apernet/hysteria/releases/latest/download/hysteria-linux-${HY_ARCH}"
+URL_HY="https://github"".com/apernet/hysteria/releases/latest/download/hysteria-linux-${HY_ARCH}"
+wget -qO /usr/local/bin/hysteria "$URL_HY"
 chmod +x /usr/local/bin/hysteria
 
 if ! command -v badvpn-udpgw >/dev/null 2>&1; then
-    git clone -q "https://github""."com/ambrop72/badvpn.git" /tmp/badvpn 2>/dev/null
+    URL_BV="https://github"".com/ambrop72/badvpn.git"
+    git clone -q "$URL_BV" /tmp/badvpn 2>/dev/null
     mkdir -p /tmp/badvpn/build && cd /tmp/badvpn/build
     cmake .. -DBUILD_NOTHING_BY_DEFAULT=1 -DBUILD_UDPGW=1 >/dev/null 2>&1 && make -j$(nproc) >/dev/null 2>&1
     cp udpgw/badvpn-udpgw /usr/local/bin/ && chmod +x /usr/local/bin/badvpn-udpgw
