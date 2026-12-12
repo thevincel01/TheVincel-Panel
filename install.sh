@@ -140,7 +140,6 @@ mkdir -p /etc/hysteria /etc/slowdns /usr/local/etc/xray
 # 1. Squid puerto 8080
 cat << 'EOF_SQ_BASE' > /etc/squid/squid.conf
 http_port 8080
-acl all src 0.0.0.0/0
 http_access allow all
 visible_hostname thevincel
 EOF_SQ_BASE
