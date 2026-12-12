@@ -30,7 +30,7 @@ fi
 ALW_IP=$(echo "$LINE_LIC" | cut -d'|' -f2)
 EXP_D=$(echo "$LINE_LIC" | cut -d'|' -f3)
 if [[ "$ALW_IP" != "ANY" && "$ALW_IP" != "$VPS_IP" ]]; then
-    echo -e "\n${C_RED}[ACCESO DENEGADO] Este serial esta vinculado a otra IP ($ALW_IP).${C_RESET}\n"
+    echo -e "\n${C_RED}[ACCESO DENEGADO] Este serial esta vinculado a otra IP [$ALW_IP].${C_RESET}\n"
     exit 1
 fi
 if [[ "$(date +%Y-%m-%d)" > "$EXP_D" ]]; then
