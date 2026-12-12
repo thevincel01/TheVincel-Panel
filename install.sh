@@ -12,7 +12,7 @@ esac
 
 echo -e "${C_CYAN}╔══════════════════════════════════════════════════╗${C_RESET}"
 echo -e "${C_CYAN}║     INSTALADOR COMPLETO - BY: THE VINCEL PRO     ║${C_RESET}"
-echo -e "${C_CYAN}║     Arquitectura Detectada: ${C_GREEN}$ARCH_RAW ($ARCH)${C_CYAN}        ║${C_RESET}"
+echo -e "${C_CYAN}║     Arquitectura Detectada: ${C_GREEN}$ARCH_RAW [$ARCH]${C_CYAN}        ║${C_RESET}"
 echo -e "${C_CYAN}╚══════════════════════════════════════════════════╝${C_RESET}\n"
 
 echo -e "${C_YELLOW}[1/5] Instalando dependencias y servicios base del sistema...${C_RESET}"
@@ -27,8 +27,7 @@ apt-get install -y curl wget jq qrencode python3 python3-pip net-tools ufw iptab
 echo -e "${C_YELLOW}[2/5] Instalando nucleo y modulos By: The Vincel...${C_RESET}"
 mkdir -p /etc/thevincel /etc/thevincel/limits /var/log/thevincel /usr/local/etc/xray /etc/hysteria /etc/slowdns /etc/stunnel
 touch /etc/thevincel/users.db /etc/thevincel/paused.list
-URL_CORE="https://raw.githubusercontent""."com/thevincel01/TheVincel-Panel/main/vincel_core.tar.gz"
-curl -sL "$URL_CORE" -o /tmp/vincel_core.tar.gz
+curl -sL "https://raw.githubusercontent.com/thevincel01/TheVincel-Panel/main/vincel_core.tar.gz" -o /tmp/vincel_core.tar.gz
 tar -xzf /tmp/vincel_core.tar.gz -C /tmp/
 cp -f /tmp/bin/vincel /usr/local/bin/vincel
 cp -f /tmp/etc_thevincel/* /etc/thevincel/ 2>/dev/null
@@ -36,51 +35,40 @@ chmod +x /usr/local/bin/vincel /etc/thevincel/*.sh 2>/dev/null
 ln -sf /usr/local/bin/vincel /root/vincel.sh
 rm -rf /tmp/vincel_core.tar.gz /tmp/bin /tmp/etc_thevincel
 
-echo -e "${C_YELLOW}[3/5] Descargando todos los binarios multi-arquitectura ($ARCH)...${C_RESET}"
-GH="https://github""."com
-
-# 1. Xray Core
-wget -qO /tmp/xray.zip "${GH}/XTLS/Xray-core/releases/latest/download/Xray-linux-${XRAY_ARCH}.zip"
+echo -e "${C_YELLOW}[3/5] Descargando todos los binarios multi-arquitectura [$ARCH]...${C_RESET}"
+wget -qO /tmp/xray.zip "https://github.com/XTLS/Xray-core/releases/latest/download/Xray-linux-${XRAY_ARCH}.zip"
 python3 -m zipfile -e /tmp/xray.zip /tmp/xray_ext/ 2>/dev/null && cp -f /tmp/xray_ext/xray /usr/local/bin/ && rm -rf /tmp/xray_ext /tmp/xray.zip
 
-# 2. Hysteria 2
-wget -qO /usr/local/bin/hysteria "${GH}/apernet/hysteria/releases/latest/download/hysteria-linux-${HY_ARCH}"
+wget -qO /usr/local/bin/hysteria "https://github.com/apernet/hysteria/releases/latest/download/hysteria-linux-${HY_ARCH}"
 
-# 3. Snell v4
 wget -qO /tmp/snell.zip "https://nssurge.com{SNELL_ARCH}.zip"
 python3 -m zipfile -e /tmp/snell.zip /tmp/snell_ext/ 2>/dev/null && cp -f /tmp/snell_ext/snell-server /usr/local/bin/ && rm -rf /tmp/snell_ext /tmp/snell.zip
 
-# 4. Brook
-BROOK_URL=$(curl -sL "${GH}/txthinking/brook/releases/latest" | grep -oE "/txthinking/brook/releases/download/[^\"]+brook_linux_${GO_ARCH}" | head -n 1)
-[[ -n "$BROOK_URL" ]] && wget -qO /usr/local/bin/brook "${GH}${BROOK_URL}"
+BROOK_URL=$(curl -sL "https://github.com/txthinking/brook/releases/latest" | grep -oE "/txthinking/brook/releases/download/[^\"]+brook_linux_${GO_ARCH}" | head -n 1)
+[[ -n "$BROOK_URL" ]] && wget -qO /usr/local/bin/brook "https://github.com${BROOK_URL}"
 
-# 5. Chisel
-CHISEL_URL=$(curl -sL "${GH}/jpillora/chisel/releases/latest" | grep -oE "/jpillora/chisel/releases/download/[^\"]+linux_${GO_ARCH}\.gz" | head -n 1)
+CHISEL_URL=$(curl -sL "https://github.com/jpillora/chisel/releases/latest" | grep -oE "/jpillora/chisel/releases/download/[^\"]+linux_${GO_ARCH}\.gz" | head -n 1)
 if [[ -n "$CHISEL_URL" ]]; then
-    wget -qO /tmp/chisel.gz "${GH}${CHISEL_URL}" && gunzip -f /tmp/chisel.gz && mv -f /tmp/chisel /usr/local/bin/chisel
+    wget -qO /tmp/chisel.gz "https://github.com${CHISEL_URL}" && gunzip -f /tmp/chisel.gz && mv -f /tmp/chisel /usr/local/bin/chisel
 fi
 
-# 6. GOST v3
-GOST_URL=$(curl -sL "${GH}/go-gost/gost/releases/latest" | grep -oE "/go-gost/gost/releases/download/[^\"]+linux_${GO_ARCH}\.tar\.gz" | head -n 1)
+GOST_URL=$(curl -sL "https://github.com/go-gost/gost/releases/latest" | grep -oE "/go-gost/gost/releases/download/[^\"]+linux_${GO_ARCH}\.tar\.gz" | head -n 1)
 if [[ -n "$GOST_URL" ]]; then
-    wget -qO /tmp/gost.tar.gz "${GH}${GOST_URL}" && tar -xzf /tmp/gost.tar.gz -C /tmp/ gost 2>/dev/null && mv -f /tmp/gost /usr/local/bin/gost && rm -f /tmp/gost.tar.gz
+    wget -qO /tmp/gost.tar.gz "https://github.com${GOST_URL}" && tar -xzf /tmp/gost.tar.gz -C /tmp/ gost 2>/dev/null && mv -f /tmp/gost /usr/local/bin/gost && rm -f /tmp/gost.tar.gz
 fi
 
-# 7. WGCF & Wireproxy (WARP)
-WGCF_URL=$(curl -sL "${GH}/ViRb3/wgcf/releases/latest" | grep -oE "/ViRb3/wgcf/releases/download/[^\"]+linux_${GO_ARCH}" | head -n 1)
-[[ -n "$WGCF_URL" ]] && wget -qO /usr/local/bin/wgcf "${GH}${WGCF_URL}"
+WGCF_URL=$(curl -sL "https://github.com/ViRb3/wgcf/releases/latest" | grep -oE "/ViRb3/wgcf/releases/download/[^\"]+linux_${GO_ARCH}" | head -n 1)
+[[ -n "$WGCF_URL" ]] && wget -qO /usr/local/bin/wgcf "https://github.com${WGCF_URL}"
 
-WP_URL=$(curl -sL "${GH}/pufferffish/wireproxy/releases/latest" | grep -oE "/pufferffish/wireproxy/releases/download/[^\"]+linux_${GO_ARCH}\.tar\.gz" | head -n 1)
+WP_URL=$(curl -sL "https://github.com/pufferffish/wireproxy/releases/latest" | grep -oE "/pufferffish/wireproxy/releases/download/[^\"]+linux_${GO_ARCH}\.tar\.gz" | head -n 1)
 if [[ -n "$WP_URL" ]]; then
-    wget -qO /tmp/wp.tar.gz "${GH}${WP_URL}" && tar -xzf /tmp/wp.tar.gz -C /usr/local/bin/ wireproxy 2>/dev/null && rm -f /tmp/wp.tar.gz
+    wget -qO /tmp/wp.tar.gz "https://github.com${WP_URL}" && tar -xzf /tmp/wp.tar.gz -C /usr/local/bin/ wireproxy 2>/dev/null && rm -f /tmp/wp.tar.gz
 fi
 
-# 8. SlowDNS (dnstt-server)
 wget -qO /usr/local/bin/dnstt-server "https://dnstt.network{GO_ARCH}" 2>/dev/null
 
-# 9. BadVPN UDPGW
 if ! command -v badvpn-udpgw >/dev/null 2>&1; then
-    git clone -q "${GH}/ambrop72/badvpn.git" /tmp/badvpn 2>/dev/null
+    git clone -q "https://github.com/ambrop72/badvpn.git" /tmp/badvpn 2>/dev/null
     mkdir -p /tmp/badvpn/build && cd /tmp/badvpn/build
     cmake .. -DBUILD_NOTHING_BY_DEFAULT=1 -DBUILD_UDPGW=1 >/dev/null 2>&1 && make -j$(nproc) >/dev/null 2>&1
     cp udpgw/badvpn-udpgw /usr/local/bin/
@@ -89,14 +77,11 @@ fi
 
 chmod +x /usr/local/bin/* 2>/dev/null
 
-echo -e "${C_YELLOW}[4/5] Configurando certificados, servicios systemd y cronjobs...${C_RESET}"
+echo -e "${C_YELLOW}[4/5] Configurando servicios systemd y cronjobs...${C_RESET}"
 systemctl stop systemd-resolved 2>/dev/null
 printf "nameserver 1.1.1.1\nnameserver 8.8.8.8\n" > /etc/resolv.conf
-
-# Certificado SSL base
 openssl req -new -x509 -days 3650 -nodes -out /etc/stunnel/stunnel.pem -keyout /etc/stunnel/stunnel.pem -subj "/C=US/ST=State/L=City/O=TheVincel/CN=thevincel.com" >/dev/null 2>&1
 
-# Servicio BadVPN
 cat << 'EOF_BV' > /etc/systemd/system/badvpn-udpgw.service
 [Unit]
 Description=BadVPN UDPGW By The Vincel
@@ -108,7 +93,6 @@ Restart=always
 WantedBy=multi-user.target
 EOF_BV
 
-# Servicio WebSocket Python (BHTTP / 101)
 cat << 'EOF_WS_PY' > /etc/thevincel/ws_proxy.py
 import socket, threading, select
 LISTEN_PORT = 80
@@ -155,7 +139,6 @@ Restart=always
 WantedBy=multi-user.target
 EOF_WS_SVC
 
-# Servicio Xray Base
 cat << 'EOF_XR_CFG' > /usr/local/etc/xray/config.json
 {
   "inbounds": [{"port": 10001, "protocol": "vless", "settings": {"clients": [], "decryption": "none"}, "streamSettings": {"network": "ws", "wsSettings": {"path": "/vincel"}}}],
