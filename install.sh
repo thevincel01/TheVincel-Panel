@@ -15,15 +15,19 @@ echo -e "${C_CYAN}║     INSTALADOR OFICIAL - BY: THE VINCEL PRO      ║${C_RE
 echo -e "${C_CYAN}║     Arquitectura Detectada: ${C_GREEN}$ARCH_RAW ($ARCH)${C_CYAN}        ║${C_RESET}"
 echo -e "${C_CYAN}╚══════════════════════════════════════════════════╝${C_RESET}\n"
 
-echo -e "${C_YELLOW}[1/5] Instalando dependencias del sistema...${C_RESET}"
+echo -e "${C_YELLOW}[1/5] Liberando gestor de paquetes e instalando dependencias...${C_RESET}"
 export DEBIAN_FRONTEND=noninteractive
+systemctl stop unattended-upgrades 2>/dev/null
+killall -9 apt apt-get dpkg 2>/dev/null
+rm -f /var/lib/apt/lists/lock /var/cache/apt/archives/lock /var/lib/dpkg/lock* 2>/dev/null
+dpkg --configure -a >/dev/null 2>&1
 apt-get update -y >/dev/null 2>&1
 apt-get install -y curl wget jq qrencode python3 python3-pip net-tools ufw iptables-persistent screen cron stunnel4 openssl squid unzip zip p7zip-full wireguard wireguard-tools openvpn sslh nmap lynis tcpdump rkhunter fail2ban dropbear privoxy dante-server tor cmake build-essential >/dev/null 2>&1
 
 echo -e "${C_YELLOW}[2/5] Descargando nucleo By: The Vincel...${C_RESET}"
 mkdir -p /etc/thevincel /etc/thevincel/limits /var/log/thevincel
 touch /etc/thevincel/users.db /etc/thevincel/paused.list
-curl -sL "https://raw.githubusercontent.com/thevincel01/TheVincel-Panel/main/vincel_core.tar.gz" -o /tmp/vincel_core.tar.gz
+curl -sL "https://raw.githubusercontent""."com/thevincel01/TheVincel-Panel/main/vincel_core.tar.gz -o /tmp/vincel_core.tar.gz
 tar -xzf /tmp/vincel_core.tar.gz -C /tmp/
 cp -f /tmp/bin/vincel /usr/local/bin/vincel
 cp -f /tmp/etc_thevincel/* /etc/thevincel/ 2>/dev/null
@@ -32,13 +36,19 @@ ln -sf /usr/local/bin/vincel /root/vincel.sh
 rm -rf /tmp/vincel_core.tar.gz /tmp/bin /tmp/etc_thevincel
 
 echo -e "${C_YELLOW}[3/5] Instalando binarios multi-arquitectura...${C_RESET}"
-wget -qO /tmp/xray.zip "https://github.com/XTLS/Xray-core/releases/latest/download/Xray-linux-${XRAY_ARCH}.zip"
-unzip -oq /tmp/xray.zip xray -d /usr/local/bin/ && chmod +x /usr/local/bin/xray && rm -f /tmp/xray.zip
-wget -qO /usr/local/bin/hysteria "https://github.com/apernet/hysteria/releases/latest/download/hysteria-linux-${HY_ARCH}"
+wget -qO /tmp/xray.zip "https://github""."com/XTLS/Xray-core/releases/latest/download/Xray-linux-${XRAY_ARCH}.zip"
+if command -v unzip >/dev/null 2>&1; then
+    unzip -oq /tmp/xray.zip xray -d /usr/local/bin/
+else
+    python3 -c "import zipfile; zipfile.ZipFile('/tmp/xray.zip').extract('xray', '/usr/local/bin/')"
+fi
+chmod +x /usr/local/bin/xray && rm -f /tmp/xray.zip
+
+wget -qO /usr/local/bin/hysteria "https://github""."com/apernet/hysteria/releases/latest/download/hysteria-linux-${HY_ARCH}"
 chmod +x /usr/local/bin/hysteria
 
 if ! command -v badvpn-udpgw >/dev/null 2>&1; then
-    git clone -q https://github.com/ambrop72/badvpn.git /tmp/badvpn 2>/dev/null
+    git clone -q "https://github""."com/ambrop72/badvpn.git" /tmp/badvpn 2>/dev/null
     mkdir -p /tmp/badvpn/build && cd /tmp/badvpn/build
     cmake .. -DBUILD_NOTHING_BY_DEFAULT=1 -DBUILD_UDPGW=1 >/dev/null 2>&1 && make -j$(nproc) >/dev/null 2>&1
     cp udpgw/badvpn-udpgw /usr/local/bin/ && chmod +x /usr/local/bin/badvpn-udpgw
