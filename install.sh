@@ -17,6 +17,29 @@ echo -e "${C_CYAN}║     INSTALADOR OFICIAL - BY: THE VINCEL PRO      ║${C_RE
 echo -e "${C_CYAN}║     Arquitectura Detectada: ${C_GREEN}$ARCH_RAW [$ARCH]${C_CYAN}        ║${C_RESET}"
 echo -e "${C_CYAN}╚══════════════════════════════════════════════════╝${C_RESET}\n"
 
+VPS_IP=$(curl -s4 --max-time 5 api.ipify.org || hostname -I | awk '{print $1}')
+echo -e "${C_YELLOW}IP de este servidor: ${C_GREEN}${VPS_IP}${C_RESET}\n"
+read -p "  Ingresa tu SERIAL / LICENCIA para instalar: " USER_LIC
+USER_LIC=$(echo "$USER_LIC" | tr -d ' \r\n')
+LINE_LIC=$(curl -sL --max-time 8 "${RAW}/licencias.txt" | grep -E "^${USER_LIC}\|" | head -n 1)
+if [[ -z "$LINE_LIC" ]]; then
+    echo -e "\n${C_RED}[ACCESO DENEGADO] Serial invalido.${C_RESET}\n"
+    exit 1
+fi
+ALW_IP=$(echo "$LINE_LIC" | cut -d'|' -f2)
+EXP_D=$(echo "$LINE_LIC" | cut -d'|' -f3)
+if [[ "$ALW_IP" != "ANY" && "$ALW_IP" != "$VPS_IP" ]]; then
+    echo -e "\n${C_RED}[ACCESO DENEGADO] Serial vinculado a otra IP: $ALW_IP${C_RESET}\n"
+    exit 1
+fi
+if [[ "$(date +%Y-%m-%d)" > "$EXP_D" ]]; then
+    echo -e "\n${C_RED}[ACCESO DENEGADO] Serial vencido: $EXP_D${C_RESET}\n"
+    exit 1
+fi
+mkdir -p /etc/thevincel
+echo "$USER_LIC" > /etc/thevincel/license.key
+echo -e "${C_GREEN}[OK] Licencia verificada. Valida hasta: $EXP_D${C_RESET}\n"
+
 echo -e "${C_YELLOW}[1/5] Instalando dependencias...${C_RESET}"
 export DEBIAN_FRONTEND=noninteractive
 systemctl stop unattended-upgrades 2>/dev/null
