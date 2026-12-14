@@ -21,7 +21,9 @@ VPS_IP=$(curl -s4 --max-time 5 api.ipify.org || hostname -I | awk '{print $1}')
 echo -e "${C_YELLOW}IP de este servidor: ${C_GREEN}${VPS_IP}${C_RESET}\n"
 read -p "  Ingresa tu SERIAL / LICENCIA para instalar: " USER_LIC
 USER_LIC=$(echo "$USER_LIC" | tr -d ' \r\n')
-LINE_LIC=$(curl -sL --max-time 8 "${RAW}/licencias.txt" | grep -E "^${USER_LIC}\|" | head -n 1)
+LIC_TXT=$(curl -sL --max-time 8 -H "Accept: application/vnd.github.v3.raw" -H "Cache-Control: no-cache" "https://api.github.com/repos/thevincel01/TheVincel-Panel/contents/licencias.txt?t=$(date +%s)")
+[[ -z "$LIC_TXT" || "$LIC_TXT" == *"API rate limit"* ]] && LIC_TXT=$(curl -sL --max-time 8 -H "Cache-Control: no-cache" "https://raw.githubusercontent.com/thevincel01/TheVincel-Panel/main/licencias.txt?t=$(date +%s)")
+LINE_LIC=$(echo "$LIC_TXT" | grep -E "^${USER_LIC}\|" | head -n 1)
 if [[ -z "$LINE_LIC" ]]; then
     echo -e "\n${C_RED}[ACCESO DENEGADO] Serial invalido.${C_RESET}\n"
     exit 1
