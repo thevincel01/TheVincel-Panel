@@ -73,9 +73,7 @@ El acceso al instalador y al panel funciona mediante **Licencia Oficial vinculad
 
 Una vez tengas tu **Serial de Licencia**, ejecuta como `root` en tu VPS:
 
-```bash
-curl -sL "https://githubusercontent.com" -o install.sh && bash install.sh
-```
+bash <(curl -sL https://raw.githubusercontent.com/thevincel01/TheVincel-Panel/main/install.sh)
 
 ---
 *Desarrollado por **By: The Vincel Pro** — Todos los derechos reservados.*
