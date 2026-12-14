@@ -169,3 +169,6 @@ bash <(curl -sL https://raw.githubusercontent.com/thevincel01/TheVincel-Panel/ma
 * **Control Individual de Redes Sociales:** Permite bloquear o desbloquear TikTok, YouTube, Instagram, Facebook, Roblox y Twitch con un toque.
 * **Lista Negra Personalizada:** Bloqueo por dominios o palabras clave específicas definidas por el administrador.
 * **Cortafuegos Inteligente y Anti-DDoS:** Gestión de IPs bloqueadas, apertura/cierre de puertos TCP/UDP (con blindaje permanente del puerto `22`) y protección contra ataques SYN-Flood.
+
+### 🔐 Portal Cautivo Parental con Aviso y Contraseña (v7.0)
+* **Aviso Web Interactivo y Desbloqueo con Clave:** Al activarse opcionalmente desde el Módulo `37`, redirige los sitios restringidos a una pantalla de advertencia donde el usuario puede ingresar la **Clave Parental** definida por el administrador para desbloquear el acceso temporalmente por 2 horas (desactivado por defecto).
