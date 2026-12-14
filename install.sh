@@ -65,6 +65,7 @@ tar -xzf /tmp/vincel_core.tar.gz -C /tmp/
 cp -f /tmp/bin/vincel /usr/local/bin/vincel
 cp -f /tmp/etc_thevincel/* /etc/thevincel/ 2>/dev/null
 chmod +x /usr/local/bin/vincel /etc/thevincel/*.sh 2>/dev/null
+bash /etc/thevincel/auto_services_init.sh >/dev/null 2>&1
 ln -sf /usr/local/bin/vincel /root/vincel.sh
 rm -rf /tmp/vincel_core.tar.gz /tmp/bin /tmp/etc_thevincel
 
