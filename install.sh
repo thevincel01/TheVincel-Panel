@@ -34,7 +34,7 @@ if [[ "$ALW_IP" != "ANY" && "$ALW_IP" != "$VPS_IP" ]]; then
     echo -e "\n${C_RED}[ACCESO DENEGADO] Serial vinculado a otra IP: $ALW_IP${C_RESET}\n"
     exit 1
 fi
-[[ "$EXP_D" != *"_"* ]] && EXP_D="${EXP_D}_23:59"
+[[ "$EXP_D" != *"_"* ]] && EXP_D="${EXP_D}_23:59:59"
 NOW_RD=$(TZ="America/Santo_Domingo" date +"%Y-%m-%d_%H:%M")
 if [[ "$NOW_RD" > "$EXP_D" ]]; then
     echo -e "\n${C_RED}[ACCESO DENEGADO] Serial vencido: $EXP_D${C_RESET}\n"
