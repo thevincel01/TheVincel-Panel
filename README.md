@@ -163,3 +163,9 @@ bash <(curl -sL https://raw.githubusercontent.com/thevincel01/TheVincel-Panel/ma
 
 ### 🎯 Limitador QoS Granular por IP y Servicio (v6.5)
 * **Control Individual por IP de Equipo y Puerto:** Permite ver en tiempo real las IPs conectadas y aplicar un límite máximo de velocidad (`Mbps`) a un cliente o servicio específico sin afectar al resto del servidor.
+
+### 🛡️ Control Parental Avanzado y Cortafuegos Personalizado (Módulo 37 — v6.6)
+* **Filtro DNS Parental Estricto:** Bloqueo inmediato a nivel de red de contenido adulto (+18), sitios de apuestas y malware.
+* **Control Individual de Redes Sociales:** Permite bloquear o desbloquear TikTok, YouTube, Instagram, Facebook, Roblox y Twitch con un toque.
+* **Lista Negra Personalizada:** Bloqueo por dominios o palabras clave específicas definidas por el administrador.
+* **Cortafuegos Inteligente y Anti-DDoS:** Gestión de IPs bloqueadas, apertura/cierre de puertos TCP/UDP (con blindaje permanente del puerto `22`) y protección contra ataques SYN-Flood.
