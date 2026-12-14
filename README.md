@@ -1,126 +1,50 @@
-![The Vincel Pro](banner.png)
+# ⚡ THE VINCEL PRO (v6.3) — Panel Multi-Protocolo & Ecosistema Comercial
 
-# ⚡ THE VINCEL PRO — CYBER PROTOCOL COMMAND CENTER ⚡
+![Version](https://shields.io)
+![Arch](https://shields.io)
+![OS](https://shields.io)
 
-**The Vincel Pro** es un panel de administración integral y automatizado diseñado para gestionar servidores VPS de alto rendimiento en las industrias de telecomunicaciones, tunneling y redes VPN. 
-
-Construido con una arquitectura multi-plataforma de última generación, permite desplegar y controlar múltiples protocolos simultáneamente desde una interfaz de terminal limpia, rápida y segura.
-
----
-
-### 🚀 Características Principales
-
-* **🌐 Compatibilidad Multi-Arquitectura Real:** Detección e instalación nativa automática tanto para servidores **ARM64** (Oracle Cloud, AWS Graviton) como para **AMD64 / x86_64** (DigitalOcean, Vultr, Linode, Contabo, Google Cloud).
-* **⚡ Despliegue Instantáneo ("Zero-Config"):** Al finalizar la instalación, todos los protocolos esenciales arrancan encendidos y configurados automáticamente.
-* **📊 Telemetría en Tiempo Real:** Monitoreo visual en vivo del consumo de RAM, carga de CPU, dirección IP pública, arquitectura del sistema y estado (`[ON]` / `[OFF]`) de cada servicio.
-* **🛡️ Seguridad y Auto-Recuperación:** Incluye tareas programadas (`autoheal` y `autolimit`) que vigilan los servicios activos y controlan el límite de conexiones por usuario.
+**The Vincel Pro** es una solución integral de administración de servidores VPN/Proxy y gestión comercial automatizada, diseñada con soporte nativo para arquitecturas **ARM64 (Oracle Cloud Ampere / Raspberry Pi)** y **AMD64 (x86_64)**.
 
 ---
 
-### 🛠️ Protocolos y Servicios Incluidos
+## 🚀 Novedades y Módulos Incluidos (v6.3)
 
-El panel integra en un solo lugar las tecnologías más demandadas del mercado:
+### 🔌 Protocolos de Conexión Multi-Core (35 Módulos)
+* **SSH & Dropbear:** Túneles SSH tradicionales de alta velocidad con control de límites y expiración.
+* **SSL / Stunnel4 & WebSocket 101 (BHTTP / CloudFront):** Encapsulamiento TLS y soporte para CDN.
+* **Xray Core (VLESS / Trojan / Shadowsocks / XHTTP):** Configuración automática con generación de enlaces listos para importar.
+* **VMess + WebSocket (Módulo 27):** Servidor independiente con generación instantánea de enlaces Base64 (`vmess://`).
+* **SSH-UDP / ZIVPN Server (Módulo 27):** Servidor UDP nativo optimizado para *HTTP Custom (UDP Request)* y *ZIVPN*.
+* **NaiveProxy HTTP/2 TLS & ShadowTLS v3 (Módulo 27):** Tráfico enmascarado bajo TLS 1.3 para evadir inspección profunda de paquetes (DPI).
+* **Sing-Box Multi-Core (Módulo 27):** Motor unificado compatible con *NekoBox* y *Hiddify*.
+* **Redes Avanzadas (Módulo 35):**
+  * **VPN WireGuard (`wg0`)** con creación de clientes y **código QR en terminal**.
+  * **Cloudflare WARP Proxy (`127.0.0.1:40000`)** para desbloqueo de contenido y protección de IP.
+  * **Túnel SlowDNS (`dnstt` Puerto 53/5300 UDP)** con generación de llave pública.
+  * **Certificados SSL Reales Gratuitos** mediante *Certbot / Let's Encrypt*.
 
-| Protocolo / Servicio | Descripción y Función |
-| :--- | :--- |
-| **SSH / Dropbear** | Conexión segura estándar y ligera para túneles tradicionales. |
-| **SSL / Stunnel4** | Encriptación TLS/SSL lista en puerto 443 con certificados auto-generados. |
-| **BHTTP / WebSocket (101)** | Respuesta `HTTP 101 Switching Protocols` nativa en Python de alta concurrencia. |
-| **CloudFront WS** | Soporte dedicado para conexiones mediante CDN y cabeceras personalizadas. |
-| **V2Ray / Xray Core** | Soporte para **VLESS + WebSocket** con generación de enlaces y códigos QR. |
-| **PRHTTP / XHTTP** | Transporte moderno XHTTP de Xray Core para máxima evasión de bloqueos. |
-| **Hysteria 2** | Protocolo UDP ultrarrápido de baja latencia ideal para redes móviles. |
-| **SlowDNS (HCR / DNSTT)** | Túnel DNS funcional para conexiones sin saldo o redes restringidas. |
-| **UDP / BadVPN (UDPGW)** | Reenvío UDP en puerto 7300 optimizado para juegos en línea y llamadas VoIP. |
-| **Squid Proxy** | Proxy HTTP/HTTPS abierto y preconfigurado para tráfico directo. |
-| **Herramientas Extra** | Soporte integrado para **WireGuard**, **OpenVPN**, **WARP (wgcf/wireproxy)**, **GOST**, **Snell v4**, **Brook** y **Chisel**. |
+### 🛠️ Gestión Inteligente del Servidor
+* **Auto-Asignador de Puertos Libres (`Auto-FreePort`):** Detecta conflictos de puertos en tiempo real y asigna puertos disponibles automáticamente sin errores de arranque.
+* **Gestor de Servicios en Vivo (Módulo 32):** Visualización `[ON / OFF]`, inicio y detención masiva con barra de progreso (`%`), cambio de puertos en caliente y **blindaje permanente del SSH (`:22`)**.
+* **Mapa de Puertos Reales y Credenciales (Módulo 33):** Auditoría en tiempo real de todos los puertos TCP/UDP activos y rutas de conexión.
+* **Servidor FTP Seguro Aislado (Módulo 28):** Gestión de cuentas `vsftpd` con aislamiento `chroot` por usuario.
+* **Suite de Herramientas & Seguridad (Módulos 29, 30 y 31):** Hosting directo de payloads (`.hc`, `.ehi`, `.npvt`), escáner de subdominios CDN/SNI, Speedtest real, verificador de IP limpia/Blacklist, Google BBR, Escudo Anti-Torrent, Fail2Ban Pro y Watchdog 24/7.
+* **Actualización Remota & Backup en Nube (Módulos 25 y 26):** Actualización con 1 clic sin perder usuarios y respaldos automáticos enviados a Telegram.
+* **Desinstalador Seguro con Doble Confirmación (Módulo 34):** Permite desinstalar servicios individuales o limpiar el panel completo de forma segura.
 
----
-
-### 🎛️ Módulos de Administración
-
-1. **Gestión de Protocolos (`ON / OFF`):** Enciende, apaga o reinicia cualquier servicio con un solo número.
-2. **Control de Usuarios y Límites:** Crea cuentas con fecha de expiración, límite de dispositivos simultáneos y bloqueo automático al vencer.
-3. **Gestor de Puertos:** Abre o cierra puertos en el firewall de manera rápida y sin conflictos.
-4. **Optimización y Backups:** Limpieza de caché RAM, ajuste de DNS (`1.1.1.1` / `8.8.8.8`) y respaldo de base de datos de usuarios.
-
----
-
-### 💻 Requisitos del Sistema
-
-* **Sistema Operativo:** Ubuntu `20.04` / `22.04` / `24.04` LTS o Debian `11` / `12` (instalación limpia recomendada).
-* **Arquitectura:** `aarch64` (ARM64) o `x86_64` (AMD64).
-* **Permisos:** Acceso `root`.
+### 💳 Ecosistema Comercial y Licenciamiento 24/7
+* **Control de Licencias Blindado:** Auto-amarre por IP única (`Auto-Bind`), expiración exacta por fecha, hora y segundos (`America/Santo_Domingo`) y contador regresivo en vivo.
+* **Bots de Venta y Revendedores (Telegram & WhatsApp):** Tienda automatizada con aprobación de pagos en 1 clic, **sistema de revendedores con saldo prepagado** y alertas automáticas de vencimiento.
 
 ---
 
-### 💳 Planes y Licencias Oficiales
+## 📥 Instalación Rápida (Usuario `root`)
 
-El acceso al instalador y al panel funciona mediante **Licencia Oficial vinculada a la IP de tu VPS**:
-
-* 🗓 **Plan 1 Semana (7 días):** `$2 USD`
-* 🗓 **Plan 15 Días:** `$5 USD`
-* 🗓 **Plan 20 Días:** `$10 USD`
-* 🗓 **Plan 30 Días:** `$15 USD`
-* ♾️ **Plan Tiempo Ilimitado (Vitalicio):** `$30 USD`
-
-> **¿Deseas adquirir tu licencia?**  
-> Adquiere tu serial de forma automatizada a través de nuestro Bot oficial en Telegram: **[Vincel03_bot](https://t.me/Vincel03_bot)**
-
----
-
-### 📥 Comando de Instalación Oficial
-
-Una vez tengas tu **Serial de Licencia**, ejecuta como `root` en tu VPS:
-
-bash <(curl -sL https://raw.githubusercontent.com/thevincel01/TheVincel-Panel/main/install.sh)
-
----
-*Desarrollado por **By: The Vincel Pro** — Todos los derechos reservados.*
-
-
-Instalador oficial multi-arquitectura (**ARM64** / **AMD64**).
+Ejecuta el siguiente comando en tu servidor **Ubuntu / Debian (ARM64 o AMD64)**:
 
 ```bash
-bash <(curl -sL https://raw.githubusercontent.com/thevincel01/TheVincel-Panel/main/install.sh)
+curl -sL "https://githubusercontent.com" -o install.sh && bash install.sh
 ```
-### 📸 Galería del Panel (Capturas Reales)
 
-#### 🎛️ Interfaz Principal y Monitoreo en Vivo
-
-| Panel Principal y Telemetría VPS | Vista Completa de los 23 Módulos |
-| :---: | :---: |
-| ![Panel Principal y Telemetría VPS](menu1.jpg) | ![Vista Completa de los 23 Módulos](menu18.jpg) |
-| **Monitor de Servicios y Usuarios Online** | **Monitor Detallado de RAM y CPU** |
-| ![Monitor de Servicios y Usuarios Online](menu9.jpg) | ![Monitor Detallado de RAM y CPU](menu20.jpg) |
-
-#### 🌐 Protocolos y Túneles Multi-Arquitectura
-
-| Centro de Control de Protocolos (18 ON) | Protocolos Avanzados (Reality / WG / TUIC / GOST) |
-| :---: | :---: |
-| ![Centro de Control de Protocolos](menu2.jpg) | ![Protocolos Avanzados](menu15.jpg) |
-| **Gestor PRHTTP / XHTTP (Xray)** | **Servidor Trojan y Shadowsocks (QR)** |
-| ![Gestor PRHTTP / XHTTP](menu7.jpg) | ![Servidor Trojan y Shadowsocks](menu8.jpg) |
-| **Servidores Proxy (Squid / SOCKS5 / WS 101)** | **Gestor de Cuentas Google Cloud Run** |
-| ![Servidores Proxy](menu11.jpg) | ![Gestor Google Cloud Run](menu6.jpg) |
-
-#### 👥 Administración de Usuarios, Límites y Herramientas PRO
-
-| Gestor de Cuentas, CloudFront y Bloqueos | Consumo y Límites en GB por Usuario |
-| :---: | :---: |
-| ![Gestor de Cuentas y Bloqueos](menu3.jpg) | ![Consumo y Límites en GB](menu17.jpg) |
-| **Herramientas PRO (Bot / SSL / Sub v2rayNG)** | **Gestor Universal de Puertos (TCP / UDP)** |
-| ![Herramientas PRO](menu10.jpg) | ![Gestor Universal de Puertos](menu4.jpg) |
-
-#### 🛡️ Ciberseguridad, Optimización y Control Total
-
-| Centro de Ciberseguridad y Auditoría | Maestro v4.0 (Payloads y Escudo Anti-DDoS) |
-| :---: | :---: |
-| ![Centro de Ciberseguridad](menu14.jpg) | ![Maestro v4.0](menu13.jpg) |
-| **Diagnóstico de Red, SNI/CDN y Speedtest** | **Optimización Google BBR y Auto-Expiración** |
-| ![Diagnóstico de Red](menu12.jpg) | ![Optimización BBR](menu5.jpg) |
-| **Control Total de Energía y Horarios** | **Reinicio Automático Programado del VPS** |
-| ![Control Total de Energía](menu16.jpg) | ![Reinicio Automático VPS](menu21.jpg) |
-| **Selector de DNS (Cloudflare / AdGuard)** | **Personalización Visual (Temas y Banners)** |
-| ![Selector de DNS](menu19.jpg) | ![Personalización Visual](menu22.jpg) |
-
+> **Nota:** Para adquirir una licencia oficial o saldo de revendedor, contacta a nuestro bot oficial en Telegram (**`@Vincel03_bot`**) o vía WhatsApp.
