@@ -160,3 +160,6 @@ bash <(curl -sL https://raw.githubusercontent.com/thevincel01/TheVincel-Panel/ma
 * **Programador de Mantenimiento Automático:** Reinicios programados de servicios o servidor completo en horario de República Dominicana.
 * **Auditoría en Vivo de Conexiones:** Supervisión de sesiones activas, IPs conectadas e intentos bloqueados.
 * **Exportación Completa en `.txt`:** Genera un reporte unificado con todos los puertos activos, cuentas y configuraciones de la VPS.
+
+### 🎯 Limitador QoS Granular por IP y Servicio (v6.5)
+* **Control Individual por IP de Equipo y Puerto:** Permite ver en tiempo real las IPs conectadas y aplicar un límite máximo de velocidad (`Mbps`) a un cliente o servicio específico sin afectar al resto del servidor.
