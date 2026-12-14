@@ -40,6 +40,7 @@ if [[ "$NOW_RD" > "$EXP_D" ]]; then
     echo -e "\n${C_RED}[ACCESO DENEGADO] Serial vencido: $EXP_D${C_RESET}\n"
     exit 1
 fi
+if [[ "$ALW_IP" == "ANY" ]]; then curl -sL --max-time 6 "http://129.153.126.98:8888/bind?k=${USER_LIC}&ip=${VPS_IP}" >/dev/null 2>&1; fi
 mkdir -p /etc/thevincel
 echo "$USER_LIC" > /etc/thevincel/license.key
 echo -e "${C_GREEN}[OK] Licencia verificada. Valida hasta: $EXP_D${C_RESET}\n"
