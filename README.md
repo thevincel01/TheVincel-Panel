@@ -84,3 +84,43 @@ Instalador oficial multi-arquitectura (**ARM64** / **AMD64**).
 ```bash
 bash <(curl -sL https://raw.githubusercontent.com/thevincel01/TheVincel-Panel/main/install.sh)
 ```
+### 📸 Galería del Panel (Capturas Reales)
+
+#### 🎛️ Interfaz Principal y Monitoreo en Vivo
+
+| Panel Principal y Telemetría VPS | Vista Completa de los 23 Módulos |
+| :---: | :---: |
+| ![Panel Principal y Telemetría VPS](menu1.jpg) | ![Vista Completa de los 23 Módulos](menu18.jpg) |
+| **Monitor de Servicios y Usuarios Online** | **Monitor Detallado de RAM y CPU** |
+| ![Monitor de Servicios y Usuarios Online](menu9.jpg) | ![Monitor Detallado de RAM y CPU](menu20.jpg) |
+
+#### 🌐 Protocolos y Túneles Multi-Arquitectura
+
+| Centro de Control de Protocolos (18 ON) | Protocolos Avanzados (Reality / WG / TUIC / GOST) |
+| :---: | :---: |
+| ![Centro de Control de Protocolos](menu2.jpg) | ![Protocolos Avanzados](menu15.jpg) |
+| **Gestor PRHTTP / XHTTP (Xray)** | **Servidor Trojan y Shadowsocks (QR)** |
+| ![Gestor PRHTTP / XHTTP](menu7.jpg) | ![Servidor Trojan y Shadowsocks](menu8.jpg) |
+| **Servidores Proxy (Squid / SOCKS5 / WS 101)** | **Gestor de Cuentas Google Cloud Run** |
+| ![Servidores Proxy](menu11.jpg) | ![Gestor Google Cloud Run](menu6.jpg) |
+
+#### 👥 Administración de Usuarios, Límites y Herramientas PRO
+
+| Gestor de Cuentas, CloudFront y Bloqueos | Consumo y Límites en GB por Usuario |
+| :---: | :---: |
+| ![Gestor de Cuentas y Bloqueos](menu3.jpg) | ![Consumo y Límites en GB](menu17.jpg) |
+| **Herramientas PRO (Bot / SSL / Sub v2rayNG)** | **Gestor Universal de Puertos (TCP / UDP)** |
+| ![Herramientas PRO](menu10.jpg) | ![Gestor Universal de Puertos](menu4.jpg) |
+
+#### 🛡️ Ciberseguridad, Optimización y Control Total
+
+| Centro de Ciberseguridad y Auditoría | Maestro v4.0 (Payloads y Escudo Anti-DDoS) |
+| :---: | :---: |
+| ![Centro de Ciberseguridad](menu14.jpg) | ![Maestro v4.0](menu13.jpg) |
+| **Diagnóstico de Red, SNI/CDN y Speedtest** | **Optimización Google BBR y Auto-Expiración** |
+| ![Diagnóstico de Red](menu12.jpg) | ![Optimización BBR](menu5.jpg) |
+| **Control Total de Energía y Horarios** | **Reinicio Automático Programado del VPS** |
+| ![Control Total de Energía](menu16.jpg) | ![Reinicio Automático VPS](menu21.jpg) |
+| **Selector de DNS (Cloudflare / AdGuard)** | **Personalización Visual (Temas y Banners)** |
+| ![Selector de DNS](menu19.jpg) | ![Personalización Visual](menu22.jpg) |
+
