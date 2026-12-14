@@ -154,3 +154,9 @@ bash <(curl -sL https://raw.githubusercontent.com/thevincel01/TheVincel-Panel/ma
 ### 💳 Ecosistema Comercial, Revendedores y Soporte 24/7
 * **Actualización Remota con 1 Clic (Módulo 25) y Backup Automático en Telegram (Módulo 26):** Actualiza el panel sin perder usuarios ni licencias y envía respaldos automáticos a la nube.
 * **Bots Oficiales de Venta y Revendedores (Telegram & WhatsApp):** Tienda automatizada con aprobación instantánea, **sistema de revendedores con saldo prepagado**, alertas automáticas de vencimiento en hora de República Dominicana (`America/Santo_Domingo`) y comando de actualización rápida integrado.
+
+### 📊 Control de Ancho de Banda QoS, Auditoría y Exportación (Módulo 36 — v6.4)
+* **Limitador de Ancho de Banda (`TC QoS`):** Control de velocidad máxima en `Mbps` para evitar saturación de red.
+* **Programador de Mantenimiento Automático:** Reinicios programados de servicios o servidor completo en horario de República Dominicana.
+* **Auditoría en Vivo de Conexiones:** Supervisión de sesiones activas, IPs conectadas e intentos bloqueados.
+* **Exportación Completa en `.txt`:** Genera un reporte unificado con todos los puertos activos, cuentas y configuraciones de la VPS.
