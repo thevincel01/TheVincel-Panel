@@ -198,3 +198,6 @@ bash <(curl -sL https://raw.githubusercontent.com/thevincel01/TheVincel-Panel/ma
 
 ### 🔍 Buscador Inteligente de Herramientas (`[99]` — v7.9)
 * **Búsqueda Instantánea por Palabra Clave:** Permite localizar cualquier módulo o protocolo de los 40 disponibles escribiendo palabras clave (`qr`, `cloudflare`, `puerto`, `udp`, `demo`, `swap`, etc.) y abrirlo directamente sin navegar por todo el menú.
+
+### 👆 Soporte Táctil Nativo en Terminal (`Touch Mode` — v8.0)
+* **Selección Directa al Tacto:** Permite pulsar con el dedo cualquier opción directamente en la pantalla de **Termux** o terminales SSH compatibles para abrirla al instante sin necesidad de abrir el teclado (manteniendo también la entrada clásica por número).
