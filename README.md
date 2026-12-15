@@ -176,3 +176,9 @@ bash <(curl -sL https://raw.githubusercontent.com/thevincel01/TheVincel-Panel/ma
 ### 🔒 Cadena Dedicada `VINCEL_PARENTAL` y Portal Web (`:8080` — v7.3)
 * **Filtro SNI sin Impacto en Túneles (`BHTTP / SSH / Xray`):** Bloqueo opcional de contenido +18/XXX gestionado mediante una cadena aislada en el firewall (`VINCEL_PARENTAL`), desactivado por defecto para garantizar navegación libre a todos los clientes.
 * **Portal Web Multihilo con Contraseña (`:8080`):** Interfaz web ligera con botones para **Activar Bloqueo** o **Desbloquear Acceso** al instante mediante clave personalizada, vaciando las reglas y la caché DNS en tiempo real.
+
+### ☁️ Túneles Cloudflare CDN, Puertos Espejo y Gaming Boost (Módulo 38 — v7.6)
+* **Túnel Cloudflare Gratuito Instantáneo (`TryCloudflare`):** Genera un subdominio HTTPS protegido por la red global de Cloudflare apuntando a cualquier servicio local sin abrir puertos externos.
+* **Soporte Cloudflare Zero Trust Token:** Permite conectar dominios propios con certificado CDN automático.
+* **Clonador de Puertos Espejo (`2052 / 2082 / 2086 / 2095`):** Redirige puertos compatibles con CDN hacia cualquier protocolo interno al instante.
+* **Optimización Baja Latencia Gaming & VoIP:** Ajuste de buffers TCP/UDP del kernel para reducir el ping en juegos móviles y llamadas.
