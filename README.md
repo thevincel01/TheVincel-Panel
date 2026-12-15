@@ -172,3 +172,7 @@ bash <(curl -sL https://raw.githubusercontent.com/thevincel01/TheVincel-Panel/ma
 
 ### 🔐 Portal Cautivo Parental con Aviso y Contraseña (v7.0)
 * **Aviso Web Interactivo y Desbloqueo con Clave:** Al activarse opcionalmente desde el Módulo `37`, redirige los sitios restringidos a una pantalla de advertencia donde el usuario puede ingresar la **Clave Parental** definida por el administrador para desbloquear el acceso temporalmente por 2 horas (desactivado por defecto).
+
+### 🔒 Cadena Dedicada `VINCEL_PARENTAL` y Portal Web (`:8080` — v7.3)
+* **Filtro SNI sin Impacto en Túneles (`BHTTP / SSH / Xray`):** Bloqueo opcional de contenido +18/XXX gestionado mediante una cadena aislada en el firewall (`VINCEL_PARENTAL`), desactivado por defecto para garantizar navegación libre a todos los clientes.
+* **Portal Web Multihilo con Contraseña (`:8080`):** Interfaz web ligera con botones para **Activar Bloqueo** o **Desbloquear Acceso** al instante mediante clave personalizada, vaciando las reglas y la caché DNS en tiempo real.
