@@ -224,3 +224,7 @@ bash <(curl -sL https://raw.githubusercontent.com/thevincel01/TheVincel-Panel/ma
 ### ☁️ Apertura Automática de Puertos en Oracle Cloud OCI (Módulo 46 — v12.4)
 * **Configuración Asistida de API Key:** Genera automáticamente el par de llaves RSA en el VPS y conecta con la API oficial de Oracle Cloud Infrastructure (`oci`).
 * **Apertura de Puertos con 1 Clic:** Localiza automáticamente la Security List de la VCN del servidor y abre todos los puertos (`1-65535 TCP/UDP`) o puertos individuales sin entrar al panel web de Oracle.
+
+### 🛡️ Gestión Avanzada de Reglas en Oracle Cloud OCI (Módulo 46 — v12.5)
+* **Limpieza Automática de Reglas Duplicadas:** Detecta y elimina con un toque (`[ D ]`) reglas repetidas en la Security List de Oracle Cloud para optimizar el límite de 50 reglas de entrada.
+* **Edición Directa de Puertos y Protocolos:** Permite modificar puertos individuales, rangos (`min-max`) y protocolos (`TCP` / `UDP`) existentes directamente desde el panel sin abrir la consola web de OCI.
