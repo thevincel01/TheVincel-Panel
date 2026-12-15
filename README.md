@@ -202,3 +202,7 @@ bash <(curl -sL https://raw.githubusercontent.com/thevincel01/TheVincel-Panel/ma
 ### 🛡️ Auto-Diagnóstico, Reparación Inteligente y Centinela 24/7 (Módulo 41 — v9.1)
 * **Diagnóstico y Auto-Reparación con 1 Clic:** Verifica la sintaxis de todos los scripts, permisos de ejecución, resolución DNS y estado de servicios críticos, restaurando cualquier caída al instante.
 * **Centinela Automático en Segundo Plano:** Supervisa el servidor cada 10 minutos, repara fallos de forma autónoma y envía alertas inmediatas a **Telegram** con fecha y hora de República Dominicana (`America/Santo_Domingo`).
+
+### 🌐 Enrutador WebSocket Multi-Path CDN (Módulo 42) y Escudo GeoIP (Módulo 43 — v9.2)
+* **WebSocket Multi-Path (`Nginx` — Módulo 42):** Enruta múltiples protocolos (`VMess`, `VLESS`) bajo un único puerto compatible con Cloudflare (`/vmess`, `/vless`).
+* **Control de Acceso GeoIP (`ipset` — Módulo 43):** Bloquea rangos masivos de escaneo internacional en el puerto SSH manteniendo libre el acceso de tus clientes.
