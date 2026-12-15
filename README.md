@@ -201,3 +201,6 @@ bash <(curl -sL https://raw.githubusercontent.com/thevincel01/TheVincel-Panel/ma
 
 ### 👆 Soporte Táctil Nativo en Terminal (`Touch Mode` — v8.0)
 * **Selección Directa al Tacto:** Permite pulsar con el dedo cualquier opción directamente en la pantalla de **Termux** o terminales SSH compatibles para abrirla al instante sin necesidad de abrir el teclado (manteniendo también la entrada clásica por número).
+
+### 📱 Control Táctil Universal en Todos los Submenús (v8.3)
+* **Navegación Táctil Global:** Extiende la detección de toques en pantalla (con filtro anti-scroll) a los **40 módulos**, submenús internos y pausas de confirmación, manteniendo el teclado nativo para ingresar usuarios, contraseñas o IPs.
