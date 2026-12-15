@@ -199,12 +199,6 @@ bash <(curl -sL https://raw.githubusercontent.com/thevincel01/TheVincel-Panel/ma
 ### 🔍 Buscador Inteligente de Herramientas (`[99]` — v7.9)
 * **Búsqueda Instantánea por Palabra Clave:** Permite localizar cualquier módulo o protocolo de los 40 disponibles escribiendo palabras clave (`qr`, `cloudflare`, `puerto`, `udp`, `demo`, `swap`, etc.) y abrirlo directamente sin navegar por todo el menú.
 
-### 👆 Soporte Táctil Nativo en Terminal (`Touch Mode` — v8.0)
-* **Selección Directa al Tacto:** Permite pulsar con el dedo cualquier opción directamente en la pantalla de **Termux** o terminales SSH compatibles para abrirla al instante sin necesidad de abrir el teclado (manteniendo también la entrada clásica por número).
-
-### 📱 Control Táctil Universal en Todos los Submenús (v8.3)
-* **Navegación Táctil Global:** Extiende la detección de toques en pantalla (con filtro anti-scroll) a los **40 módulos**, submenús internos y pausas de confirmación, manteniendo el teclado nativo para ingresar usuarios, contraseñas o IPs.
-
 ### 🛡️ Auto-Diagnóstico, Reparación Inteligente y Centinela 24/7 (Módulo 41 — v9.1)
 * **Diagnóstico y Auto-Reparación con 1 Clic:** Verifica la sintaxis de todos los scripts, permisos de ejecución, resolución DNS y estado de servicios críticos, restaurando cualquier caída al instante.
 * **Centinela Automático en Segundo Plano:** Supervisa el servidor cada 10 minutos, repara fallos de forma autónoma y envía alertas inmediatas a **Telegram** con fecha y hora de República Dominicana (`America/Santo_Domingo`).
