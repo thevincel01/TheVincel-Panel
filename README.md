@@ -195,3 +195,6 @@ bash <(curl -sL https://raw.githubusercontent.com/thevincel01/TheVincel-Panel/ma
 * **Subdominios Cloudflare vía API (`DDNS`):** Crea o actualiza registros `A` en tu dominio Cloudflare apuntando a la VPS con un clic.
 * **Gestor de Memoria Swap (2GB / 4GB):** Evita caídas por falta de RAM en servidores ligeros.
 * **System Doctor:** Reparador automático de bloqueos `apt/dpkg`, permisos y limpieza de almacenamiento.
+
+### 🔍 Buscador Inteligente de Herramientas (`[99]` — v7.9)
+* **Búsqueda Instantánea por Palabra Clave:** Permite localizar cualquier módulo o protocolo de los 40 disponibles escribiendo palabras clave (`qr`, `cloudflare`, `puerto`, `udp`, `demo`, `swap`, etc.) y abrirlo directamente sin navegar por todo el menú.
