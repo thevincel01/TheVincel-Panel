@@ -240,3 +240,7 @@ bash <(curl -sL https://raw.githubusercontent.com/thevincel01/TheVincel-Panel/ma
 * **Suite de Protocolos Avanzados (`Módulo 47` — v13.5):** Despliegue en 1 clic de **TUIC v5 (QUIC BBR)**, **Brook Protocol**, **AnyTLS (Anti-DPI TLS 1.3)** y **Mieru (Multiplexor TCP/UDP)** con gestor visual de cuentas (`QR`, `Editar`, `Regenerar Claves` y `Eliminar`) y auto-diagnóstico en vivo.
 * **Escudo Sandbox Pre-Ejecución (`Módulo 48` — v13.7):** Audita cada comando antes de ejecutarse para bloquear instrucciones dañinas o desconocidas que puedan afectar los servicios del panel, con historial interactivo con filtros (`Todos`, `Bloqueados`, `Aprobados`) y restauración de **Snapshots** en 1 segundo.
 * **Navegación Paginada Completa (`1–20` / `21–48` — v13.8):** Menú principal optimizado para pantallas móviles con auditoría de integridad en los **48 módulos** y buscador inteligente (`[ 99 ]`).
+
+### 🏭 Fábrica Universal de Scripts Sin Límites (Módulo 49 — v14.1)
+* **8 Arquitecturas Profesionales Listas para Crear:** Genera paneles CLI interactivos con banner y colores, instaladores multi-arquitectura (`arm64`/`amd64`) con barra `%`, bots de Telegram 24/7 con teclado de botones, APIs/webhooks, demonios `systemd`, dashboards web oscuros, monitores de auto-reparación o código libre sin límites.
+* **Inyección de 7 Bloques Modulares + Publicación Directa:** Añade funciones probadas a cualquier script, empaquétalo en `.tar.gz`, instálalo como comando global del sistema o publícalo en GitHub con 1 toque.
