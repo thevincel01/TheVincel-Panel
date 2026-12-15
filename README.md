@@ -189,3 +189,9 @@ bash <(curl -sL https://raw.githubusercontent.com/thevincel01/TheVincel-Panel/ma
 * **Creador de Cuentas Demo con Auto-Eliminación:** Genera usuarios de prueba (`1h`, `6h` o `24h`) que se eliminan automáticamente al expirar.
 * **Sincronizador Multi-Servidor (`Cluster Sync`):** Replica bases de datos de cuentas hacia servidores secundarios con un toque.
 * **Monitor de Salud 24/7 en Telegram:** Envía alertas automáticas si la memoria RAM o el almacenamiento superan el 85%.
+
+### 🛠️ Fábrica de Payloads, Cloudflare DDNS y System Doctor (Módulo 40 — v7.8)
+* **Fábrica de Payloads Instantánea:** Genera encabezados listos para *WebSocket 101*, *BHTTP* y *SSL Front-Inject* con SNI personalizado.
+* **Subdominios Cloudflare vía API (`DDNS`):** Crea o actualiza registros `A` en tu dominio Cloudflare apuntando a la VPS con un clic.
+* **Gestor de Memoria Swap (2GB / 4GB):** Evita caídas por falta de RAM en servidores ligeros.
+* **System Doctor:** Reparador automático de bloqueos `apt/dpkg`, permisos y limpieza de almacenamiento.
