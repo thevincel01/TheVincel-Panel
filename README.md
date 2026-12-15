@@ -231,3 +231,7 @@ bash <(curl -sL https://raw.githubusercontent.com/thevincel01/TheVincel-Panel/ma
 
 ### 🚀 Suite de Protocolos Avanzados Anti-Bloqueo (Módulo 47 — v12.6)
 * **Nuevos Núcleos Soportados (`arm64` / `amd64`):** Instalación automática en 1 clic de **TUIC v5 (QUIC BBR)**, **AnyTLS (Anti-DPI TLS 1.3)**, **Brook Protocol** y **Mieru (Multiplexor TCP/UDP)** con generación instantánea de enlaces de conexión.
+
+### 🛡️ Escudo Sandbox Pre-Ejecución y Protección de Integridad (Módulo 48 — v13.6)
+* **Auditoría Antes de Ejecutar:** Inspecciona cada comando antes de que tenga efecto, bloqueando comandos desconocidos o instrucciones que alteren archivos del núcleo, corten SSH, detengan los bots o rompan las reglas del firewall.
+* **Snapshots Automáticos:** Crea puntos de restauración instantáneos antes de autorizar cambios válidos en el sistema.
