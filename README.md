@@ -228,3 +228,6 @@ bash <(curl -sL https://raw.githubusercontent.com/thevincel01/TheVincel-Panel/ma
 ### 🛡️ Gestión Avanzada de Reglas en Oracle Cloud OCI (Módulo 46 — v12.5)
 * **Limpieza Automática de Reglas Duplicadas:** Detecta y elimina con un toque (`[ D ]`) reglas repetidas en la Security List de Oracle Cloud para optimizar el límite de 50 reglas de entrada.
 * **Edición Directa de Puertos y Protocolos:** Permite modificar puertos individuales, rangos (`min-max`) y protocolos (`TCP` / `UDP`) existentes directamente desde el panel sin abrir la consola web de OCI.
+
+### 🚀 Suite de Protocolos Avanzados Anti-Bloqueo (Módulo 47 — v12.6)
+* **Nuevos Núcleos Soportados (`arm64` / `amd64`):** Instalación automática en 1 clic de **TUIC v5 (QUIC BBR)**, **AnyTLS (Anti-DPI TLS 1.3)**, **Brook Protocol** y **Mieru (Multiplexor TCP/UDP)** con generación instantánea de enlaces de conexión.
