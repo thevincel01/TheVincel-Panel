@@ -247,3 +247,7 @@ bash <(curl -sL https://raw.githubusercontent.com/thevincel01/TheVincel-Panel/ma
 
 ### 🧠 Doctor IA de Diagnóstico Visual y Solución Inmediata (Módulo 50 — v15.0)
 * **Diagnóstico por Captura de Pantalla (`Telegram / Local` + `OCR / Gemini Vision`):** Permite enviar una captura de pantalla de cualquier error del servidor o del panel para leer el fallo en pantalla, cruzarlo con los logs reales (`journalctl`) y entregar el comando exacto de reparación listo para aplicar con 1 toque (`[ A ]`).
+
+### ⚡ Quantum Turbo BHTTP & SSH Sin Restricciones (Módulo 51 — v15.1)
+* **Aceleración Extrema de Red y Túneles:** Activa **TCP BBR + Queue FQ**, expande los buffers del kernel hasta **64 MB**, elimina reglas de limitación QoS en la interfaz, optimiza `sshd_config` (`Zero-Lag`, `UseDNS no`, `Compression no`, `MaxStartups 1000`) y desbloquea hasta **1,048,576 sockets simultáneos** para BHTTP y SSH.
+* **Historial Futurista de Telemetría:** Registra cada optimización con métricas antes/después, latencia en vivo y panel visual de historial.
