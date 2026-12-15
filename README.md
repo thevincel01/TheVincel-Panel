@@ -183,3 +183,9 @@ bash <(curl -sL https://raw.githubusercontent.com/thevincel01/TheVincel-Panel/ma
 * **Clonador de Puertos Espejo (`2052 / 2082 / 2086 / 2095`):** Redirige puertos compatibles con CDN hacia cualquier protocolo interno al instante.
 * **Optimización Baja Latencia Gaming & VoIP:** Ajuste de buffers TCP/UDP del kernel para reducir el ping en juegos móviles y llamadas.
 * **Túnel HTTPS Alternativo de Respaldo (`localhost.run`):** Generador instantáneo de subdominios públicos sin cuenta ni límites `429` para exponer servicios locales sin abrir puertos en el firewall externo.
+
+### 🚀 Suite Comercial: QR Builder, Demos, Cluster Sync y Alertas (Módulo 39 — v7.7)
+* **Generador de Enlaces VPN + Código QR:** Crea enlaces listos para importar (`VMess`, `VLESS`, `SSH`) con SNI personalizado y código QR en terminal.
+* **Creador de Cuentas Demo con Auto-Eliminación:** Genera usuarios de prueba (`1h`, `6h` o `24h`) que se eliminan automáticamente al expirar.
+* **Sincronizador Multi-Servidor (`Cluster Sync`):** Replica bases de datos de cuentas hacia servidores secundarios con un toque.
+* **Monitor de Salud 24/7 en Telegram:** Envía alertas automáticas si la memoria RAM o el almacenamiento superan el 85%.
