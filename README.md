@@ -182,3 +182,4 @@ bash <(curl -sL https://raw.githubusercontent.com/thevincel01/TheVincel-Panel/ma
 * **Soporte Cloudflare Zero Trust Token:** Permite conectar dominios propios con certificado CDN automático.
 * **Clonador de Puertos Espejo (`2052 / 2082 / 2086 / 2095`):** Redirige puertos compatibles con CDN hacia cualquier protocolo interno al instante.
 * **Optimización Baja Latencia Gaming & VoIP:** Ajuste de buffers TCP/UDP del kernel para reducir el ping en juegos móviles y llamadas.
+* **Túnel HTTPS Alternativo de Respaldo (`localhost.run`):** Generador instantáneo de subdominios públicos sin cuenta ni límites `429` para exponer servicios locales sin abrir puertos en el firewall externo.
