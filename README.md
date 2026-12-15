@@ -244,3 +244,6 @@ bash <(curl -sL https://raw.githubusercontent.com/thevincel01/TheVincel-Panel/ma
 ### 🏭 Fábrica Universal de Scripts Sin Límites (Módulo 49 — v14.1)
 * **8 Arquitecturas Profesionales Listas para Crear:** Genera paneles CLI interactivos con banner y colores, instaladores multi-arquitectura (`arm64`/`amd64`) con barra `%`, bots de Telegram 24/7 con teclado de botones, APIs/webhooks, demonios `systemd`, dashboards web oscuros, monitores de auto-reparación o código libre sin límites.
 * **Inyección de 7 Bloques Modulares + Publicación Directa:** Añade funciones probadas a cualquier script, empaquétalo en `.tar.gz`, instálalo como comando global del sistema o publícalo en GitHub con 1 toque.
+
+### 🧠 Doctor IA de Diagnóstico Visual y Solución Inmediata (Módulo 50 — v15.0)
+* **Diagnóstico por Captura de Pantalla (`Telegram / Local` + `OCR / Gemini Vision`):** Permite enviar una captura de pantalla de cualquier error del servidor o del panel para leer el fallo en pantalla, cruzarlo con los logs reales (`journalctl`) y entregar el comando exacto de reparación listo para aplicar con 1 toque (`[ A ]`).
