@@ -215,3 +215,8 @@ bash <(curl -sL https://raw.githubusercontent.com/thevincel01/TheVincel-Panel/ma
 ### 📦 Gestor de Binarios y Dependencias por Arquitectura (Módulo 45 — v12.1)
 * **Inventario Completo en Vivo:** Muestra todos los binarios (`Xray`, `Sing-Box`, `Cloudflared`, `DNSTT`, `BadVPN`) con su versión exacta y todas las dependencias del sistema instaladas.
 * **Actualización Individual o Masiva (`arm64` / `amd64`):** Detecta automáticamente la arquitectura del VPS, actualiza los binarios uno por uno o todos a la vez con barra de progreso `%` y los sincroniza con `binarios/arm64/` y `binarios/amd64/` en GitHub.
+
+### ⚙️ Auditoría de Arranque, Motor Único de Verdad y Gestor de Binarios (v11.5 — v12.3)
+* **Auditoría Exhaustiva Pre-Arranque (`v11.6`):** Cada vez que ejecutas `vincel`, escanea en tiempo real con barra de progreso (`0% → 100%`) la sintaxis de todos los scripts, integridad de los **45 módulos**, dependencias Linux y binarios según la arquitectura (`arm64` / `amd64`), ofreciendo auto-reparación inmediata.
+* **Motor Único de Verdad y Control Global/Individual (`[ 44 ]` — v11.7):** Verifica simultáneamente servicio `systemd`, proceso activo y puerto real (`ss -tulnp`), permitiendo encender (`ON`), apagar (`OFF`) o alternar uno por uno cada protocolo con barra de progreso en vivo.
+* **Gestor Total de Binarios y Dependencias por Arquitectura (`Módulo 45` — v12.3):** Inventario completo de todos los binarios (`BHTTP/WS`, `UDP/BadVPN`, `ZIVPN`, `Xray`, `Sing-Box`, `Cloudflared`, `DNSTT`, `Hysteria2`, `NaiveProxy`, `ShadowTLS`, `WireGuard`, `WARP`), detector de nuevas versiones en tiempo real, instalador/eliminador individual o masivo y sincronización automática con `binarios/arm64/` y `binarios/amd64/` en GitHub.
