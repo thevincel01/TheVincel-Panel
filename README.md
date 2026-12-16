@@ -271,3 +271,9 @@ bash <(curl -sL https://raw.githubusercontent.com/thevincel01/TheVincel-Panel/ma
 ### 🎛️ Vincel Release Studio — Control Maestro de Funciones y Clientes (Módulo 54 — v16.1)
 * **Compilación Selectiva de Funciones (`[✔]` / `[✘]`):** Permite al administrador elegir módulo por módulo qué herramientas estarán disponibles para los clientes que instalen o actualicen, removiendo y bloqueando automáticamente en el cliente cualquier función desmarcada.
 * **Control de Cuentas & Clonación Limpia Blindada:** Interruptor **`SÍ / NO`** para incluir o excluir cuentas SSH/VPN existentes, más modo de clonación maestra limpia que despliega las 53 funciones completas con todas las protecciones activas (**Candado VIP + PIN SHA-256 [25]** y **Escudo Universal**) sin datos personales.
+
+### 🚀 Instalador Dual Inteligente & Edición Maestra Protegida (v16.2)
+* **Modo Dual al Ejecutar el Enlace (`install.sh`):**
+  * **Opción 1 — Edición Clientes (Limpia y Blindada):** Instalación directa sin clave que despliega los 53 módulos completos con todas las protecciones activas (**Candado VIP + PIN SHA-256 en Botón [25]** y **Escudo Universal**), 100% libre de cuentas, bots o datos privados del administrador.
+  * **Opción 2 — Edición Maestra Completa:** Protegida por **Clave Maestra verificada mediante hash SHA-256**, instala el entorno completo con todas las cuentas SSH/VPN sincronizadas, bots personalizados y configuraciones avanzadas.
+* **Activación Independiente por Servidor:** Limpieza automática de caché de licencia local (`license.key`) durante la instalación para que cada servidor nuevo registre su propio serial e IP pública sin conflictos.
