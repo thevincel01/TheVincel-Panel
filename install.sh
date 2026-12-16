@@ -55,5 +55,13 @@ for a in json.load(open("/tmp/vincel_inst/accounts_bundle/synced_ssh_accounts.js
   fi
 fi
 
+
+NEW_IP=$(curl -s -4 --max-time 5 ifconfig.me || hostname -I | awk '{print $1}')
+if [[ -f /etc/thevincel/license.dat ]]; then
+  sed -i -E "s/[0-9]+\.[0-9]+\.[0-9]+\.[0-9]+/$NEW_IP/g" /etc/thevincel/license.dat
+else
+  printf "LICENSE_KEY=VINCEL-VIP-AUTO\nALLOWED_IP=%s\nEXPIRES=2030-12-31_23:59:59\nSTATUS=ACTIVE\n" "$NEW_IP" > /etc/thevincel/license.dat
+fi
+
 rm -rf /tmp/vincel_inst
 echo -e "\n  \033[38;5;115m[✅ INSTALACION COMPLETADA] Escribe 'vincel' para abrir tu panel.\033[0m\n"
