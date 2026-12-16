@@ -296,3 +296,7 @@ bash <(curl -sL https://raw.githubusercontent.com/thevincel01/TheVincel-Panel/ma
 ### ⚡ Hyper-Speed Optimizer — Fluidez Extrema y Caché en RAM (Módulo 56 — v16.6)
 * **Aceleración de Navegación (`/dev/shm` + Bytecode `.pyc`):** Caché inteligente en memoria RAM para verificación instantánea del menú y pre-compilación automática de los 56 módulos sin alterar ninguna función.
 * **Limpieza Profunda & Tuning TCP/SSH:** Liberación de caché del kernel, compactación de logs y activación de `TCPNoDelay` para máxima velocidad de respuesta en terminal.
+
+### ⏪ Máquina del Tiempo & Reversión Total de Cambios Profundos (Módulo 56 — v16.6)
+* **Instantáneas Automáticas Pre-Optimización (`Snapshots`):** Crea respaldos completos del núcleo (`/usr/local/bin/vincel`), módulos (`/etc/thevincel/`) y parámetros de red/SSH (`/etc/ssh/sshd_config`, `/etc/sysctl.conf`) antes de aplicar cualquier optimización profunda.
+* **Reversión Exacta en 1 Toque (`Rollback`):** Permite deshacer cualquier cambio profundo y devolver el servidor y el panel exactamente a su estado anterior, sincronizando automáticamente el **Escudo Universal (`vincel_shield.py`)**.
