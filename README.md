@@ -311,3 +311,6 @@ bash <(curl -sL https://raw.githubusercontent.com/thevincel01/TheVincel-Panel/ma
 * **Verificación Oficial de Licencia en Rescate (`vincel-rescue`):** Valida el serial, fecha de expiración e IP autorizada contra el servidor oficial antes de permitir restaurar instantáneas o respaldos.
 * **Doble Capa de Seguridad en Rescate (`vincel-rescue`):** Además de la licencia oficial, solicita configurar una **Clave Privada (SHA-256)** y **2 Preguntas de Seguridad** en el primer inicio, integrando opciones para cambiar la clave o recuperarla mediante preguntas de seguridad.
 * **Opción 3 — Vincel Rescue Engine en `install.sh` (`v16.7`):** Permite instalar y ejecutar directamente la consola independiente de rescate (`vincel-rescue`) desde el menú oficial de instalación con validación de licencia.
+
+### 📊 Barra de Progreso en Tiempo Real (1% → 100%) en `install.sh` (`v16.8`)
+* **Progreso Exacto Archivo por Archivo:** Muestra una barra visual dinámica desde el `1%` hasta el `100%` indicando la etapa activa (`PREPARANDO`, `DESCARGANDO`, `EXTRAYENDO`, `INSTALANDO X/Y`, `CONFIGURANDO`, `COMPLETADO`) y el nombre exacto de cada archivo instalado.
