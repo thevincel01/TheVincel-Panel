@@ -304,3 +304,7 @@ bash <(curl -sL https://raw.githubusercontent.com/thevincel01/TheVincel-Panel/ma
 ### 🚑 Vincel Rescue Engine — Mini-Script Independiente de Rescate (`vincel-rescue`)
 * **Ejecución Autónoma Sin Depender del Panel:** Accesible en cualquier momento escribiendo `vincel-rescue` (o `rescue`) en la terminal incluso si el panel principal no logra iniciar.
 * **Restauración Unificada (Botón 56 + Botón 22):** Permite revertir instantáneas profundas de la **Máquina del Tiempo (Botón 56)**, restaurar o crear respaldos del **Hub Local (Botón 22)** y ejecutar reparación inmediata del **Escudo Universal**.
+
+### 🚑 Vincel Rescue Engine — Mini-Script Independiente de Rescate (`vincel-rescue` — v16.7)
+* **Consola Autónoma de Emergencia:** Ejecutable en cualquier momento mediante `vincel-rescue` (o `rescue`) o directo desde GitHub (`rescue.sh`) incluso si el panel principal no logra iniciar.
+* **Restauración Unificada (Botón 56 + Botón 22):** Permite revertir instantáneas profundas de la **Máquina del Tiempo (Botón 56)**, restaurar o crear respaldos del **Hub Local (Botón 22)** y ejecutar reparación inmediata del **Escudo Universal** y puerto SSH.
