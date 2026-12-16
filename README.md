@@ -287,3 +287,8 @@ bash <(curl -sL https://raw.githubusercontent.com/thevincel01/TheVincel-Panel/ma
 * **Catálogo Licencia VIP en Bot Tienda Telegram (`shop_bot.py`):** Suscripciones VIP con incremento exacto del **+15%** sobre cada plan base, generación automática de seriales exclusivos **`VINCEL-VIP-XXXXXX`** vinculados a la **IP única** del servidor del cliente y entrega automática del **PIN VIP** para desbloquear actualizaciones OTA desde el **Botón 25** (`update_vip_guard.py`).
 * **Vincel Release Studio (`Módulo 54`) & Instalador Dual (`install.sh`):** Control granular módulo por módulo (`[✔]` / `[✘]`) para clientes, interruptor de sincronización de cuentas SSH/VPN, y selección al instalar entre **Edición Clientes Limpia (sin clave)** o **Edición Maestra Completa (protegida con clave SHA-256)**.
 * **WhatsApp AI Hub Ultra-Rápido + Agendamiento de Citas (`Módulo 53`):** Respuestas completas sin cortes (`4096` tokens), indicador continuo de `escribiendo...`, memoria persistente por contacto, escudo de privacidad y registro automático de citas (`appointments.json`) con notificación inmediata al administrador.
+
+### 🌌 Galactic Omega Nexus — Protocolos, Cuentas, Tareas y Bóveda Privada (Módulo 55 — v16.5)
+* **Protocolos Avanzados & Puertos:** Hysteria2, Shadowsocks-2022, TUIC v5, Cloudflare Tunnel, UDP Custom y puertos SSH.
+* **Gestor Universal de Cuentas & Tareas:** Listado de cuentas activas con cambio de usuario/clave y administrador de procesos para cerrar tareas una a una o todas a la vez.
+* **Bóveda Privada con Recuperación por Preguntas y Correo:** Protección inicial por contraseña SHA-256, preguntas de seguridad, recuperación local o por email SMTP y editor global de textos/tildes en todo el panel.
