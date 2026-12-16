@@ -263,3 +263,7 @@ bash <(curl -sL https://raw.githubusercontent.com/thevincel01/TheVincel-Panel/ma
 * **Asistente Personal 24/7 con Memoria Permanente y Reconocimiento de Nombres:** Recuerda el historial de cada conversación, pregunta y guarda el nombre de cada contacto, retoma temas pendientes y se pausa individualmente si un usuario prefiere esperar respuesta directa.
 * **Escudo de Privacidad y Controles Inteligentes:** Incluye gestor visual de números excluidos (agregar, editar o borrar todos a la vez), auto-pausa humana al responder manualmente, espera configurable de inactividad en línea (5 min), horario silencioso nocturno y modo Lista Blanca VIP.
 * **Escudo Universal de Auto-Reparación (`vincel_shield.py`):** Resguarda e inspecciona automáticamente todos los módulos `.py` y `.sh` del sistema antes de cada ejecución.
+
+### 🔐 Protección VIP + PIN SHA-256 en Actualizaciones OTA (Botón 25 — v16.0)
+* **Doble Autenticación en Actualizaciones Remotas (`update_vip_guard.py`):** Exige clave de **Licencia VIP** y **PIN de Seguridad** verificados mediante hashes **SHA-256** antes de permitir ejecutar actualizaciones OTA desde el **Botón 25**, protegiendo la distribución oficial del panel sin exponer credenciales en el código.
+* **Suite Completa de 53 Módulos Blindados:** Incluye **Quantum Turbo BHTTP/SSH (`51`)**, **Arquitecto Supremo de Bots IA + Visión Multimodal (`52`)**, **WhatsApp AI Hub con Memoria Persistente, Pausa Individual y Escudo de Privacidad (`53`)**, y el **Escudo Universal de Auto-Reparación (`vincel_shield.py`)**.
