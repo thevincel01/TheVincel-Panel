@@ -59,7 +59,7 @@ if [[ "$ED_OPT" == "3" ]]; then
   draw_bar 100 "Listo! Abriendo rescate..."
   sleep 0.2
   echo ""
-  python3 /usr/local/bin/vincel-rescue </dev/tty
+  python3 -W ignore /usr/local/bin/vincel-rescue </dev/tty
   exit 0
 fi
 
@@ -74,7 +74,7 @@ ln -sf /usr/local/bin/vincel-rescue /usr/local/bin/rescue 2>/dev/null || true
 draw_bar 38 "Extrayendo archivos..."
 tar -xzf /tmp/vincel_inst/pkg.tar.gz -C /tmp/vincel_inst
 
-python3 - << 'PY_FAST_COPY'
+python3 -W ignore - << 'PY_FAST_COPY'
 import os, sys, time, shutil
 
 src_root = "/tmp/vincel_inst"
@@ -91,14 +91,16 @@ for sub, dst_root in [("bin", "/usr/local/bin"), ("etc_thevincel", "/etc/thevinc
 
 total = max(len(tasks), 1)
 w = 22
+cr = chr(13)
+esc = chr(27)
 
 for idx, (src, dst, label) in enumerate(tasks, 1):
     os.makedirs(os.path.dirname(dst), exist_ok=True)
     shutil.copy2(src, dst)
     pct = 40 + int((idx / total) * 54)
     fl = int(pct * w / 100)
-    bar = f"[38;5;51m[[38;5;115m{'━'*fl}[38;5;240m{'─'*(w-fl)}[38;5;51m][0m"
-    sys.stdout.write(f"  {bar} [38;5;220m{pct:3d}%[0m │ [38;5;252m{label[:24]:<24}[0m[K")
+    bar = f"{esc}[38;5;51m[{esc}[38;5;115m{'━'*fl}{esc}[38;5;240m{'─'*(w-fl)}{esc}[38;5;51m]{esc}[0m"
+    sys.stdout.write(f"{cr}  {bar} {esc}[38;5;220m{pct:3d}%{esc}[0m │ {esc}[38;5;252m{label[:24]:<24}{esc}[0m{esc}[K")
     sys.stdout.flush()
     time.sleep(0.01)
 PY_FAST_COPY
