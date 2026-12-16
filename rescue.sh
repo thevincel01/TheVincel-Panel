@@ -242,6 +242,148 @@ def validate_rescue_license():
 
 validate_rescue_license()
 
+import hashlib, getpass
+
+RESCUE_VAULT = "/etc/thevincel/rescue_vault.json"
+
+def sha_exact(txt):
+    return hashlib.sha256(txt.strip().encode("utf-8")).hexdigest()
+
+def sha_norm(txt):
+    return hashlib.sha256(txt.strip().lower().encode("utf-8")).hexdigest()
+
+def load_rescue_vault():
+    if os.path.exists(RESCUE_VAULT):
+        try:
+            return json.load(open(RESCUE_VAULT, encoding="utf-8"))
+        except Exception:
+            pass
+    return {}
+
+def save_rescue_vault(data):
+    os.makedirs("/etc/thevincel", exist_ok=True)
+    open(RESCUE_VAULT, "w", encoding="utf-8").write(json.dumps(data, indent=2, ensure_ascii=False))
+    os.chmod(RESCUE_VAULT, 0o600)
+
+def setup_rescue_security(is_first=True):
+    title = "PRIMER INICIO — CONFIGURAR CLAVE PRIVADA DE RESCATE" if is_first else "CONFIGURAR CLAVE Y PREGUNTAS DE SEGURIDAD"
+    banner(title)
+    print(f"  {Y}Define una clave personal adicional a la licencia para blindar el rescate:{RST}\n")
+    while True:
+        pw1 = getpass.getpass("  🔐 Nueva Clave Privada de Rescate (min. 4 caracteres): ").strip()
+        if len(pw1) < 4:
+            print(f"  {R}[ERROR] La clave debe tener al menos 4 caracteres.{RST}\n")
+            continue
+        pw2 = getpass.getpass("  🔐 Confirma tu Clave Privada de Rescate: ").strip()
+        if pw1 != pw2:
+            print(f"  {R}[ERROR] Las claves no coinciden. Intenta de nuevo.{RST}\n")
+            continue
+        break
+
+    print(f"\n  {C}Configura 2 Preguntas de Seguridad para recuperar tu clave si la olvidas:{RST}\n")
+    q1 = input("  ❓ Pregunta de Seguridad 1 (ej. ¿Nombre de tu primera mascota?): ").strip() or "¿Cual es tu palabra clave favorita?"
+    a1 = input("  🔑 Respuesta 1: ").strip() or "vincel"
+    q2 = input("  ❓ Pregunta de Seguridad 2 (ej. ¿Ciudad donde naciste?): ").strip() or "¿Cual es tu pais?"
+    a2 = input("  🔑 Respuesta 2: ").strip() or "rd"
+
+    vault = {
+        "pw_hash": sha_exact(pw1),
+        "q1": q1,
+        "a1_hash": sha_norm(a1),
+        "q2": q2,
+        "a2_hash": sha_norm(a2),
+        "updated": time.strftime("%Y-%m-%d %H:%M")
+    }
+    save_rescue_vault(vault)
+    print(f"\n  {G}[✅ SEGURIDAD CONFIGURADA]{RST} Clave privada y preguntas guardadas con SHA-256.\n")
+    time.sleep(1.2)
+    return True
+
+def recover_rescue_password(vault):
+    banner("RECUPERACION DE CLAVE PRIVADA — PREGUNTAS DE SEGURIDAD")
+    if not vault.get("q1") or not vault.get("a1_hash"):
+        print(f"  {R}[⛔] No hay preguntas de seguridad configuradas.{RST}\n")
+        time.sleep(1.5)
+        return False
+
+    print(f"  {C}Pregunta 1:{RST} {W}{vault['q1']}{RST}")
+    r1 = input("  Respuesta 1: ").strip()
+    print(f"\n  {C}Pregunta 2:{RST} {W}{vault['q2']}{RST}")
+    r2 = input("  Respuesta 2: ").strip()
+
+    if sha_norm(r1) != vault.get("a1_hash") or sha_norm(r2) != vault.get("a2_hash"):
+        print(f"\n  {R}[⛔ RESPUESTAS INCORRECTAS] Identidad no verificada.{RST}\n")
+        time.sleep(1.5)
+        return False
+
+    print(f"\n  {G}[✅ IDENTIDAD VERIFICADA]{RST} Crea tu nueva Clave Privada de Rescate:\n")
+    npw = getpass.getpass("  🔐 Nueva Clave Privada (min. 4 caracteres): ").strip()
+    if len(npw) < 4:
+        print(f"  {R}[ERROR] Clave demasiado corta.{RST}\n")
+        time.sleep(1.2)
+        return False
+    vault["pw_hash"] = sha_exact(npw)
+    vault["updated"] = time.strftime("%Y-%m-%d %H:%M")
+    save_rescue_vault(vault)
+    print(f"\n  {G}[✅ CLAVE RESTABLECIDA]{RST} Ya puedes iniciar sesion con tu nueva clave.\n")
+    time.sleep(1.2)
+    return True
+
+def change_rescue_password():
+    vault = load_rescue_vault()
+    banner("CAMBIAR CLAVE PRIVADA DE RESCATE")
+    cur = getpass.getpass("  🔑 Ingresa tu Clave Privada ACTUAL (0 para cancelar): ").strip()
+    if cur == "0" or not cur:
+        return
+    if sha_exact(cur) != vault.get("pw_hash"):
+        print(f"\n  {R}[⛔ CLAVE ACTUAL INCORRECTA]{RST}\n")
+        time.sleep(1.3)
+        return
+    npw = getpass.getpass("  🔐 Nueva Clave Privada (min. 4 caracteres): ").strip()
+    if len(npw) < 4:
+        print(f"\n  {R}[ERROR] Minimo 4 caracteres.{RST}\n")
+        time.sleep(1.2)
+        return
+    npw2 = getpass.getpass("  🔐 Confirma tu Nueva Clave Privada: ").strip()
+    if npw != npw2:
+        print(f"\n  {R}[ERROR] Las claves no coinciden.{RST}\n")
+        time.sleep(1.2)
+        return
+    vault["pw_hash"] = sha_exact(npw)
+    vault["updated"] = time.strftime("%Y-%m-%d %H:%M")
+    save_rescue_vault(vault)
+    print(f"\n  {G}[✅ CLAVE ACTUALIZADA]{RST} Tu nueva clave privada ya esta activa.\n")
+    time.sleep(1.3)
+
+def verify_rescue_password():
+    vault = load_rescue_vault()
+    if not vault.get("pw_hash"):
+        setup_rescue_security(is_first=True)
+        return True
+
+    for attempt in range(1, 4):
+        banner("AUTENTICACION PRIVADA — VINCEL RESCUE ENGINE")
+        print(f"  {D}Intento {attempt}/3  |  Escribe 'R' para recuperar con preguntas  |  '0' para salir{RST}\n")
+        pw = getpass.getpass("  🔐 Clave Privada de Rescate: ").strip()
+        if pw == "0":
+            sys.exit(0)
+        if pw.lower() == "r":
+            if recover_rescue_password(vault):
+                vault = load_rescue_vault()
+                continue
+            sys.exit(1)
+        if sha_exact(pw) == vault.get("pw_hash"):
+            print(f"\n  {G}[✅ ACCESO AUTORIZADO]{RST} Bienvenido a Vincel Rescue Engine.\n")
+            time.sleep(0.8)
+            return True
+        print(f"\n  {R}[⛔ CLAVE INCORRECTA]{RST}\n")
+        time.sleep(1.1)
+
+    sys.exit(1)
+
+verify_rescue_password()
+
+
 while True:
     c56 = len([f for f in os.listdir(SNAP_56_DIR) if f.endswith(".tar.gz")])
     c22 = len(find_hub22_backups())
