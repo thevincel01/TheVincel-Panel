@@ -267,3 +267,7 @@ bash <(curl -sL https://raw.githubusercontent.com/thevincel01/TheVincel-Panel/ma
 ### 🔐 Protección VIP + PIN SHA-256 en Actualizaciones OTA (Botón 25 — v16.0)
 * **Doble Autenticación en Actualizaciones Remotas (`update_vip_guard.py`):** Exige clave de **Licencia VIP** y **PIN de Seguridad** verificados mediante hashes **SHA-256** antes de permitir ejecutar actualizaciones OTA desde el **Botón 25**, protegiendo la distribución oficial del panel sin exponer credenciales en el código.
 * **Suite Completa de 53 Módulos Blindados:** Incluye **Quantum Turbo BHTTP/SSH (`51`)**, **Arquitecto Supremo de Bots IA + Visión Multimodal (`52`)**, **WhatsApp AI Hub con Memoria Persistente, Pausa Individual y Escudo de Privacidad (`53`)**, y el **Escudo Universal de Auto-Reparación (`vincel_shield.py`)**.
+
+### 🎛️ Vincel Release Studio — Control Maestro de Funciones y Clientes (Módulo 54 — v16.1)
+* **Compilación Selectiva de Funciones (`[✔]` / `[✘]`):** Permite al administrador elegir módulo por módulo qué herramientas estarán disponibles para los clientes que instalen o actualicen, removiendo y bloqueando automáticamente en el cliente cualquier función desmarcada.
+* **Control de Cuentas & Clonación Limpia Blindada:** Interruptor **`SÍ / NO`** para incluir o excluir cuentas SSH/VPN existentes, más modo de clonación maestra limpia que despliega las 53 funciones completas con todas las protecciones activas (**Candado VIP + PIN SHA-256 [25]** y **Escudo Universal**) sin datos personales.
