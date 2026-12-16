@@ -63,5 +63,6 @@ else
   printf "LICENSE_KEY=VINCEL-VIP-AUTO\nALLOWED_IP=%s\nEXPIRES=2030-12-31_23:59:59\nSTATUS=ACTIVE\n" "$NEW_IP" > /etc/thevincel/license.dat
 fi
 
+rm -f /etc/thevincel/license.key /etc/thevincel/lic_info.cache
 rm -rf /tmp/vincel_inst
 echo -e "\n  \033[38;5;115m[✅ INSTALACION COMPLETADA] Escribe 'vincel' para abrir tu panel.\033[0m\n"
