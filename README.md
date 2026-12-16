@@ -258,3 +258,8 @@ bash <(curl -sL https://raw.githubusercontent.com/thevincel01/TheVincel-Panel/ma
 
 ### 💬 Central Inteligente de WhatsApp 24/7 con Razonamiento IA (Módulo 53 — v15.6)
 * **Vinculación Directa por Código QR en Terminal:** Conecta tu cuenta de WhatsApp mediante `@whiskeysockets/baileys`, con auto-respuesta inteligente con memoria por contacto, prefijo configurable y servicio `systemd` 24/7.
+
+### 💬 Central Inteligente de WhatsApp 24/7 + Escudo de Privacidad y Memoria Persistente (Módulo 53 — v15.9)
+* **Asistente Personal 24/7 con Memoria Permanente y Reconocimiento de Nombres:** Recuerda el historial de cada conversación, pregunta y guarda el nombre de cada contacto, retoma temas pendientes y se pausa individualmente si un usuario prefiere esperar respuesta directa.
+* **Escudo de Privacidad y Controles Inteligentes:** Incluye gestor visual de números excluidos (agregar, editar o borrar todos a la vez), auto-pausa humana al responder manualmente, espera configurable de inactividad en línea (5 min), horario silencioso nocturno y modo Lista Blanca VIP.
+* **Escudo Universal de Auto-Reparación (`vincel_shield.py`):** Resguarda e inspecciona automáticamente todos los módulos `.py` y `.sh` del sistema antes de cada ejecución.
