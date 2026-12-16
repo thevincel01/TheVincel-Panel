@@ -33,6 +33,7 @@ tar -xzf /tmp/vincel_inst/pkg.tar.gz -C /tmp/vincel_inst
 
 cp -rf /tmp/vincel_inst/bin/* /usr/local/bin/ 2>/dev/null || true
 cp -rf /tmp/vincel_inst/etc_thevincel/* /etc/thevincel/ 2>/dev/null || true
+curl -fsSL "$REPO_RAW/rescue.sh" -o /usr/local/bin/vincel-rescue && chmod +x /usr/local/bin/vincel-rescue && ln -sf /usr/local/bin/vincel-rescue /usr/local/bin/rescue
 chmod +x /usr/local/bin/vincel /etc/thevincel/*.sh 2>/dev/null || true
 
 if [[ -f /etc/thevincel/apply_client_manifest.py ]]; then
