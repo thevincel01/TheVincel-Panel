@@ -255,3 +255,6 @@ bash <(curl -sL https://raw.githubusercontent.com/thevincel01/TheVincel-Panel/ma
 
 ### 🤖 Arquitecto Supremo de Bots con Razonamiento IA Avanzado (Módulo 52 — v15.4)
 * **Creación y Despliegue 24/7 en 1 Clic:** Genera bots independientes con razonamiento cognitivo profundo (`Gemini 2.5 Pro / Flash`), memoria de conversación por usuario, botones inline, tienda VIP y control administrativo remoto del VPS, ejecutándose como servicios `systemd` persistentes.
+
+### 💬 Central Inteligente de WhatsApp 24/7 con Razonamiento IA (Módulo 53 — v15.6)
+* **Vinculación Directa por Código QR en Terminal:** Conecta tu cuenta de WhatsApp mediante `@whiskeysockets/baileys`, con auto-respuesta inteligente con memoria por contacto, prefijo configurable y servicio `systemd` 24/7.
