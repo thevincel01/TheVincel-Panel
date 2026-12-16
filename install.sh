@@ -13,14 +13,35 @@ REPO_RAW="https://raw.githubusercontent.com/thevincel01/TheVincel-Panel/main"
 PKG_NAME="vincel_core.tar.gz"
 EDITION_TITLE="Edicion Clientes (Limpia y Blindada)"
 
+draw_bar() {
+  local pct=$1
+  local fname="$2"
+  local stage="$3"
+  local width=34
+  local filled=$(( pct * width / 100 ))
+  local empty=$(( width - filled ))
+  local bar_fill=""
+  local bar_empty=""
+  for ((i=0; i<filled; i++)); do bar_fill+="━"; done
+  for ((i=0; i<empty; i++)); do bar_empty+="─"; done
+  printf "\r  \033[38;5;51m[\033[38;5;115m%s\033[38;5;240m%s\033[38;5;51m]\033[0m \033[38;5;220m%3d%%\033[0m │ \033[38;5;205m%-18s\033[0m │ \033[38;5;252m%-28.28s\033[0m\033[K" "$bar_fill" "$bar_empty" "$pct" "$stage" "$fname"
+}
+
 if [[ "$ED_OPT" == "3" ]]; then
-  echo -e "\n  \033[38;5;220m[🚑] Descargando e iniciando Vincel Rescue Engine...\033[0m"
+  echo -e "\n  \033[38;5;116mInstalando:\033[0m \033[38;5;252mVincel Rescue Engine (Consola de Rescate)\033[0m\n"
+  draw_bar 12 "Verificando entorno..." "PREPARANDO"
   apt-get update -y >/dev/null 2>&1 || true
+  draw_bar 32 "python3, curl, tar..." "DEPENDENCIAS"
   apt-get install -y python3 curl tar >/dev/null 2>&1 || true
   mkdir -p /etc/thevincel /usr/local/bin
+  draw_bar 60 "rescue.sh -> vincel-rescue" "DESCARGANDO"
   curl -fsSL "$REPO_RAW/rescue.sh" -o /usr/local/bin/vincel-rescue
+  draw_bar 82 "/usr/local/bin/vincel-rescue" "INSTALANDO (1/2)"
   chmod +x /usr/local/bin/vincel-rescue
+  draw_bar 95 "/usr/local/bin/rescue" "INSTALANDO (2/2)"
   ln -sf /usr/local/bin/vincel-rescue /usr/local/bin/rescue
+  draw_bar 100 "Vincel Rescue Engine listo" "COMPLETADO"
+  sleep 0.5
   python3 /usr/local/bin/vincel-rescue </dev/tty
   exit 0
 fi
@@ -102,7 +123,8 @@ for idx, (src, dst, label) in enumerate(tasks, 1):
     filled = int(pct * width / 100)
     empty = width - filled
     bar = f"[38;5;51m[[38;5;115m{'━'*filled}[38;5;240m{'─'*empty}[38;5;51m][0m"
-    sys.stdout.write(f"  {bar} [38;5;220m{pct:3d}%[0m │ [38;5;205m{f'INSTALANDO ({idx}/{total})':<18}[0m │ [38;5;252m{label[:28]:<28}[0m[K")
+    sys.stdout.write(f"
+  {bar} [38;5;220m{pct:3d}%[0m │ [38;5;205m{f'INSTALANDO ({idx}/{total})':<18}[0m │ [38;5;252m{label[:28]:<28}[0m[K")
     sys.stdout.flush()
     time.sleep(0.025)
 PY_INSTALL_FILES
