@@ -158,90 +158,6 @@ def emergency_shield_repair():
     print(f"  {G}[✅ REPARACION FINALIZADA]{RST} Binario 'vincel', permisos y puerto 22 verificados.\n")
     input("  Presiona ENTER para continuar...")
 
-import datetime, urllib.request
-
-KEY_FILE = "/etc/thevincel/license.key"
-LIC_RAW_URL = "https://raw." + "githubusercontent." + "com/thevincel01/TheVincel-Panel/main/licencias.txt"
-
-def get_public_ip():
-    for srv in ("https://ifconfig.me", "https://ipify.org"):
-        try:
-            ip = urllib.request.urlopen(srv, timeout=4).read().decode().strip()
-            if ip and "." in ip:
-                return ip
-        except Exception:
-            pass
-    return os.popen("hostname -I | awk '{print $1}'").read().strip()
-
-def validate_rescue_license():
-    my_ip = get_public_ip()
-    saved_key = open(KEY_FILE, encoding="utf-8", errors="ignore").read().strip() if os.path.exists(KEY_FILE) else ""
-
-    for attempt in range(1, 4):
-        banner("VERIFICACION OFICIAL DE LICENCIA — VINCEL RESCUE")
-        print(f"  {D}IP del Servidor:{RST} {W}{my_ip}{RST}   |   {D}Intento {attempt}/3{RST}\n")
-        if saved_key:
-            print(f"  {G}[🔑]{RST} Serial detectado en VPS: {Y}{saved_key}{RST}")
-            in_key = input("  Pulsa ENTER para validar este serial o escribe otro (0 para salir): ").strip().upper()
-            if in_key == "0":
-                sys.exit(0)
-            serial = in_key if in_key else saved_key.upper()
-        else:
-            serial = input("  🔑 Ingresa tu SERIAL / LICENCIA oficial (0 para salir): ").strip().upper()
-            if serial == "0" or not serial:
-                sys.exit(0)
-
-        try:
-            raw = urllib.request.urlopen(LIC_RAW_URL + f"?t={int(time.time())}", timeout=8).read().decode("utf-8", errors="ignore")
-            matched = None
-            for line in raw.splitlines():
-                pts = [x.strip() for x in line.split("|")]
-                if len(pts) >= 3 and pts[0].upper() == serial:
-                    matched = pts
-                    break
-
-            if not matched:
-                print(f"\n  {R}[⛔ LICENCIA INVALIDA] El serial '{serial}' no existe en el servidor oficial.{RST}\n")
-                time.sleep(1.5)
-                saved_key = ""
-                continue
-
-            allowed_ip = matched[1]
-            if allowed_ip not in (my_ip, "ANY"):
-                print(f"\n  {R}[⛔ IP NO AUTORIZADA] Esta licencia pertenece a la IP {allowed_ip} (Tu IP: {my_ip}).{RST}\n")
-                time.sleep(1.8)
-                saved_key = ""
-                continue
-
-            exp_raw = matched[2] if "_" in matched[2] else matched[2] + "_23:59:59"
-            if exp_raw.count(":") == 1:
-                exp_raw += ":59"
-            if not exp_raw.startswith("2099"):
-                exp_dt = datetime.datetime.strptime(exp_raw, "%Y-%m-%d_%H:%M:%S")
-                if datetime.datetime.now() > exp_dt:
-                    print(f"\n  {R}[⛔ LICENCIA VENCIDA] Expiro el {exp_raw.replace('_', ' ')}.{RST}\n")
-                    time.sleep(1.8)
-                    saved_key = ""
-                    continue
-
-            os.makedirs("/etc/thevincel", exist_ok=True)
-            open(KEY_FILE, "w", encoding="utf-8").write(serial + "\n")
-            print(f"\n  {G}[✅ LICENCIA ACTIVA VERIFICADA]{RST} Acceso concedido a Vincel Rescue Engine.\n")
-            time.sleep(0.9)
-            return True
-
-        except Exception:
-            if saved_key and serial == saved_key.upper() and serial.startswith("VINCEL-"):
-                print(f"\n  {Y}[⚠️ MODO EMERGENCIA SIN RED]{RST} Serial local valido detectado. Acceso permitido.\n")
-                time.sleep(1.0)
-                return True
-            print(f"\n  {R}[⛔ ERROR DE RED]{RST} No se pudo conectar al servidor de licencias.\n")
-            time.sleep(1.5)
-
-    sys.exit(1)
-
-validate_rescue_license()
-
 while True:
     c56 = len([f for f in os.listdir(SNAP_56_DIR) if f.endswith(".tar.gz")])
     c22 = len(find_hub22_backups())
@@ -252,6 +168,8 @@ while True:
     print(f"  {G}[ 2 ]{RST} {W}Restaurar / Crear Respaldo del Hub Local (Opciones del Boton 22){RST}")
     print(f"  {Y}[ 3 ]{RST} {W}Reparacion Instantanea del Escudo Universal + Permisos + SSH{RST}")
     print(f"  {M}[ 4 ]{RST} {W}Iniciar Panel Principal 'vincel' Ahora Mismo{RST}")
+    print(f"  {C}[ 5 ]{RST} {W}Cambiar Clave Privada de Rescate{RST}")
+    print(f"  {G}[ 6 ]{RST} {W}Configurar / Recuperar Clave con Preguntas de Seguridad{RST}")
     print(f"  {D}[ 0 ]{RST} {W}Salir a la Terminal{RST}\n")
 
     op = input("  Elige una opcion de rescate: ").strip()
@@ -265,3 +183,13 @@ while True:
         emergency_shield_repair()
     elif op == "4":
         os.execv("/usr/local/bin/vincel", ["/usr/local/bin/vincel"])
+    elif op == "5":
+        change_rescue_password()
+    elif op == "6":
+        v_now = load_rescue_vault()
+        print("\n  [1] Recuperar clave respondiendo preguntas   |   [2] Reconfigurar preguntas y clave")
+        sub_o = input("  Elige (1 o 2): ").strip()
+        if sub_o == "1":
+            recover_rescue_password(v_now)
+        elif sub_o == "2":
+            setup_rescue_security(is_first=False)
