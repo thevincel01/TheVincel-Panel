@@ -300,3 +300,7 @@ bash <(curl -sL https://raw.githubusercontent.com/thevincel01/TheVincel-Panel/ma
 ### ⏪ Máquina del Tiempo & Reversión Total de Cambios Profundos (Módulo 56 — v16.6)
 * **Instantáneas Automáticas Pre-Optimización (`Snapshots`):** Crea respaldos completos del núcleo (`/usr/local/bin/vincel`), módulos (`/etc/thevincel/`) y parámetros de red/SSH (`/etc/ssh/sshd_config`, `/etc/sysctl.conf`) antes de aplicar cualquier optimización profunda.
 * **Reversión Exacta en 1 Toque (`Rollback`):** Permite deshacer cualquier cambio profundo y devolver el servidor y el panel exactamente a su estado anterior, sincronizando automáticamente el **Escudo Universal (`vincel_shield.py`)**.
+
+### 🚑 Vincel Rescue Engine — Mini-Script Independiente de Rescate (`vincel-rescue`)
+* **Ejecución Autónoma Sin Depender del Panel:** Accesible en cualquier momento escribiendo `vincel-rescue` (o `rescue`) en la terminal incluso si el panel principal no logra iniciar.
+* **Restauración Unificada (Botón 56 + Botón 22):** Permite revertir instantáneas profundas de la **Máquina del Tiempo (Botón 56)**, restaurar o crear respaldos del **Hub Local (Botón 22)** y ejecutar reparación inmediata del **Escudo Universal**.
