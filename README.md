@@ -314,3 +314,7 @@ bash <(curl -sL https://raw.githubusercontent.com/thevincel01/TheVincel-Panel/ma
 
 ### 📊 Barra de Progreso en Tiempo Real (1% → 100%) en `install.sh` (`v16.8`)
 * **Progreso Exacto Archivo por Archivo:** Muestra una barra visual dinámica desde el `1%` hasta el `100%` indicando la etapa activa (`PREPARANDO`, `DESCARGANDO`, `EXTRAYENDO`, `INSTALANDO X/Y`, `CONFIGURANDO`, `COMPLETADO`) y el nombre exacto de cada archivo instalado.
+
+### 🩺 Button Doctor Pro [57] & Release Studio Reparado [54] (v17.1)
+* **Diagnóstico y Auto-Reparación Total de Botones (`button_doctor_v171.py`):** Audita los 57 módulos del panel, detecta enlaces rotos, permisos perdidos o errores de sintaxis Bash/Python mostrando la causa exacta y los repara automáticamente en 1 toque.
+* **Sincronización en Ambas Ediciones:** Tanto la **Edición Clientes (sin clave)** como la **Edición Maestra Completa (con clave)** incluyen los 57 botones funcionales y el sistema de diagnóstico.
