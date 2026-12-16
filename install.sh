@@ -2,7 +2,7 @@
 set -e
 clear
 echo -e "\n  \033[38;5;51m╔══════════════════════════════════════════════════════╗\033[0m"
-echo -e "  \033[38;5;205m║      🚀 INSTALADOR TURBO — THE VINCEL PRO v16.9      ║\033[0m"
+echo -e "  \033[38;5;205m║     ⚡ INSTALADOR HYPER-TURBO — THE VINCEL PRO v17.0  ║\033[0m"
 echo -e "  \033[38;5;51m╚══════════════════════════════════════════════════════╝\033[0m\n"
 echo -e "  \033[38;5;115m[ 1 ]\033[0m \033[38;5;252mEdicion Clientes (Limpia y Blindada — Sin clave)\033[0m"
 echo -e "  \033[38;5;201m[ 2 ]\033[0m \033[38;5;252mEdicion Maestra (Con datos y cuentas — Con Clave)\033[0m"
@@ -27,43 +27,46 @@ elif [[ "$ED_OPT" == "3" ]]; then
   EDITION_TITLE="Vincel Rescue Engine"
 fi
 
-draw_bar() {
-  local pct=$1
-  local fname="$2"
-  local width=22
-  local filled=$(( pct * width / 100 ))
-  local empty=$(( width - filled ))
-  local bf="" be=""
-  for ((i=0; i<filled; i++)); do bf+="━"; done
-  for ((i=0; i<empty; i++)); do be+="─"; done
-  printf "\r  \033[38;5;51m[\033[38;5;115m%s\033[38;5;240m%s\033[38;5;51m]\033[0m \033[38;5;220m%3d%%\033[0m │ \033[38;5;252m%-24.24s\033[0m\033[K" "$bf" "$be" "$pct" "$fname"
+echo -e "\n  \033[38;5;116mInstalando:\033[0m \033[38;5;252m$EDITION_TITLE\033[0m\n"
+
+CUR_PCT=1
+smooth_to() {
+  local target=$1
+  local label="$2"
+  local w=22
+  while (( CUR_PCT <= target )); do
+    local fl=$(( CUR_PCT * w / 100 ))
+    local em=$(( w - fl ))
+    local bf="" be=""
+    for ((i=0; i<fl; i++)); do bf+="━"; done
+    for ((i=0; i<em; i++)); do be+="─"; done
+    printf "\r  \033[38;5;51m[\033[38;5;115m%s\033[38;5;240m%s\033[38;5;51m]\033[0m \033[38;5;220m%3d%%\033[0m │ \033[38;5;252m%-24.24s\033[0m\033[K" "$bf" "$be" "$CUR_PCT" "$label"
+    CUR_PCT=$(( CUR_PCT + 1 ))
+    sleep 0.012
+  done
 }
 
-echo -e "\n  \033[38;5;116mInstalando:\033[0m \033[38;5;252m$EDITION_TITLE\033[0m\n"
-draw_bar 5 "Verificando dependencias..."
-
+smooth_to 8 "Iniciando motor turbo..."
 if ! command -v python3 >/dev/null 2>&1 || ! command -v curl >/dev/null 2>&1 || ! command -v tar >/dev/null 2>&1; then
-  draw_bar 12 "Instalando herramientas..."
+  smooth_to 14 "Instalando dependencias..."
   apt-get update -qq >/dev/null 2>&1 && apt-get install -y -qq python3 curl tar >/dev/null 2>&1 || true
 fi
 
 mkdir -p /etc/thevincel /usr/local/bin /tmp/vincel_inst
+smooth_to 16 "Conectando repositorio..."
 
 if [[ "$ED_OPT" == "3" ]]; then
-  draw_bar 35 "Descargando rescue.sh..."
   curl -fsSL --connect-timeout 8 "$REPO_RAW/rescue.sh?t=$(date +%s)" -o /usr/local/bin/vincel-rescue
-  draw_bar 75 "/usr/local/bin/vincel-rescue"
+  smooth_to 55 "Descargando rescue.sh..."
   chmod +x /usr/local/bin/vincel-rescue
-  draw_bar 92 "/usr/local/bin/rescue"
+  smooth_to 80 "/usr/local/bin/vincel-rescue"
   ln -sf /usr/local/bin/vincel-rescue /usr/local/bin/rescue
-  draw_bar 100 "Listo! Abriendo rescate..."
-  sleep 0.2
-  echo ""
+  smooth_to 100 "/usr/local/bin/rescue (Listo)"
+  echo -e "\n"
   python3 -W ignore /usr/local/bin/vincel-rescue </dev/tty
   exit 0
 fi
 
-draw_bar 20 "Descargando paquete turbo..."
 curl -fsSL --connect-timeout 8 "$REPO_RAW/rescue.sh?t=$(date +%s)" -o /usr/local/bin/vincel-rescue 2>/dev/null &
 PID_R=$!
 curl -fsSL --connect-timeout 8 "$REPO_RAW/$PKG_NAME?t=$(date +%s)" -o /tmp/vincel_inst/pkg.tar.gz
@@ -71,10 +74,11 @@ wait $PID_R 2>/dev/null || true
 chmod +x /usr/local/bin/vincel-rescue 2>/dev/null || true
 ln -sf /usr/local/bin/vincel-rescue /usr/local/bin/rescue 2>/dev/null || true
 
-draw_bar 38 "Extrayendo archivos..."
+smooth_to 30 "Descargando $PKG_NAME..."
 tar -xzf /tmp/vincel_inst/pkg.tar.gz -C /tmp/vincel_inst
+smooth_to 40 "Extrayendo modulos..."
 
-python3 -W ignore - << 'PY_FAST_COPY'
+python3 -W ignore - << 'PY_INSTALL_1_100'
 import os, sys, time, shutil
 
 src_root = "/tmp/vincel_inst"
@@ -97,20 +101,21 @@ esc = chr(27)
 for idx, (src, dst, label) in enumerate(tasks, 1):
     os.makedirs(os.path.dirname(dst), exist_ok=True)
     shutil.copy2(src, dst)
-    pct = 40 + int((idx / total) * 54)
+    pct = 41 + int((idx / total) * 53)
     fl = int(pct * w / 100)
     bar = f"{esc}[38;5;51m[{esc}[38;5;115m{'━'*fl}{esc}[38;5;240m{'─'*(w-fl)}{esc}[38;5;51m]{esc}[0m"
     sys.stdout.write(f"{cr}  {bar} {esc}[38;5;220m{pct:3d}%{esc}[0m │ {esc}[38;5;252m{label[:24]:<24}{esc}[0m{esc}[K")
     sys.stdout.flush()
-    time.sleep(0.01)
-PY_FAST_COPY
+    time.sleep(0.015)
+PY_INSTALL_1_100
 
-draw_bar 96 "Activando permisos..."
+CUR_PCT=95
+smooth_to 96 "Activando permisos..."
 chmod +x /usr/local/bin/vincel /usr/local/bin/vincel-rescue /etc/thevincel/*.sh 2>/dev/null || true
 [[ -f /etc/thevincel/apply_client_manifest.py ]] && python3 -W ignore /etc/thevincel/apply_client_manifest.py >/dev/null 2>&1 || true
 
 if [[ -d /tmp/vincel_inst/accounts_bundle ]]; then
-  draw_bar 98 "Sincronizando cuentas..."
+  smooth_to 98 "Sincronizando cuentas..."
   for db in usuarios_vincel.db users.json xray_users.json; do
     [[ -f "/tmp/vincel_inst/accounts_bundle/$db" ]] && cp -f "/tmp/vincel_inst/accounts_bundle/$db" "/etc/thevincel/$db"
   done
@@ -128,5 +133,5 @@ fi
 
 rm -f /etc/thevincel/license.key /etc/thevincel/lic_info.cache
 rm -rf /tmp/vincel_inst
-draw_bar 100 "Completado al 100%!"
-echo -e "\n\n  \033[38;5;115m[✅ LISTO] Escribe 'vincel' para abrir tu panel.\033[0m\n"
+smooth_to 100 "Completado al 100%!"
+echo -e "\n\n  \033[38;5;115m[✅ INSTALACION COMPLETADA] Escribe 'vincel' para abrir tu panel.\033[0m\n"
