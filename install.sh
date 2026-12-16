@@ -51,22 +51,22 @@ mkdir -p /etc/thevincel /usr/local/bin /tmp/vincel_inst
 
 if [[ "$ED_OPT" == "3" ]]; then
   draw_bar 35 "Descargando rescue.sh..."
-  curl -fsSL --connect-timeout 8 "$REPO_RAW/rescue.sh" -o /usr/local/bin/vincel-rescue
+  curl -fsSL --connect-timeout 8 "$REPO_RAW/rescue.sh?t=$(date +%s)" -o /usr/local/bin/vincel-rescue
   draw_bar 75 "/usr/local/bin/vincel-rescue"
   chmod +x /usr/local/bin/vincel-rescue
   draw_bar 92 "/usr/local/bin/rescue"
   ln -sf /usr/local/bin/vincel-rescue /usr/local/bin/rescue
   draw_bar 100 "Listo! Abriendo rescate..."
-  sleep 0.3
+  sleep 0.2
   echo ""
   python3 /usr/local/bin/vincel-rescue </dev/tty
   exit 0
 fi
 
 draw_bar 20 "Descargando paquete turbo..."
-curl -fsSL --connect-timeout 8 "$REPO_RAW/rescue.sh" -o /usr/local/bin/vincel-rescue 2>/dev/null &
+curl -fsSL --connect-timeout 8 "$REPO_RAW/rescue.sh?t=$(date +%s)" -o /usr/local/bin/vincel-rescue 2>/dev/null &
 PID_R=$!
-curl -fsSL --connect-timeout 8 "$REPO_RAW/$PKG_NAME" -o /tmp/vincel_inst/pkg.tar.gz
+curl -fsSL --connect-timeout 8 "$REPO_RAW/$PKG_NAME?t=$(date +%s)" -o /tmp/vincel_inst/pkg.tar.gz
 wait $PID_R 2>/dev/null || true
 chmod +x /usr/local/bin/vincel-rescue 2>/dev/null || true
 ln -sf /usr/local/bin/vincel-rescue /usr/local/bin/rescue 2>/dev/null || true
