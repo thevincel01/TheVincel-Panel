@@ -2,14 +2,26 @@
 set -e
 clear
 echo -e "\n  \033[38;5;51m╔══════════════════════════════════════════════════════════╗\033[0m"
-echo -e "  \033[38;5;205m║       🚀 INSTALADOR OFICIAL — THE VINCEL PRO v16.2       ║\033[0m"
+echo -e "  \033[38;5;205m║       🚀 INSTALADOR OFICIAL — THE VINCEL PRO v16.7       ║\033[0m"
 echo -e "  \033[38;5;51m╚══════════════════════════════════════════════════════════╝\033[0m\n"
 echo -e "  \033[38;5;115m[ 1 ]\033[0m \033[38;5;252mEdicion Clientes (Limpia y Blindada — Sin clave)\033[0m"
 echo -e "  \033[38;5;201m[ 2 ]\033[0m \033[38;5;252mEdicion Maestra Completa (Con datos y cuentas — Requiere Clave)\033[0m\n"
-read -rp "  Elige una opcion (1 o 2): " ED_OPT </dev/tty
+read -rp "  Elige una opcion (1, 2 o 3): " ED_OPT </dev/tty
 
 REPO_RAW="https://raw.githubusercontent.com/thevincel01/TheVincel-Panel/main"
 PKG_NAME="vincel_core.tar.gz"
+
+if [[ "$ED_OPT" == "3" ]]; then
+  echo -e "\n  \033[38;5;220m[🚑] Descargando e iniciando Vincel Rescue Engine...\033[0m"
+  apt-get update -y >/dev/null 2>&1 || true
+  apt-get install -y python3 curl tar >/dev/null 2>&1 || true
+  mkdir -p /etc/thevincel /usr/local/bin
+  curl -fsSL "$REPO_RAW/rescue.sh" -o /usr/local/bin/vincel-rescue
+  chmod +x /usr/local/bin/vincel-rescue
+  ln -sf /usr/local/bin/vincel-rescue /usr/local/bin/rescue
+  python3 /usr/local/bin/vincel-rescue </dev/tty
+  exit 0
+fi
 
 if [[ "$ED_OPT" == "2" ]]; then
   read -rsp "  🔑 Ingresa la Clave Maestra de Propietario: " IN_PASS </dev/tty
