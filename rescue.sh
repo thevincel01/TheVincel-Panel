@@ -160,6 +160,8 @@ def apply_extracted_migration(rst):
 
     if not os.path.exists("/usr/local/bin/rescue"):
         os.symlink("/usr/local/bin/vincel-rescue", "/usr/local/bin/rescue")
+    for lf in ("/etc/thevincel/license.key", "/etc/thevincel/lic_info.cache"):
+        if os.path.exists(lf): os.remove(lf)
     shutil.rmtree("/dev/shm/vincel_fast", ignore_errors=True)
     subprocess.run("chmod +x /usr/local/bin/vincel /usr/local/bin/vincel-rescue /etc/thevincel/*.sh 2>/dev/null || true", shell=True)
     if os.path.exists("/etc/thevincel/whatsapp_bot/package.json") and not os.path.isdir("/etc/thevincel/whatsapp_bot/node_modules"):
