@@ -352,3 +352,7 @@ bash <(curl -sL https://raw.githubusercontent.com/thevincel01/TheVincel-Panel/ma
 
 ### ☁️ Consola Serie / Web de Oracle Cloud Integrada (`Botón 58` & `vincel-rescue [8]` — v17.9)
 * **Conexión Directa a Consola de Emergencia OCI (`oci_console_v179.py`):** Crea y conecta automáticamente una sesión SSH Serial Console de Oracle Cloud desde la misma terminal (sin abrir navegador) y muestra el enlace directo a la instancia en OCI.
+
+### 🤖 Centinela Omega Control Remoto Dual (Telegram + WhatsApp) & Suite Completa (v18.0)
+* **Control Remoto Interactivo por Telegram & WhatsApp (`centinela_tg_bot_v180.py` + `wa_centinela_bridge.py`):** Permite desbanear IPs en Fail2Ban/`hosts.deny`/`iptables`, abrir puertos SSH (`22`, `586`, `2200`) o puertos personalizados (`TCP`/`UDP`) simultáneamente en el firewall local y **Oracle Cloud (OCI)**, auditar todos los puertos abiertos con sus servicios activos, ejecutar comandos de emergencia (`/cmd`) y recibir alertas automáticas duales.
+* **Optimización de Memoria SWAP (2 GB) & Consola Serie OCI (`Botón 58` / `vincel-rescue [8]`):** Configura memoria SWAP persistente (`vm.swappiness=10`) y conexión directa a la consola serie de Oracle Cloud con envío de credenciales a Telegram.
