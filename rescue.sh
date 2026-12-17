@@ -1,4 +1,4 @@
-#!/usr/bin/env python3
+#!/usr/bin/python3 -W ignore
 import os, sys, json, time, glob, shutil, tarfile, subprocess
 
 SNAP_56_DIR = "/var/backups/vincel_snapshots"
@@ -299,7 +299,7 @@ def emergency_shield_repair():
 
 while True:
     c56 = len([f for f in os.listdir(SNAP_56_DIR) if f.endswith(".tar.gz")])
-    c22 = len(find_hub22_backups())
+    c22 = sum(1 for n in range(1, 6) if get_slot_file(n))
     banner("HERRAMIENTA INDEPENDIENTE DE RESCATE — THE VINCEL PRO")
     print(f"  Puntos Boton 56: {G}{c56} disponibles{RST}   |   Respaldos Boton 22: {C}{c22} disponibles{RST}\n")
 
