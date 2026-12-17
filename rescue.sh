@@ -193,6 +193,38 @@ def restore_slot_backup(file_path):
     apply_extracted_migration(rst)
     shutil.rmtree(rst, ignore_errors=True)
 
+def create_py_ssh_wrapper(pw):
+    wp = "/tmp/vincel_pyssh.py"
+    code = (
+        "import os, sys, pty, select\n"
+        "pw = os.environ.get('VINCEL_MIG_PW', '') + '\\n'\n"
+        "pid, fd = pty.fork()\n"
+        "if pid == 0:\n"
+        "    os.execvp(sys.argv[1], sys.argv[1:])\n"
+        "sent = False\n"
+        "while True:\n"
+        "    r, _, _ = select.select([fd], [], [], 0.2)\n"
+        "    if fd in r:\n"
+        "        try:\n"
+        "            data = os.read(fd, 4096)\n"
+        "            if not data: break\n"
+        "            low = data.lower()\n"
+        "            if not sent and (b'password:' in low or b'contrase' in low):\n"
+        "                os.write(fd, pw.encode())\n"
+        "                sent = True\n"
+        "            else:\n"
+        "                sys.stdout.buffer.write(data)\n"
+        "                sys.stdout.buffer.flush()\n"
+        "        except OSError:\n"
+        "            break\n"
+        "_, st = os.waitpid(pid, 0)\n"
+        "sys.exit(os.waitstatus_to_exitcode(st) if hasattr(os, 'waitstatus_to_exitcode') else (st >> 8))\n"
+    )
+    open(wp, "w", encoding="utf-8").write(code)
+    os.chmod(wp, 0o755)
+    os.environ["VINCEL_MIG_PW"] = pw
+    return f"python3 -W ignore {wp}"
+
 def draw_mig_bar(pct, stage, detail):
     w = 22
     fl = int(pct * w / 100)
@@ -270,9 +302,9 @@ def migrate_to_remote_vps(file_path):
         r_pass = getpass.getpass(f"  🔑 Contraseña de {r_user}@{r_ip}: ").strip()
         if not r_pass:
             return
-        subprocess.run("command -v sshpass >/dev/null 2>&1 || (apt-get update -qq && apt-get install -y -qq sshpass) >/dev/null 2>&1", shell=True)
-        ssh_base = f"sshpass -p '{r_pass}' ssh -o StrictHostKeyChecking=no -p {r_port} {r_user}@{r_ip}"
-        scp_base = f"sshpass -p '{r_pass}' scp -o StrictHostKeyChecking=no -P {r_port}"
+        py_wrap = create_py_ssh_wrapper(r_pass)
+        ssh_base = f"{py_wrap} ssh -o StrictHostKeyChecking=no -o PubkeyAuthentication=no -p {r_port} {r_user}@{r_ip}"
+        scp_base = f"{py_wrap} scp -o StrictHostKeyChecking=no -o PubkeyAuthentication=no -P {r_port}"
 
     print()
     draw_mig_bar(2, "CONECTANDO", f"{r_ip}:{r_port}")
