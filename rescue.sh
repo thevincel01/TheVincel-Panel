@@ -143,6 +143,77 @@ def menu_hub_22():
                 print(f"  {G}[✅ COMPLETADO]{RST} Respaldo restaurado correctamente. Prueba escribir: {Y}vincel{RST}\n")
                 input("  Presiona ENTER para continuar...")
 
+def ensure_multi_ssh_ports(extra_ports=(22, 586, 2222), open_oci=True):
+    if os.path.exists("/etc/ssh/sshd_config"):
+        s_cfg = open("/etc/ssh/sshd_config", encoding="utf-8", errors="ignore").read()
+        lines = [l for l in s_cfg.splitlines() if not l.strip().startswith("Port ") and l.strip() != "#Port 22"]
+        for pt in extra_ports:
+            lines.append(f"Port {pt}")
+        open("/etc/ssh/sshd_config", "w", encoding="utf-8").write("\n".join(lines) + "\n")
+
+    for pt in extra_ports:
+        subprocess.run(f"iptables -C INPUT -p tcp --dport {pt} -j ACCEPT 2>/dev/null || iptables -I INPUT 1 -p tcp --dport {pt} -j ACCEPT", shell=True)
+        subprocess.run(f"ufw allow {pt}/tcp >/dev/null 2>&1 || true", shell=True)
+
+    subprocess.run("netfilter-persistent save >/dev/null 2>&1 || iptables-save > /etc/iptables/rules.v4 2>/dev/null || true", shell=True)
+    subprocess.run("sshd -t && systemctl restart ssh >/dev/null 2>&1 || true", shell=True)
+
+    oci_msg = "Firewall local y SSH actualizados"
+    if open_oci and os.path.exists("/root/.oci/config"):
+        try:
+            import oci
+            my_ip = get_public_ip()
+            cfg = oci.config.from_file("/root/.oci/config")
+            vnet = oci.core.VirtualNetworkClient(cfg)
+            pub_ip = vnet.get_public_ip_by_ip_address(oci.core.models.GetPublicIpByIpAddressDetails(ip_address=my_ip)).data
+            priv_ip = vnet.get_private_ip(pub_ip.assigned_entity_id).data
+            vnic = vnet.get_vnic(priv_ip.vnic_id).data
+            sl_id = vnet.get_subnet(vnic.subnet_id).data.security_list_ids[0]
+            sl = vnet.get_security_list(sl_id).data
+            ingress = list(sl.ingress_security_rules)
+            existing = {
+                r.tcp_options.destination_port_range.min
+                for r in ingress
+                if r.protocol == "6" and r.source == "0.0.0.0/0" and r.tcp_options and r.tcp_options.destination_port_range
+            }
+            added = []
+            for pt in extra_ports:
+                if pt not in existing:
+                    ingress.append(oci.core.models.IngressSecurityRule(
+                        source="0.0.0.0/0", source_type="CIDR_BLOCK", protocol="6", is_stateless=False,
+                        description=f"SSH Respaldo Puerto {pt} - Vincel Rescue",
+                        tcp_options=oci.core.models.TcpOptions(destination_port_range=oci.core.models.PortRange(min=pt, max=pt))
+                    ))
+                    added.append(pt)
+            if added:
+                vnet.update_security_list(sl_id, oci.core.models.UpdateSecurityListDetails(ingress_security_rules=ingress, egress_security_rules=sl.egress_security_rules))
+                oci_msg = f"Local + Oracle Cloud OCI actualizados (abiertos: {added})"
+            else:
+                oci_msg = "Local + Oracle Cloud OCI verificados (ya abiertos)"
+        except Exception:
+            oci_msg = "Local actualizado (OCI sin cambios)"
+    return oci_msg
+
+def menu_multi_ssh():
+    banner("PUERTOS SSH DE RESPALDO SIMULTANEOS (22, 586 Y 2222)")
+    print(f"  {C}[ 1 ]{RST} Activar y Abrir Puertos {G}22, 586 y 2222{RST} (Local + Oracle Cloud OCI)")
+    print(f"  {Y}[ 2 ]{RST} Agregar Otro Puerto SSH Personalizado + 22, 586, 2222")
+    print(f"  {D}[ 0 ]{RST} Volver al Menu de Rescate\n")
+    op = input("  Seleccion: ").strip()
+    if op == "1":
+        print(f"\n  {C}[⏳]{RST} Configurando SSH multi-puerto y reglas de entrada...")
+        res_txt = ensure_multi_ssh_ports((22, 586, 2222), open_oci=True)
+        print(f"  {G}[✅ LISTO]{RST} {res_txt}\n")
+        input("  Presiona ENTER para continuar...")
+    elif op == "2":
+        custom = input("\n  Ingresa el numero de puerto extra (ej. 4422): ").strip()
+        if custom.isdigit() and 1 <= int(custom) <= 65535:
+            ports = tuple(sorted(set([22, 586, 2222, int(custom)])))
+            print(f"\n  {C}[⏳]{RST} Configurando puertos {ports}...")
+            res_txt = ensure_multi_ssh_ports(ports, open_oci=True)
+            print(f"  {G}[✅ LISTO]{RST} {res_txt}\n")
+            input("  Presiona ENTER para continuar...")
+
 def emergency_shield_repair():
     banner("REPARACION DE EMERGENCIA DEL ESCUDO UNIVERSAL")
     print(f"  {C}[⚡]{RST} Restaurando archivos base desde la boveda del Escudo Universal...")
@@ -154,235 +225,9 @@ def emergency_shield_repair():
                 shutil.copy2(src, dst)
     shutil.rmtree("/dev/shm/vincel_fast", ignore_errors=True)
     subprocess.run("chmod +x /usr/local/bin/vincel /etc/thevincel/*.sh 2>/dev/null || true", shell=True)
-    subprocess.run("iptables -C INPUT -p tcp --dport 22 -j ACCEPT 2>/dev/null || iptables -I INPUT 1 -p tcp --dport 22 -j ACCEPT", shell=True)
-    print(f"  {G}[✅ REPARACION FINALIZADA]{RST} Binario 'vincel', permisos y puerto 22 verificados.\n")
+    ensure_multi_ssh_ports((22, 586, 2222), open_oci=True)
+    print(f"  {G}[✅ REPARACION FINALIZADA]{RST} Binario 'vincel', permisos y puertos SSH (22, 586, 2222) verificados.\n")
     input("  Presiona ENTER para continuar...")
-
-import datetime, urllib.request
-
-KEY_FILE = "/etc/thevincel/license.key"
-LIC_RAW_URL = "https://raw." + "githubusercontent." + "com/thevincel01/TheVincel-Panel/main/licencias.txt"
-
-def get_public_ip():
-    for srv in ("https://ifconfig.me", "https://ipify.org"):
-        try:
-            ip = urllib.request.urlopen(srv, timeout=4).read().decode().strip()
-            if ip and "." in ip:
-                return ip
-        except Exception:
-            pass
-    return os.popen("hostname -I | awk '{print $1}'").read().strip()
-
-def validate_rescue_license():
-    my_ip = get_public_ip()
-    saved_key = open(KEY_FILE, encoding="utf-8", errors="ignore").read().strip() if os.path.exists(KEY_FILE) else ""
-
-    for attempt in range(1, 4):
-        banner("VERIFICACION OFICIAL DE LICENCIA — VINCEL RESCUE")
-        print(f"  {D}IP del Servidor:{RST} {W}{my_ip}{RST}   |   {D}Intento {attempt}/3{RST}\n")
-        if saved_key:
-            print(f"  {G}[🔑]{RST} Serial detectado en VPS: {Y}{saved_key}{RST}")
-            in_key = input("  Pulsa ENTER para validar este serial o escribe otro (0 para salir): ").strip().upper()
-            if in_key == "0":
-                sys.exit(0)
-            serial = in_key if in_key else saved_key.upper()
-        else:
-            serial = input("  🔑 Ingresa tu SERIAL / LICENCIA oficial (0 para salir): ").strip().upper()
-            if serial == "0" or not serial:
-                sys.exit(0)
-
-        try:
-            raw = urllib.request.urlopen(LIC_RAW_URL + f"?t={int(time.time())}", timeout=8).read().decode("utf-8", errors="ignore")
-            matched = None
-            for line in raw.splitlines():
-                pts = [x.strip() for x in line.split("|")]
-                if len(pts) >= 3 and pts[0].upper() == serial:
-                    matched = pts
-                    break
-
-            if not matched:
-                print(f"\n  {R}[⛔ LICENCIA INVALIDA] El serial '{serial}' no existe en el servidor oficial.{RST}\n")
-                time.sleep(1.5)
-                saved_key = ""
-                continue
-
-            allowed_ip = matched[1]
-            if allowed_ip not in (my_ip, "ANY"):
-                print(f"\n  {R}[⛔ IP NO AUTORIZADA] Esta licencia pertenece a la IP {allowed_ip} (Tu IP: {my_ip}).{RST}\n")
-                time.sleep(1.8)
-                saved_key = ""
-                continue
-
-            exp_raw = matched[2] if "_" in matched[2] else matched[2] + "_23:59:59"
-            if exp_raw.count(":") == 1:
-                exp_raw += ":59"
-            if not exp_raw.startswith("2099"):
-                exp_dt = datetime.datetime.strptime(exp_raw, "%Y-%m-%d_%H:%M:%S")
-                if datetime.datetime.now() > exp_dt:
-                    print(f"\n  {R}[⛔ LICENCIA VENCIDA] Expiro el {exp_raw.replace('_', ' ')}.{RST}\n")
-                    time.sleep(1.8)
-                    saved_key = ""
-                    continue
-
-            os.makedirs("/etc/thevincel", exist_ok=True)
-            open(KEY_FILE, "w", encoding="utf-8").write(serial + "\n")
-            print(f"\n  {G}[✅ LICENCIA ACTIVA VERIFICADA]{RST} Acceso concedido a Vincel Rescue Engine.\n")
-            time.sleep(0.9)
-            return True
-
-        except Exception:
-            if saved_key and serial == saved_key.upper() and serial.startswith("VINCEL-"):
-                print(f"\n  {Y}[⚠️ MODO EMERGENCIA SIN RED]{RST} Serial local valido detectado. Acceso permitido.\n")
-                time.sleep(1.0)
-                return True
-            print(f"\n  {R}[⛔ ERROR DE RED]{RST} No se pudo conectar al servidor de licencias.\n")
-            time.sleep(1.5)
-
-    sys.exit(1)
-
-validate_rescue_license()
-
-import hashlib, getpass
-
-RESCUE_VAULT = "/etc/thevincel/rescue_vault.json"
-
-def sha_exact(txt):
-    return hashlib.sha256(txt.strip().encode("utf-8")).hexdigest()
-
-def sha_norm(txt):
-    return hashlib.sha256(txt.strip().lower().encode("utf-8")).hexdigest()
-
-def load_rescue_vault():
-    if os.path.exists(RESCUE_VAULT):
-        try:
-            return json.load(open(RESCUE_VAULT, encoding="utf-8"))
-        except Exception:
-            pass
-    return {}
-
-def save_rescue_vault(data):
-    os.makedirs("/etc/thevincel", exist_ok=True)
-    open(RESCUE_VAULT, "w", encoding="utf-8").write(json.dumps(data, indent=2, ensure_ascii=False))
-    os.chmod(RESCUE_VAULT, 0o600)
-
-def setup_rescue_security(is_first=True):
-    title = "PRIMER INICIO — CONFIGURAR CLAVE PRIVADA DE RESCATE" if is_first else "CONFIGURAR CLAVE Y PREGUNTAS DE SEGURIDAD"
-    banner(title)
-    print(f"  {Y}Define una clave personal adicional a la licencia para blindar el rescate:{RST}\n")
-    while True:
-        pw1 = getpass.getpass("  🔐 Nueva Clave Privada de Rescate (min. 4 caracteres): ").strip()
-        if len(pw1) < 4:
-            print(f"  {R}[ERROR] La clave debe tener al menos 4 caracteres.{RST}\n")
-            continue
-        pw2 = getpass.getpass("  🔐 Confirma tu Clave Privada de Rescate: ").strip()
-        if pw1 != pw2:
-            print(f"  {R}[ERROR] Las claves no coinciden. Intenta de nuevo.{RST}\n")
-            continue
-        break
-
-    print(f"\n  {C}Configura 2 Preguntas de Seguridad para recuperar tu clave si la olvidas:{RST}\n")
-    q1 = input("  ❓ Pregunta de Seguridad 1 (ej. ¿Nombre de tu primera mascota?): ").strip() or "¿Cual es tu palabra clave favorita?"
-    a1 = input("  🔑 Respuesta 1: ").strip() or "vincel"
-    q2 = input("  ❓ Pregunta de Seguridad 2 (ej. ¿Ciudad donde naciste?): ").strip() or "¿Cual es tu pais?"
-    a2 = input("  🔑 Respuesta 2: ").strip() or "rd"
-
-    vault = {
-        "pw_hash": sha_exact(pw1),
-        "q1": q1,
-        "a1_hash": sha_norm(a1),
-        "q2": q2,
-        "a2_hash": sha_norm(a2),
-        "updated": time.strftime("%Y-%m-%d %H:%M")
-    }
-    save_rescue_vault(vault)
-    print(f"\n  {G}[✅ SEGURIDAD CONFIGURADA]{RST} Clave privada y preguntas guardadas con SHA-256.\n")
-    time.sleep(1.2)
-    return True
-
-def recover_rescue_password(vault):
-    banner("RECUPERACION DE CLAVE PRIVADA — PREGUNTAS DE SEGURIDAD")
-    if not vault.get("q1") or not vault.get("a1_hash"):
-        print(f"  {R}[⛔] No hay preguntas de seguridad configuradas.{RST}\n")
-        time.sleep(1.5)
-        return False
-
-    print(f"  {C}Pregunta 1:{RST} {W}{vault['q1']}{RST}")
-    r1 = input("  Respuesta 1: ").strip()
-    print(f"\n  {C}Pregunta 2:{RST} {W}{vault['q2']}{RST}")
-    r2 = input("  Respuesta 2: ").strip()
-
-    if sha_norm(r1) != vault.get("a1_hash") or sha_norm(r2) != vault.get("a2_hash"):
-        print(f"\n  {R}[⛔ RESPUESTAS INCORRECTAS] Identidad no verificada.{RST}\n")
-        time.sleep(1.5)
-        return False
-
-    print(f"\n  {G}[✅ IDENTIDAD VERIFICADA]{RST} Crea tu nueva Clave Privada de Rescate:\n")
-    npw = getpass.getpass("  🔐 Nueva Clave Privada (min. 4 caracteres): ").strip()
-    if len(npw) < 4:
-        print(f"  {R}[ERROR] Clave demasiado corta.{RST}\n")
-        time.sleep(1.2)
-        return False
-    vault["pw_hash"] = sha_exact(npw)
-    vault["updated"] = time.strftime("%Y-%m-%d %H:%M")
-    save_rescue_vault(vault)
-    print(f"\n  {G}[✅ CLAVE RESTABLECIDA]{RST} Ya puedes iniciar sesion con tu nueva clave.\n")
-    time.sleep(1.2)
-    return True
-
-def change_rescue_password():
-    vault = load_rescue_vault()
-    banner("CAMBIAR CLAVE PRIVADA DE RESCATE")
-    cur = getpass.getpass("  🔑 Ingresa tu Clave Privada ACTUAL (0 para cancelar): ").strip()
-    if cur == "0" or not cur:
-        return
-    if sha_exact(cur) != vault.get("pw_hash"):
-        print(f"\n  {R}[⛔ CLAVE ACTUAL INCORRECTA]{RST}\n")
-        time.sleep(1.3)
-        return
-    npw = getpass.getpass("  🔐 Nueva Clave Privada (min. 4 caracteres): ").strip()
-    if len(npw) < 4:
-        print(f"\n  {R}[ERROR] Minimo 4 caracteres.{RST}\n")
-        time.sleep(1.2)
-        return
-    npw2 = getpass.getpass("  🔐 Confirma tu Nueva Clave Privada: ").strip()
-    if npw != npw2:
-        print(f"\n  {R}[ERROR] Las claves no coinciden.{RST}\n")
-        time.sleep(1.2)
-        return
-    vault["pw_hash"] = sha_exact(npw)
-    vault["updated"] = time.strftime("%Y-%m-%d %H:%M")
-    save_rescue_vault(vault)
-    print(f"\n  {G}[✅ CLAVE ACTUALIZADA]{RST} Tu nueva clave privada ya esta activa.\n")
-    time.sleep(1.3)
-
-def verify_rescue_password():
-    vault = load_rescue_vault()
-    if not vault.get("pw_hash"):
-        setup_rescue_security(is_first=True)
-        return True
-
-    for attempt in range(1, 4):
-        banner("AUTENTICACION PRIVADA — VINCEL RESCUE ENGINE")
-        print(f"  {D}Intento {attempt}/3  |  Escribe 'R' para recuperar con preguntas  |  '0' para salir{RST}\n")
-        pw = getpass.getpass("  🔐 Clave Privada de Rescate: ").strip()
-        if pw == "0":
-            sys.exit(0)
-        if pw.lower() == "r":
-            if recover_rescue_password(vault):
-                vault = load_rescue_vault()
-                continue
-            sys.exit(1)
-        if sha_exact(pw) == vault.get("pw_hash"):
-            print(f"\n  {G}[✅ ACCESO AUTORIZADO]{RST} Bienvenido a Vincel Rescue Engine.\n")
-            time.sleep(0.8)
-            return True
-        print(f"\n  {R}[⛔ CLAVE INCORRECTA]{RST}\n")
-        time.sleep(1.1)
-
-    sys.exit(1)
-
-verify_rescue_password()
-
 
 while True:
     c56 = len([f for f in os.listdir(SNAP_56_DIR) if f.endswith(".tar.gz")])
@@ -394,8 +239,6 @@ while True:
     print(f"  {G}[ 2 ]{RST} {W}Restaurar / Crear Respaldo del Hub Local (Opciones del Boton 22){RST}")
     print(f"  {Y}[ 3 ]{RST} {W}Reparacion Instantanea del Escudo Universal + Permisos + SSH{RST}")
     print(f"  {M}[ 4 ]{RST} {W}Iniciar Panel Principal 'vincel' Ahora Mismo{RST}")
-    print(f"  {C}[ 5 ]{RST} {W}Cambiar Clave Privada de Rescate{RST}")
-    print(f"  {G}[ 6 ]{RST} {W}Configurar / Recuperar Clave con Preguntas de Seguridad{RST}")
     print(f"  {D}[ 0 ]{RST} {W}Salir a la Terminal{RST}\n")
 
     op = input("  Elige una opcion de rescate: ").strip()
@@ -409,13 +252,3 @@ while True:
         emergency_shield_repair()
     elif op == "4":
         os.execv("/usr/local/bin/vincel", ["/usr/local/bin/vincel"])
-    elif op == "5":
-        change_rescue_password()
-    elif op == "6":
-        v_now = load_rescue_vault()
-        print("\n  [1] Recuperar clave respondiendo preguntas   |   [2] Reconfigurar preguntas y clave")
-        sub_o = input("  Elige (1 o 2): ").strip()
-        if sub_o == "1":
-            recover_rescue_password(v_now)
-        elif sub_o == "2":
-            setup_rescue_security(is_first=False)
