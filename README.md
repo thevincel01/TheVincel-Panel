@@ -360,3 +360,7 @@ bash <(curl -sL https://raw.githubusercontent.com/thevincel01/TheVincel-Panel/ma
 ### 💬 Puente Bidireccional Multimedia & Presencia en Vivo (`WhatsApp ⇄ Telegram` — v18.1)
 * **Espejo Instantáneo de Mensajes & Presencia (`wa_to_tg_mirror.py` + `presence.update`):** Reenvía al segundo cada mensaje entrante de WhatsApp a Telegram e informa en tiempo real cuando un contacto se conecta (**En línea**), **Escribe** o **Graba una nota de voz**.
 * **Respuesta Directa Multimedia (`Reply` & `/wa` en `400 ms`):** Permite responder desde Telegram deslizando cualquier mensaje (con texto, fotos, videos HD, música, notas de voz PTT, stickers o documentos) y entregarlo directamente en el WhatsApp del contacto sin conflictos de `getUpdates`.
+
+### 🔄 Presencia Simétrica & Confirmación de Lectura (`Telegram ➔ WhatsApp` — v18.2)
+* **Estado en Vivo hacia WhatsApp (`composing` / `recording`):** Al responder desde Telegram con texto o multimedia, muestra automáticamente *Escribiendo...* o *Grabando audio...* en el chat de WhatsApp del destinatario antes de entregar el mensaje.
+* **Confirmación de Entrega y Lectura (`messages.update`):** Notifica en Telegram cuando el contacto en WhatsApp recibe (`✔✔ Entregado`) y abre (`🔵✔✔ Leído`) tu respuesta.
