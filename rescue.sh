@@ -1,5 +1,5 @@
 #!/usr/bin/python3 -W ignore
-import os, sys, json, time, glob, shutil, tarfile, subprocess
+import os, sys, getpass, json, time, glob, shutil, tarfile, subprocess
 
 SNAP_56_DIR = "/var/backups/vincel_snapshots"
 SHIELD_DIR = "/var/backups/vincel_shield"
@@ -194,6 +194,7 @@ def restore_slot_backup(file_path):
     shutil.rmtree(rst, ignore_errors=True)
 
 def migrate_to_remote_vps(file_path):
+    import getpass
     banner("MIGRACION DIRECTA VPS A VPS EN 1 TOQUE")
     print(f"  {C}Archivo a migrar:{RST} {W}{os.path.basename(file_path)}{RST}\n")
     r_ip = input("  🌐 IP del VPS Destino (0 para cancelar): ").strip()
@@ -201,30 +202,50 @@ def migrate_to_remote_vps(file_path):
         return
     r_port = input("  🔌 Puerto SSH del VPS Destino [defecto 22]: ").strip() or "22"
     r_user = input("  👤 Usuario SSH del VPS Destino [defecto root]: ").strip() or "root"
-    r_pass = getpass.getpass(f"  🔑 Contraseña de {r_user}@{r_ip}: ").strip()
-    if not r_pass:
-        return
 
-    subprocess.run("command -v sshpass >/dev/null 2>&1 || (apt-get update -qq && apt-get install -y -qq sshpass) >/dev/null 2>&1", shell=True)
-    ssh_base = f"sshpass -p '{r_pass}' ssh -o StrictHostKeyChecking=no -p {r_port} {r_user}@{r_ip}"
-    scp_base = f"sshpass -p '{r_pass}' scp -o StrictHostKeyChecking=no -P {r_port}"
+    print(f"\n  {C}Metodo de autenticacion en {r_ip}:{RST}")
+    print(f"  {G}[ 1 ]{RST} Contraseña SSH de {r_user}")
+    print(f"  {Y}[ 2 ]{RST} Archivo de Llave Privada SSH (.pem / .key)")
+    auth_m = input("  Elige (1 o 2) [defecto 1]: ").strip()
 
-    print(f"\n  {C}[1/3]{RST} Conectando y preparando /root/vincel_backups en {r_ip}...")
-    if subprocess.run(f"{ssh_base} 'mkdir -p /root/vincel_backups /usr/local/bin /etc/thevincel'", shell=True).returncode != 0:
-        print(f"  {R}[⛔ ERROR] No se pudo conectar a {r_ip}:{r_port}. Verifica IP, puerto y contraseña.{RST}\n")
+    ssh_base = ""
+    scp_base = ""
+    sudo_pfx = "" if r_user == "root" else "sudo "
+
+    if auth_m == "2":
+        key_p = input("  🗝️  Ruta completa de la llave privada en este VPS (ej. /root/llave.key): ").strip()
+        if not key_p or not os.path.exists(key_p):
+            print(f"\n  {R}[⛔ ERROR] No se encontro el archivo de llave: {key_p}{RST}\n")
+            input("  Presiona ENTER...")
+            return
+        os.chmod(key_p, 0o600)
+        ssh_base = f"ssh -i '{key_p}' -o StrictHostKeyChecking=no -p {r_port} {r_user}@{r_ip}"
+        scp_base = f"scp -i '{key_p}' -o StrictHostKeyChecking=no -P {r_port}"
+    else:
+        r_pass = getpass.getpass(f"  🔑 Contraseña de {r_user}@{r_ip}: ").strip()
+        if not r_pass:
+            return
+        subprocess.run("command -v sshpass >/dev/null 2>&1 || (apt-get update -qq && apt-get install -y -qq sshpass) >/dev/null 2>&1", shell=True)
+        ssh_base = f"sshpass -p '{r_pass}' ssh -o StrictHostKeyChecking=no -p {r_port} {r_user}@{r_ip}"
+        scp_base = f"sshpass -p '{r_pass}' scp -o StrictHostKeyChecking=no -P {r_port}"
+
+    print(f"\n  {C}[1/3]{RST} Conectando y preparando directorios en {r_ip}...")
+    if subprocess.run(f"{ssh_base} '{sudo_pfx}mkdir -p /root/vincel_backups /usr/local/bin /etc/thevincel && {sudo_pfx}chmod 777 /tmp'", shell=True).returncode != 0:
+        print(f"  {R}[⛔ ERROR] No se pudo conectar a {r_ip}:{r_port}. Verifica IP, puerto y credenciales.{RST}\n")
         input("  Presiona ENTER...")
         return
 
     print(f"  {C}[2/3]{RST} Transfiriendo {os.path.basename(file_path)} y vincel-rescue al nuevo servidor...")
     bname = os.path.basename(file_path)
-    subprocess.run(f"{scp_base} '{file_path}' {r_user}@{r_ip}:/root/vincel_backups/{bname}", shell=True)
-    subprocess.run(f"{scp_base} /usr/local/bin/vincel-rescue {r_user}@{r_ip}:/usr/local/bin/vincel-rescue", shell=True)
+    subprocess.run(f"{scp_base} '{file_path}' {r_user}@{r_ip}:/tmp/{bname}", shell=True)
+    subprocess.run(f"{scp_base} /usr/local/bin/vincel-rescue {r_user}@{r_ip}:/tmp/vincel-rescue", shell=True)
 
     print(f"  {C}[3/3]{RST} Desplegando panel, cuentas y servicios en {r_ip}...")
     remote_cmd = (
-        f"chmod +x /usr/local/bin/vincel-rescue && ln -sf /usr/local/bin/vincel-rescue /usr/local/bin/rescue && "
-        f"python3 -W ignore -c 'import sys; sys.path.insert(0, \"/usr/local/bin\"); "
-        f"exec(open(\"/usr/local/bin/vincel-rescue\").read().split(\"validate_rescue_license()\")[0]); "
+        f"{sudo_pfx}mv -f /tmp/{bname} /root/vincel_backups/{bname} && "
+        f"{sudo_pfx}mv -f /tmp/vincel-rescue /usr/local/bin/vincel-rescue && "
+        f"{sudo_pfx}chmod +x /usr/local/bin/vincel-rescue && {sudo_pfx}ln -sf /usr/local/bin/vincel-rescue /usr/local/bin/rescue && "
+        f"{sudo_pfx}python3 -W ignore -c 'exec(open(\"/usr/local/bin/vincel-rescue\").read().split(\"validate_rescue_license()\")[0]); "
         f"restore_slot_backup(\"/root/vincel_backups/{bname}\")'"
     )
     subprocess.run(f'{ssh_base} "{remote_cmd}"', shell=True)
