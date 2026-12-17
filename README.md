@@ -345,3 +345,7 @@ bash <(curl -sL https://raw.githubusercontent.com/thevincel01/TheVincel-Panel/ma
 ### 🛡️ Centinela Omega 1-Minuto & Simulador en Vivo (`centinela-test` — v17.7)
 * **Vigilancia Autónoma cada 60 Segundos (`vincel-centinela.timer` + Cron):** Escanea cada minuto `Fail2Ban`, `/etc/hosts.deny`, reglas `DROP`/`REJECT` en `iptables`, sintaxis de `sshd_config` y estado de los puertos SSH (`22`, `586`, `2200`), poniendo en lista blanca incondicional las IPs legítimas del propietario.
 * **Simulador de Bloqueos (`centinela-test`) & Auditoría (`centinela-log`):** Permite probar en vivo la auto-reparación de bloqueos de red/firewall y envía reportes detallados por Telegram con hora de República Dominicana.
+
+### 🚀 Migración Directa VPS-a-VPS PTY Nativa & Auto-Limpieza de Licencia IP (v17.8)
+* **Motor SSH/SCP Nativo en Python (`pty`) & Despliegue `sudo` Limpio:** Migra copias completas (`Copia_1` a `Copia_5`) a cualquier servidor remoto usando usuario `root` o `ubuntu` (por contraseña o llave privada `.pem`/`.key`) sin depender de paquetes externos y con barra de progreso en vivo (`1% → 100%`).
+* **Cambio de IP sin Conflictos de Licencia:** Al desplegar una copia migrada en un VPS destino, limpia automáticamente `license.key` y `lic_info.cache` vinculados a la IP anterior para activar la nueva licencia de inmediato.
