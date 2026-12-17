@@ -323,3 +323,7 @@ bash <(curl -sL https://raw.githubusercontent.com/thevincel01/TheVincel-Panel/ma
 ### 🛡️ Arquitectura SSH Multi-Puerto Simultánea (22, 586 y 2200) & Oracle Cloud OCI (v17.2)
 * **Acceso SSH Redundante Anti-Bloqueos:** Configura tres puertos SSH activos simultáneamente (`22`, `586` y `2200`) en `/etc/ssh/sshd_config` y firewall local (`iptables`/`ufw`), manteniendo el puerto `2222` libre como trampa honeypot contra escaneos.
 * **Integración Automática con Oracle Cloud (OCI SDK) & `vincel-rescue`:** Abre las reglas de entrada TCP directamente en las **Security Lists** de Oracle Cloud desde la consola independiente de rescate (`vincel-rescue`, Opción `[7]`) y desde la reparación de emergencia.
+
+### 🤖 Centinela Omega Self-Healing Engine & Auditoría Automática (v17.3)
+* **Auto-Reparación Autónoma cada 2 Minutos (`vincel-centinela.timer`):** Supervisa en segundo plano la salud de `sshd_config`, puertos SSH (`22`, `586`, `2200`), reglas de `iptables`, baneos accidentales en Fail2Ban, sintaxis del binario principal y uso crítico de memoria RAM.
+* **Historial de Fallas Corregidas (`centinela-log`) & Alertas Limpias en Telegram:** Registra cronológicamente cada reparación ejecutada (`/var/log/vincel_centinela_fixes.log`) y envía reportes detallados a Telegram sin caracteres residuales.
