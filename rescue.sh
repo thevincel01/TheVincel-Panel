@@ -87,8 +87,15 @@ def create_slot_backup(slot_num, fmt="tar.gz", full_mode=False):
 
     if os.path.exists("/usr/local/bin/vincel"):
         shutil.copy2("/usr/local/bin/vincel", f"{stg}/bin/vincel")
-    if os.path.exists("/usr/local/bin/vincel-rescue"):
-        shutil.copy2("/usr/local/bin/vincel-rescue", f"{stg}/bin/vincel-rescue")
+    for b_name in ("vincel-rescue", "centinela-log"):
+        b_src = f"/usr/local/bin/{b_name}"
+        if os.path.exists(b_src):
+            shutil.copy2(b_src, f"{stg}/bin/{b_name}")
+    os.makedirs(f"{stg}/systemd", exist_ok=True)
+    if os.path.isdir("/etc/systemd/system"):
+        for unit in os.listdir("/etc/systemd/system"):
+            if unit.startswith("vincel-") and os.path.isfile(f"/etc/systemd/system/{unit}"):
+                shutil.copy2(f"/etc/systemd/system/{unit}", f"{stg}/systemd/{unit}")
     if os.path.isdir("/etc/thevincel"):
         ign = shutil.ignore_patterns("__pycache__") if full_mode else shutil.ignore_patterns("node_modules", "__pycache__")
         shutil.copytree("/etc/thevincel", f"{stg}/etc_thevincel", dirs_exist_ok=True, ignore=ign)
@@ -117,6 +124,60 @@ def create_slot_backup(slot_num, fmt="tar.gz", full_mode=False):
     shutil.rmtree(stg, ignore_errors=True)
     return out_path
 
+def apply_extracted_migration(rst):
+    for root, _, files in os.walk(rst):
+        for b_name in ("vincel", "vincel-rescue", "centinela-log"):
+            if b_name in files:
+                src_b = os.path.join(root, b_name)
+                if os.path.getsize(src_b) > 200:
+                    shutil.copy2(src_b, f"/usr/local/bin/{b_name}")
+                    os.chmod(f"/usr/local/bin/{b_name}", 0o755)
+        if os.path.basename(root) in ("etc_thevincel", "thevincel"):
+            os.makedirs("/etc/thevincel", exist_ok=True)
+            shutil.copytree(root, "/etc/thevincel", dirs_exist_ok=True)
+        if os.path.basename(root) == "systemd":
+            for unit in files:
+                if unit.startswith("vincel-"):
+                    shutil.copy2(os.path.join(root, unit), f"/etc/systemd/system/{unit}")
+        if os.path.basename(root) == "accounts" and "passwd" in files:
+            shadow_map = {}
+            sh_f = os.path.join(root, "shadow")
+            if os.path.exists(sh_f):
+                for l in open(sh_f, encoding="utf-8", errors="ignore"):
+                    if ":" in l:
+                        shadow_map[l.split(":")[0]] = l.split(":")[1]
+            for l in open(os.path.join(root, "passwd"), encoding="utf-8", errors="ignore"):
+                pts = l.strip().split(":")
+                if len(pts) >= 7 and pts[2].isdigit() and int(pts[2]) >= 1001 and pts[0] not in ("ubuntu", "nobody", "admin"):
+                    u, sh_bin = pts[0], pts[6]
+                    if subprocess.run(["id", u], stdout=subprocess.DEVNULL, stderr=subprocess.DEVNULL).returncode != 0:
+                        subprocess.run(["useradd", "-M", "-s", sh_bin, u], stdout=subprocess.DEVNULL, stderr=subprocess.DEVNULL)
+                    if u in shadow_map and shadow_map[u] not in ("", "*", "!", "!!"):
+                        subprocess.run(["usermod", "-p", shadow_map[u], u], stdout=subprocess.DEVNULL, stderr=subprocess.DEVNULL)
+        for sf_name, dst_path in [("sshd_config", "/etc/ssh/sshd_config"), ("sysctl.conf", "/etc/sysctl.conf")]:
+            if sf_name in files and os.path.basename(root) != "accounts":
+                shutil.copy2(os.path.join(root, sf_name), dst_path)
+
+    if not os.path.exists("/usr/local/bin/rescue"):
+        os.symlink("/usr/local/bin/vincel-rescue", "/usr/local/bin/rescue")
+    shutil.rmtree("/dev/shm/vincel_fast", ignore_errors=True)
+    subprocess.run("chmod +x /usr/local/bin/vincel /usr/local/bin/vincel-rescue /etc/thevincel/*.sh 2>/dev/null || true", shell=True)
+    if os.path.exists("/etc/thevincel/whatsapp_bot/package.json") and not os.path.isdir("/etc/thevincel/whatsapp_bot/node_modules"):
+        subprocess.run("cd /etc/thevincel/whatsapp_bot && npm install --silent >/dev/null 2>&1 || true", shell=True)
+    subprocess.run("systemctl daemon-reload >/dev/null 2>&1; systemctl enable --now vincel-centinela.timer vincel-shopbot.service >/dev/null 2>&1 || true", shell=True)
+    if os.path.exists("/etc/thevincel/vincel_shield.py"):
+        subprocess.run(["python3", "-W", "ignore", "/etc/thevincel/vincel_shield.py", "--status"], stdout=subprocess.DEVNULL, stderr=subprocess.DEVNULL)
+
+def restore_tar_archive(tar_path):
+    rst = "/tmp/vincel_rescue_extract"
+    if os.path.exists(rst):
+        shutil.rmtree(rst)
+    os.makedirs(rst, exist_ok=True)
+    with tarfile.open(tar_path, "r:*") as tar:
+        tar.extractall(rst)
+    apply_extracted_migration(rst)
+    shutil.rmtree(rst, ignore_errors=True)
+
 def restore_slot_backup(file_path):
     if file_path.endswith((".tar.gz", ".tgz")):
         restore_tar_archive(file_path)
@@ -129,22 +190,8 @@ def restore_slot_backup(file_path):
             zf.extractall(rst)
     elif file_path.endswith(".7z"):
         subprocess.run(f"7z x '{file_path}' -o'{rst}' -y >/dev/null 2>&1", shell=True)
-
-    for root, _, files in os.walk(rst):
-        if "vincel" in files and os.path.getsize(os.path.join(root, "vincel")) > 5000:
-            shutil.copy2(os.path.join(root, "vincel"), "/usr/local/bin/vincel")
-            os.chmod("/usr/local/bin/vincel", 0o755)
-        if os.path.basename(root) in ("etc_thevincel", "thevincel"):
-            os.makedirs("/etc/thevincel", exist_ok=True)
-            shutil.copytree(root, "/etc/thevincel", dirs_exist_ok=True)
-
+    apply_extracted_migration(rst)
     shutil.rmtree(rst, ignore_errors=True)
-    if os.path.exists("/etc/thevincel/whatsapp_bot/package.json") and not os.path.isdir("/etc/thevincel/whatsapp_bot/node_modules"):
-        subprocess.run("cd /etc/thevincel/whatsapp_bot && npm install --silent >/dev/null 2>&1 || true", shell=True)
-    shutil.rmtree("/dev/shm/vincel_fast", ignore_errors=True)
-    subprocess.run("chmod +x /usr/local/bin/vincel /etc/thevincel/*.sh 2>/dev/null || true", shell=True)
-    if os.path.exists("/etc/thevincel/vincel_shield.py"):
-        subprocess.run(["python3", "-W", "ignore", "/etc/thevincel/vincel_shield.py", "--status"], stdout=subprocess.DEVNULL, stderr=subprocess.DEVNULL)
 
 def menu_hub_22():
     while True:
