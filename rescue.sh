@@ -41,18 +41,21 @@ def get_slot_file(slot_num):
     return None
 
 def send_file_telegram(file_path, caption=""):
-    env_p = "/etc/thevincel/tg_bot.env"
-    if not os.path.exists(env_p):
-        return False, "No se encontro /etc/thevincel/tg_bot.env"
-    env = {}
-    for l in open(env_p, encoding="utf-8", errors="ignore"):
-        if "=" in l and not l.startswith("#"):
-            k, v = l.strip().split("=", 1)
-            env[k.strip()] = v.strip().strip('"').strip("'")
-    tok = env.get("BOT_TOKEN") or env.get("TG_TOKEN") or env.get("LIC_BOT_TOKEN")
-    cid = env.get("ADMIN_ID") or env.get("CHAT_ID") or env.get("OWNER_ID")
+    import re
+    tok, cid = "", ""
+    for cfg_f in ("/etc/thevincel/tg_bot.env", "/etc/thevincel/shop_bot.py", "/etc/thevincel/backup_hub.sh"):
+        if not os.path.exists(cfg_f): continue
+        raw = open(cfg_f, encoding="utf-8", errors="ignore").read()
+        if not tok:
+            m_t = re.search(r'(\d{8,12}:[A-Za-z0-9_-]{30,50})', raw)
+            if m_t: tok = m_t.group(1)
+        if not cid:
+            m_c = re.search(r'(?:ADMIN|CHAT|OWNER|TG)_[A-Z_]*ID\s*=\s*["\']?(-?\d{6,15})', raw, re.I)
+            if not m_c:
+                m_c = re.search(r'(?:ADMIN|OWNER)\s*=\s*["\']?(-?\d{6,15})', raw, re.I)
+            if m_c: cid = m_c.group(1)
     if not tok or not cid:
-        return False, "Falta BOT_TOKEN o ADMIN_ID en tg_bot.env"
+        return False, "No se detecto Token o Chat ID en /etc/thevincel/"
     cmd = f'curl -s -F "chat_id={cid}" -F "caption={caption}" -F "document=@{file_path}" "https://telegram.org{tok}/sendDocument"'
     res = subprocess.run(cmd, shell=True, capture_output=True, text=True).stdout
     if '"ok":true' in res.replace(" ", ""):
