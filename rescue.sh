@@ -59,7 +59,7 @@ def send_file_telegram(file_path, caption=""):
         return True, "Copia enviada a tu Telegram con exito!"
     return False, "Error enviando archivo a Telegram"
 
-def create_slot_backup(slot_num, fmt="tar.gz"):
+def create_slot_backup(slot_num, fmt="tar.gz", full_mode=False):
     for old in os.listdir(BKP_22_DIR):
         if old.startswith(f"Copia_{slot_num}."):
             os.remove(os.path.join(BKP_22_DIR, old))
@@ -75,7 +75,8 @@ def create_slot_backup(slot_num, fmt="tar.gz"):
     if os.path.exists("/usr/local/bin/vincel-rescue"):
         shutil.copy2("/usr/local/bin/vincel-rescue", f"{stg}/bin/vincel-rescue")
     if os.path.isdir("/etc/thevincel"):
-        shutil.copytree("/etc/thevincel", f"{stg}/etc_thevincel", dirs_exist_ok=True, ignore=shutil.ignore_patterns("node_modules", "__pycache__"))
+        ign = shutil.ignore_patterns("__pycache__") if full_mode else shutil.ignore_patterns("node_modules", "__pycache__")
+        shutil.copytree("/etc/thevincel", f"{stg}/etc_thevincel", dirs_exist_ok=True, ignore=ign)
     for sf in ("/etc/passwd", "/etc/shadow", "/etc/group", "/etc/ssh/sshd_config"):
         if os.path.exists(sf):
             shutil.copy2(sf, f"{stg}/accounts/{os.path.basename(sf)}")
@@ -123,6 +124,8 @@ def restore_slot_backup(file_path):
             shutil.copytree(root, "/etc/thevincel", dirs_exist_ok=True)
 
     shutil.rmtree(rst, ignore_errors=True)
+    if os.path.exists("/etc/thevincel/whatsapp_bot/package.json") and not os.path.isdir("/etc/thevincel/whatsapp_bot/node_modules"):
+        subprocess.run("cd /etc/thevincel/whatsapp_bot && npm install --silent >/dev/null 2>&1 || true", shell=True)
     shutil.rmtree("/dev/shm/vincel_fast", ignore_errors=True)
     subprocess.run("chmod +x /usr/local/bin/vincel /etc/thevincel/*.sh 2>/dev/null || true", shell=True)
     if os.path.exists("/etc/thevincel/vincel_shield.py"):
@@ -156,11 +159,17 @@ def menu_hub_22():
         elif op == "1":
             sl = input("\n  ¿En que ranura guardar (1-5)?: ").strip()
             if sl in ("1", "2", "3", "4", "5"):
-                print("  Formatos: [1] .tar.gz (Ultra-rapido)  |  [2] .zip  |  [3] .7z")
+                print("\n  Tipo de Copia:")
+                print(f"  {G}[ 1 ]{RST} Copia Ligera (~1.6 MB — Ideal para enviar por Telegram)")
+                print(f"  {C}[ 2 ]{RST} Copia Completa (~184 MB — Incluye node_modules y binarios)")
+                m_op = input("  Elige tipo (1 o 2) [defecto 1]: ").strip()
+                is_full = (m_op == "2")
+                print("\n  Formatos: [1] .tar.gz (Ultra-rapido)  |  [2] .zip  |  [3] .7z")
                 f_op = input("  Elige formato (1-3) [defecto 1]: ").strip()
                 fmt = "zip" if f_op == "2" else ("7z" if f_op == "3" else "tar.gz")
-                print(f"\n  {C}[⏳]{RST} Creando Copia_{sl}.{fmt} con panel, modulos y cuentas...")
-                out_f = create_slot_backup(sl, fmt)
+                mode_lbl = "COMPLETA (~184 MB)" if is_full else "LIGERA (~1.6 MB)"
+                print(f"\n  {C}[⏳]{RST} Creando Copia_{sl}.{fmt} [{mode_lbl}]...")
+                out_f = create_slot_backup(sl, fmt, full_mode=is_full)
                 print(f"  {G}[✅ COPIA CREADA]{RST} Guardada en {out_f}\n")
                 time.sleep(1.3)
         elif op == "2":
