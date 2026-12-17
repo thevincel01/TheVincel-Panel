@@ -328,3 +328,7 @@ bash <(curl -sL https://raw.githubusercontent.com/thevincel01/TheVincel-Panel/ma
 * **Auto-Reparación Autónoma cada 2 Minutos (`vincel-centinela.timer`):** Supervisa en segundo plano la salud de `sshd_config`, puertos SSH (`22`, `586`, `2200`), reglas de `iptables`, baneos accidentales en Fail2Ban, sintaxis del binario principal y uso crítico de memoria RAM.
 * **Historial de Fallas Corregidas (`centinela-log`) & Alertas Limpias en Telegram:** Registra cronológicamente cada reparación ejecutada (`/var/log/vincel_centinela_fixes.log`) y envía reportes detallados a Telegram sin caracteres residuales.
 * **Centro Universal de Copias en Rescate (`vincel-rescue` — Botón 22 Completo):** Gestión completa de las 5 ranuras (`Copia_1` a `Copia_5`) en formatos `.tar.gz`, `.zip` y `.7z`, con creación, restauración en VPS, exportación a `/tmp`, eliminación y envío directo a **Telegram**.
+
+### 📦 Centro Universal de Copias Dual (Ligera / Completa) en `vincel-rescue` (v17.4)
+* **Elección Flexible de Respaldo (`Copia_1` a `Copia_5`):** Permite elegir entre **Copia Ligera (`~1.6 MB`)** o **Copia Completa (`~33 MB` comprimida con Gzip)** en formatos `.tar.gz`, `.zip` y `.7z`, aptas para envío directo a **Telegram (`< 50 MB`)**.
+* **Auto-Recuperación de Dependencias (`npm install`):** Al restaurar una copia ligera en cualquier servidor, `vincel-rescue` reinstala automáticamente `node_modules` del bot de WhatsApp si es necesario.
