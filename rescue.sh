@@ -64,7 +64,7 @@ def send_file_telegram(file_path, caption=""):
             if m_c: cid = m_c.group(1)
     if not tok or not cid:
         return False, "No se encontro Token o Admin ID valido"
-    cmd = f'curl -s --max-time 120 -F "chat_id={cid}" -F "caption={caption}" -F "document=@{file_path}" "https://telegram.org{tok}/sendDocument"'
+    cmd = f'curl -s --max-time 120 -F "chat_id={cid}" -F "caption={caption}" -F "document=@{file_path}" "https://api.telegram.org/bot{tok}/sendDocument"'
     res = subprocess.run(cmd, shell=True, capture_output=True, text=True).stdout
     try:
         j = json.loads(res)
