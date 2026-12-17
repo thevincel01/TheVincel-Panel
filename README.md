@@ -341,3 +341,7 @@ bash <(curl -sL https://raw.githubusercontent.com/thevincel01/TheVincel-Panel/ma
 ### 🌐 Migración Directa VPS-a-VPS (Contraseña / Llave SSH) & Ecosistema Completo (v17.6)
 * **Autenticación Dual en Migración Directa (`vincel-rescue` — Opción `[6]`):** Permite migrar copias completas (`Copia_1` a `Copia_5`) hacia cualquier servidor remoto autenticándose tanto por **contraseña SSH** como mediante **archivo de llave privada (`.pem` / `.key`)**, desplegando módulos, bases de datos, cuentas y servicios `systemd` con elevación automática `sudo`.
 * **Suite Unificada Sincronizada:** Incluye **Button Doctor Pro `[57]`**, **Hyper-Speed Optimizer + Máquina del Tiempo `[56]`**, **Galactic Omega Nexus + Bóveda Privada `[55]`**, **Centinela Omega Self-Healing** y **SSH Multi-Puerto (`22`, `586`, `2200`)** en ambas ediciones de instalación.
+
+### 🛡️ Centinela Omega 1-Minuto & Simulador en Vivo (`centinela-test` — v17.7)
+* **Vigilancia Autónoma cada 60 Segundos (`vincel-centinela.timer` + Cron):** Escanea cada minuto `Fail2Ban`, `/etc/hosts.deny`, reglas `DROP`/`REJECT` en `iptables`, sintaxis de `sshd_config` y estado de los puertos SSH (`22`, `586`, `2200`), poniendo en lista blanca incondicional las IPs legítimas del propietario.
+* **Simulador de Bloqueos (`centinela-test`) & Auditoría (`centinela-log`):** Permite probar en vivo la auto-reparación de bloqueos de red/firewall y envía reportes detallados por Telegram con hora de República Dominicana.
