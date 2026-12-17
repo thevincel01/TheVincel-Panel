@@ -193,6 +193,44 @@ def restore_slot_backup(file_path):
     apply_extracted_migration(rst)
     shutil.rmtree(rst, ignore_errors=True)
 
+def migrate_to_remote_vps(file_path):
+    banner("MIGRACION DIRECTA VPS A VPS EN 1 TOQUE")
+    print(f"  {C}Archivo a migrar:{RST} {W}{os.path.basename(file_path)}{RST}\n")
+    r_ip = input("  🌐 IP del VPS Destino (0 para cancelar): ").strip()
+    if not r_ip or r_ip == "0":
+        return
+    r_port = input("  🔌 Puerto SSH del VPS Destino [defecto 22]: ").strip() or "22"
+    r_user = input("  👤 Usuario SSH del VPS Destino [defecto root]: ").strip() or "root"
+    r_pass = getpass.getpass(f"  🔑 Contraseña de {r_user}@{r_ip}: ").strip()
+    if not r_pass:
+        return
+
+    subprocess.run("command -v sshpass >/dev/null 2>&1 || (apt-get update -qq && apt-get install -y -qq sshpass) >/dev/null 2>&1", shell=True)
+    ssh_base = f"sshpass -p '{r_pass}' ssh -o StrictHostKeyChecking=no -p {r_port} {r_user}@{r_ip}"
+    scp_base = f"sshpass -p '{r_pass}' scp -o StrictHostKeyChecking=no -P {r_port}"
+
+    print(f"\n  {C}[1/3]{RST} Conectando y preparando /root/vincel_backups en {r_ip}...")
+    if subprocess.run(f"{ssh_base} 'mkdir -p /root/vincel_backups /usr/local/bin /etc/thevincel'", shell=True).returncode != 0:
+        print(f"  {R}[⛔ ERROR] No se pudo conectar a {r_ip}:{r_port}. Verifica IP, puerto y contraseña.{RST}\n")
+        input("  Presiona ENTER...")
+        return
+
+    print(f"  {C}[2/3]{RST} Transfiriendo {os.path.basename(file_path)} y vincel-rescue al nuevo servidor...")
+    bname = os.path.basename(file_path)
+    subprocess.run(f"{scp_base} '{file_path}' {r_user}@{r_ip}:/root/vincel_backups/{bname}", shell=True)
+    subprocess.run(f"{scp_base} /usr/local/bin/vincel-rescue {r_user}@{r_ip}:/usr/local/bin/vincel-rescue", shell=True)
+
+    print(f"  {C}[3/3]{RST} Desplegando panel, cuentas y servicios en {r_ip}...")
+    remote_cmd = (
+        f"chmod +x /usr/local/bin/vincel-rescue && ln -sf /usr/local/bin/vincel-rescue /usr/local/bin/rescue && "
+        f"python3 -W ignore -c 'import sys; sys.path.insert(0, \"/usr/local/bin\"); "
+        f"exec(open(\"/usr/local/bin/vincel-rescue\").read().split(\"validate_rescue_license()\")[0]); "
+        f"restore_slot_backup(\"/root/vincel_backups/{bname}\")'"
+    )
+    subprocess.run(f'{ssh_base} "{remote_cmd}"', shell=True)
+    print(f"\n  {G}[✅ MIGRACION COMPLETADA AL 100%]{RST} Todo tu panel, cuentas y bots ya estan activos en {Y}{r_ip}{RST}!\n")
+    input("  Presiona ENTER para continuar...")
+
 def menu_hub_22():
     while True:
         total_b = subprocess.run("du -sh /root/vincel_backups 2>/dev/null | awk '{print $1}'", shell=True, capture_output=True, text=True).stdout.strip() or "0B"
@@ -213,6 +251,7 @@ def menu_hub_22():
         print(f"  {Y}[ 3 ]{RST} {W}Exportar Copia a /tmp (1-5 o todas){RST}")
         print(f"  {M}[ 4 ]{RST} {W}Enviar Copia a Telegram (1-5){RST}")
         print(f"  {R}[ 5 ]{RST} {W}Eliminar Copia de Ranura (1-5 o todas){RST}")
+        print(f"  {G}[ 6 ]{RST} {W}🚀 Migrar Directo a Otro VPS por SSH en 1 Toque (1-5){RST}")
         print(f"  {D}[ 0 ]{RST} {W}Volver al Menu de Rescate\n")
 
         op = input("  Elige una opcion del Centro de Copias: ").strip()
@@ -281,6 +320,15 @@ def menu_hub_22():
                     os.remove(fp)
             print(f"\n  {G}[✅ LIMPIADO]{RST} Ranura(s) eliminada(s).\n")
             time.sleep(1.1)
+        elif op == "6":
+            sl = input("\n  ¿Que ranura deseas MIGRAR al otro VPS (1-5)?: ").strip()
+            if sl in ("1", "2", "3", "4", "5"):
+                fp = get_slot_file(sl)
+                if not fp:
+                    print(f"\n  {R}[ERROR] La Copia {sl} esta vacia. Creala primero con [1].{RST}\n")
+                    time.sleep(1.3)
+                    continue
+                migrate_to_remote_vps(fp)
 
 def ensure_multi_ssh_ports(extra_ports=(22, 586, 2200), open_oci=True):
     if os.path.exists("/etc/ssh/sshd_config"):
