@@ -333,3 +333,7 @@ bash <(curl -sL https://raw.githubusercontent.com/thevincel01/TheVincel-Panel/ma
 * **Elección Flexible de Respaldo (`Copia_1` a `Copia_5`):** Permite elegir entre **Copia Ligera (`~1.6 MB`)** o **Copia Completa (`~33 MB` comprimida con Gzip)** en formatos `.tar.gz`, `.zip` y `.7z`, aptas para envío directo a **Telegram (`< 50 MB`)**.
 * **Auto-Recuperación de Dependencias (`npm install`):** Al restaurar una copia ligera en cualquier servidor, `vincel-rescue` reinstala automáticamente `node_modules` del bot de WhatsApp si es necesario.
 * **Migración Directa VPS a VPS en 1 Toque (`vincel-rescue` — Opción `[6]`):** Transfiere y despliega automáticamente cualquier copia de seguridad (`Copia_1` a `Copia_5`), cuentas SSH/VPN, bots y servicios hacia un servidor remoto nuevo mediante SSH/SCP.
+
+### 🚀 Migración Directa VPS-a-VPS en 1 Toque & Suite Completa de Rescate (v17.5)
+* **Migración Automática Servidor a Servidor (`vincel-rescue` — Opción `[6]`):** Transfiere vía SSH/SCP cualquier ranura (`Copia_1` a `Copia_5`) junto con `vincel-rescue`, despliega todos los módulos, bases de datos, bots, cuentas SSH/VPN (`UID >= 1001`) y habilita automáticamente los servicios `systemd` en el VPS destino.
+* **Respaldo Dual & Envío Directo a Telegram:** Elección entre **Copia Ligera (`~1.6 MB`)** o **Copia Completa (`~33 MB`)** en formatos `.tar.gz`, `.zip` y `.7z` con envío directo a Telegram (`--max-time 120`) y auto-reinstalación de dependencias Node.js al restaurar.
