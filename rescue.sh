@@ -219,8 +219,46 @@ def migrate_to_remote_vps(file_path):
     scp_base = ""
     sudo_pfx = "" if r_user == "root" else "sudo "
 
+    temp_key_created = ""
     if auth_m == "2":
-        key_p = input("  🗝️  Ruta completa de la llave privada en este VPS (ej. /root/llave.key): ").strip()
+        found_keys = []
+        for sdir in ("/root", "/root/.ssh", "/home/ubuntu", "/home/ubuntu/.ssh", "/etc/thevincel", "/tmp"):
+            if not os.path.isdir(sdir): continue
+            for fn in sorted(os.listdir(sdir)):
+                fp = os.path.join(sdir, fn)
+                if os.path.isfile(fp) and (fn.endswith((".key", ".pem", ".ppk")) or fn in ("id_rsa", "id_ed25519")):
+                    if fp not in found_keys:
+                        found_keys.append(fp)
+
+        print(f"\n  {C}Selecciona tu llave privada SSH:{RST}")
+        for idx, kp in enumerate(found_keys, 1):
+            print(f"  {G}[ {idx} ]{RST} {W}{kp}{RST}")
+        print(f"  {Y}[ P ]{RST} {W}Pegar el texto de la llave privada desde el portapapeles de tu telefono{RST}")
+        print(f"  {C}[ R ]{RST} {W}Escribir ruta manual (si la subiste con el clip 📎 de Termius){RST}\n")
+
+        k_sel = input("  Elige opcion: ").strip()
+        key_p = ""
+        if k_sel.isdigit() and 1 <= int(k_sel) <= len(found_keys):
+            key_p = found_keys[int(k_sel) - 1]
+        elif k_sel.lower() == "p":
+            print(f"\n  {Y}Pega ahora todo el contenido de tu llave privada (-----BEGIN ...-----) y al final escribe FIN y pulsa ENTER:{RST}\n")
+            lines_k = []
+            while True:
+                lk = input()
+                if lk.strip().upper() == "FIN":
+                    break
+                lines_k.append(lk)
+            raw_k = "\n".join(lines_k).strip() + "\n"
+            if "PRIVATE KEY" not in raw_k:
+                print(f"\n  {R}[⛔ ERROR] El texto pegado no parece una llave privada valida.{RST}\n")
+                input("  Presiona ENTER...")
+                return
+            temp_key_created = "/tmp/vincel_mig_temp.key"
+            open(temp_key_created, "w", encoding="utf-8").write(raw_k)
+            key_p = temp_key_created
+        else:
+            key_p = input("  🗝️  Ruta completa de la llave privada (ej. /root/ssh-key.key): ").strip()
+
         if not key_p or not os.path.exists(key_p):
             print(f"\n  {R}[⛔ ERROR] No se encontro el archivo de llave: {key_p}{RST}\n")
             input("  Presiona ENTER...")
