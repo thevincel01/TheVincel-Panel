@@ -356,3 +356,7 @@ bash <(curl -sL https://raw.githubusercontent.com/thevincel01/TheVincel-Panel/ma
 ### 🤖 Centinela Omega Control Remoto Dual (Telegram + WhatsApp) & Suite Completa (v18.0)
 * **Control Remoto Interactivo por Telegram & WhatsApp (`centinela_tg_bot_v180.py` + `wa_centinela_bridge.py`):** Permite desbanear IPs en Fail2Ban/`hosts.deny`/`iptables`, abrir puertos SSH (`22`, `586`, `2200`) o puertos personalizados (`TCP`/`UDP`) simultáneamente en el firewall local y **Oracle Cloud (OCI)**, auditar todos los puertos abiertos con sus servicios activos, ejecutar comandos de emergencia (`/cmd`) y recibir alertas automáticas duales.
 * **Optimización de Memoria SWAP (2 GB) & Consola Serie OCI (`Botón 58` / `vincel-rescue [8]`):** Configura memoria SWAP persistente (`vm.swappiness=10`) y conexión directa a la consola serie de Oracle Cloud con envío de credenciales a Telegram.
+
+### 💬 Puente Bidireccional Multimedia & Presencia en Vivo (`WhatsApp ⇄ Telegram` — v18.1)
+* **Espejo Instantáneo de Mensajes & Presencia (`wa_to_tg_mirror.py` + `presence.update`):** Reenvía al segundo cada mensaje entrante de WhatsApp a Telegram e informa en tiempo real cuando un contacto se conecta (**En línea**), **Escribe** o **Graba una nota de voz**.
+* **Respuesta Directa Multimedia (`Reply` & `/wa` en `400 ms`):** Permite responder desde Telegram deslizando cualquier mensaje (con texto, fotos, videos HD, música, notas de voz PTT, stickers o documentos) y entregarlo directamente en el WhatsApp del contacto sin conflictos de `getUpdates`.
