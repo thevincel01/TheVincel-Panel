@@ -364,3 +364,9 @@ bash <(curl -sL https://raw.githubusercontent.com/thevincel01/TheVincel-Panel/ma
 ### 🔄 Presencia Simétrica & Confirmación de Lectura (`Telegram ➔ WhatsApp` — v18.2)
 * **Estado en Vivo hacia WhatsApp (`composing` / `recording`):** Al responder desde Telegram con texto o multimedia, muestra automáticamente *Escribiendo...* o *Grabando audio...* en el chat de WhatsApp del destinatario antes de entregar el mensaje.
 * **Confirmación de Entrega y Lectura (`messages.update`):** Notifica en Telegram cuando el contacto en WhatsApp recibe (`✔✔ Entregado`) y abre (`🔵✔✔ Leído`) tu respuesta.
+
+### 🚀 Suite Completa de Comunicación Bidireccional & Control Remoto (`v18.3`)
+* **Puente Bidireccional Multimedia en Vivo (`WhatsApp ⇄ Telegram`):** Reenvía al instante texto, fotos, videos HD, música, notas de voz PTT, stickers y documentos entre WhatsApp y Telegram, permitiendo responder deslizando (`Reply`) cualquier mensaje o usando `/wa <número> <texto>`.
+* **Presencia Simétrica & Confirmación de Lectura (`presence.update` + `messages.update`):** Notifica en Telegram cuando un contacto está *En línea*, *Escribiendo* o *Grabando nota de voz*, simula *Escribiendo... / Grabando...* en WhatsApp al responder desde Telegram y confirma entrega (`✔✔`) y lectura (`🔵✔✔`).
+* **Alertas de Llamadas y Videollamadas Entrantes (`sock.ev.on('call')`):** Avisa al segundo en Telegram cuando entra una llamada de voz o videollamada por WhatsApp con enlace directo `wa.me` para devolverla.
+* **Centinela Omega Control Remoto Dual (Telegram + WhatsApp) & Consola OCI:** Desbaneo de IPs, apertura de puertos custom (`TCP`/`UDP`) local y en Oracle Cloud (OCI), auditoría de puertos/servicios, memoria `SWAP 2 GB` (`swappiness=10`) y rescate serie OCI (`Botón 58`).
