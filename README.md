@@ -337,3 +337,7 @@ bash <(curl -sL https://raw.githubusercontent.com/thevincel01/TheVincel-Panel/ma
 ### 🚀 Migración Directa VPS-a-VPS en 1 Toque & Suite Completa de Rescate (v17.5)
 * **Migración Automática Servidor a Servidor (`vincel-rescue` — Opción `[6]`):** Transfiere vía SSH/SCP cualquier ranura (`Copia_1` a `Copia_5`) junto con `vincel-rescue`, despliega todos los módulos, bases de datos, bots, cuentas SSH/VPN (`UID >= 1001`) y habilita automáticamente los servicios `systemd` en el VPS destino.
 * **Respaldo Dual & Envío Directo a Telegram:** Elección entre **Copia Ligera (`~1.6 MB`)** o **Copia Completa (`~33 MB`)** en formatos `.tar.gz`, `.zip` y `.7z` con envío directo a Telegram (`--max-time 120`) y auto-reinstalación de dependencias Node.js al restaurar.
+
+### 🌐 Migración Directa VPS-a-VPS (Contraseña / Llave SSH) & Ecosistema Completo (v17.6)
+* **Autenticación Dual en Migración Directa (`vincel-rescue` — Opción `[6]`):** Permite migrar copias completas (`Copia_1` a `Copia_5`) hacia cualquier servidor remoto autenticándose tanto por **contraseña SSH** como mediante **archivo de llave privada (`.pem` / `.key`)**, desplegando módulos, bases de datos, cuentas y servicios `systemd` con elevación automática `sudo`.
+* **Suite Unificada Sincronizada:** Incluye **Button Doctor Pro `[57]`**, **Hyper-Speed Optimizer + Máquina del Tiempo `[56]`**, **Galactic Omega Nexus + Bóveda Privada `[55]`**, **Centinela Omega Self-Healing** y **SSH Multi-Puerto (`22`, `586`, `2200`)** en ambas ediciones de instalación.
