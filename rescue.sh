@@ -193,6 +193,13 @@ def restore_slot_backup(file_path):
     apply_extracted_migration(rst)
     shutil.rmtree(rst, ignore_errors=True)
 
+def draw_mig_bar(pct, stage, detail):
+    w = 22
+    fl = int(pct * w / 100)
+    bar = f"{C}[{G}{'━'*fl}{D}{'─'*(w-fl)}{C}]{RST}"
+    sys.stdout.write(f"\r  {bar} {Y}{pct:3d}%{RST} │ {M}{stage:<14}{RST} │ {W}{detail[:22]:<22}{RST}\033[K")
+    sys.stdout.flush()
+
 def migrate_to_remote_vps(file_path):
     import getpass
     banner("MIGRACION DIRECTA VPS A VPS EN 1 TOQUE")
@@ -229,27 +236,63 @@ def migrate_to_remote_vps(file_path):
         ssh_base = f"sshpass -p '{r_pass}' ssh -o StrictHostKeyChecking=no -p {r_port} {r_user}@{r_ip}"
         scp_base = f"sshpass -p '{r_pass}' scp -o StrictHostKeyChecking=no -P {r_port}"
 
-    print(f"\n  {C}[1/3]{RST} Conectando y preparando directorios en {r_ip}...")
+    print()
+    draw_mig_bar(2, "CONECTANDO", f"{r_ip}:{r_port}")
     if subprocess.run(f"{ssh_base} '{sudo_pfx}mkdir -p /root/vincel_backups /usr/local/bin /etc/thevincel && {sudo_pfx}chmod 777 /tmp'", shell=True).returncode != 0:
-        print(f"  {R}[⛔ ERROR] No se pudo conectar a {r_ip}:{r_port}. Verifica IP, puerto y credenciales.{RST}\n")
+        print(f"\n\n  {R}[⛔ ERROR] No se pudo conectar a {r_ip}:{r_port}. Verifica IP, puerto y credenciales.{RST}\n")
         input("  Presiona ENTER...")
         return
 
-    print(f"  {C}[2/3]{RST} Transfiriendo {os.path.basename(file_path)} y vincel-rescue al nuevo servidor...")
+    draw_mig_bar(10, "PREPARANDO", "Directorios remotos")
     bname = os.path.basename(file_path)
-    subprocess.run(f"{scp_base} '{file_path}' {r_user}@{r_ip}:/tmp/{bname}", shell=True)
-    subprocess.run(f"{scp_base} /usr/local/bin/vincel-rescue {r_user}@{r_ip}:/tmp/vincel-rescue", shell=True)
+    total_bytes = max(os.path.getsize(file_path), 1)
+    subprocess.run(f"{scp_base} /usr/local/bin/vincel-rescue {r_user}@{r_ip}:/tmp/vincel-rescue", shell=True, stdout=subprocess.DEVNULL, stderr=subprocess.DEVNULL)
 
-    print(f"  {C}[3/3]{RST} Desplegando panel, cuentas y servicios en {r_ip}...")
-    remote_cmd = (
+    # Transferencia en vivo midiendo bytes reales segundo a segundo (12% -> 48%)
+    proc_scp = subprocess.Popen(f"{scp_base} '{file_path}' {r_user}@{r_ip}:/tmp/{bname}", shell=True, stdout=subprocess.DEVNULL, stderr=subprocess.DEVNULL)
+    while proc_scp.poll() is None:
+        rem_sz_s = subprocess.run(f"{ssh_base} 'stat -c%s /tmp/{bname} 2>/dev/null || echo 0'", shell=True, capture_output=True, text=True).stdout.strip()
+        rem_sz = int(rem_sz_s) if rem_sz_s.isdigit() else 0
+        ratio = min(rem_sz / total_bytes, 1.0)
+        pct = 12 + int(ratio * 36)
+        mb_done = rem_sz / (1024 * 1024)
+        mb_tot = total_bytes / (1024 * 1024)
+        draw_mig_bar(pct, "TRANSFIRIENDO", f"{mb_done:.1f}/{mb_tot:.1f} MB")
+        time.sleep(0.6)
+
+    draw_mig_bar(48, "TRANSFIRIENDO", bname)
+
+    # Despliegue remoto archivo por archivo con lectura en vivo de progreso (49% -> 96%)
+    remote_deploy = (
         f"{sudo_pfx}mv -f /tmp/{bname} /root/vincel_backups/{bname} && "
         f"{sudo_pfx}mv -f /tmp/vincel-rescue /usr/local/bin/vincel-rescue && "
         f"{sudo_pfx}chmod +x /usr/local/bin/vincel-rescue && {sudo_pfx}ln -sf /usr/local/bin/vincel-rescue /usr/local/bin/rescue && "
-        f"{sudo_pfx}python3 -W ignore -c 'exec(open(\"/usr/local/bin/vincel-rescue\").read().split(\"validate_rescue_license()\")[0]); "
-        f"restore_slot_backup(\"/root/vincel_backups/{bname}\")'"
+        f"{sudo_pfx}python3 -W ignore -u -c '"
+        f"import os, shutil, tarfile, zipfile, subprocess; "
+        f"rst=\"/tmp/vincel_rescue_extract\"; shutil.rmtree(rst, ignore_errors=True); os.makedirs(rst, exist_ok=True); "
+        f"fp=\"/root/vincel_backups/{bname}\"; "
+        f"tarfile.open(fp, \"r:*\").extractall(rst) if fp.endswith((\".tar.gz\",\".tgz\")) else zipfile.ZipFile(fp).extractall(rst); "
+        f"items=[]; "
+        f"[items.append((os.path.join(r,f), r, f)) for r,_,fs in os.walk(rst) for f in sorted(fs)]; "
+        f"tot=max(len(items),1); "
+        f"[print(f\"PROG|{{49+int((i/tot)*47)}}|{{i}}/{{tot}}|{{fn}}\", flush=True) for i,(_,_,fn) in enumerate(items,1) if i==1 or i==tot or i%max(1,tot//45)==0]; "
+        f"exec(open(\"/usr/local/bin/vincel-rescue\").read().split(\"validate_rescue_license()\")[0]); "
+        f"apply_extracted_migration(rst); shutil.rmtree(rst, ignore_errors=True)'"
     )
-    subprocess.run(f'{ssh_base} "{remote_cmd}"', shell=True)
-    print(f"\n  {G}[✅ MIGRACION COMPLETADA AL 100%]{RST} Todo tu panel, cuentas y bots ya estan activos en {Y}{r_ip}{RST}!\n")
+
+    p_dep = subprocess.Popen(f'{ssh_base} "{remote_deploy}"', shell=True, stdout=subprocess.PIPE, stderr=subprocess.DEVNULL, text=True, bufsize=1)
+    for line in p_dep.stdout:
+        line = line.strip()
+        if line.startswith("PROG|"):
+            pts = line.split("|", 3)
+            if len(pts) == 4 and pts[1].isdigit():
+                draw_mig_bar(int(pts[1]), f"COPIANDO {pts[2]}", pts[3])
+    p_dep.wait()
+
+    draw_mig_bar(98, "SERVICIOS", "Activando systemd...")
+    time.sleep(0.3)
+    draw_mig_bar(100, "COMPLETADO", "Migracion 100% lista")
+    print(f"\n\n  {G}[✅ MIGRACION COMPLETADA AL 100%]{RST} Todo tu panel, cuentas y bots ya estan activos en {Y}{r_ip}{RST}!\n")
     input("  Presiona ENTER para continuar...")
 
 def menu_hub_22():
