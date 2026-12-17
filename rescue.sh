@@ -25,123 +25,191 @@ def banner(sub="CONSOLA INDEPENDIENTE DE RESCATE Y RESTAURACION"):
     print(f"  {G}║  ✦ {sub:<56} ✦ ║{RST}")
     print(f"  {C}╚══════════════════════════════════════════════════════════════╝{RST}\n")
 
-def find_hub22_backups():
-    found = list()
-    seen = set()
-    for base in HUB_22_DIRS:
-        if not os.path.isdir(base):
-            continue
-        for fn in sorted(os.listdir(base), reverse=True):
-            fp = os.path.join(base, fn)
-            if fp in seen:
-                continue
-            if fn.endswith((".tar.gz", ".tgz", ".zip")) or os.path.isdir(fp):
-                seen.add(fp)
-                found.append(fp)
-    return found
+import zipfile, urllib.parse
 
-def restore_tar_archive(tar_path):
+BKP_22_DIR = "/root/vincel_backups"
+os.makedirs(BKP_22_DIR, exist_ok=True)
+
+def get_slot_file(slot_num):
+    for ext in ("tar.gz", "zip", "7z"):
+        cand = os.path.join(BKP_22_DIR, f"Copia_{slot_num}.{ext}")
+        if os.path.isfile(cand):
+            return cand
+    for fn in sorted(os.listdir(BKP_22_DIR)):
+        if fn.startswith(f"Copia_{slot_num}."):
+            return os.path.join(BKP_22_DIR, fn)
+    return None
+
+def send_file_telegram(file_path, caption=""):
+    env_p = "/etc/thevincel/tg_bot.env"
+    if not os.path.exists(env_p):
+        return False, "No se encontro /etc/thevincel/tg_bot.env"
+    env = {}
+    for l in open(env_p, encoding="utf-8", errors="ignore"):
+        if "=" in l and not l.startswith("#"):
+            k, v = l.strip().split("=", 1)
+            env[k.strip()] = v.strip().strip('"').strip("'")
+    tok = env.get("BOT_TOKEN") or env.get("TG_TOKEN") or env.get("LIC_BOT_TOKEN")
+    cid = env.get("ADMIN_ID") or env.get("CHAT_ID") or env.get("OWNER_ID")
+    if not tok or not cid:
+        return False, "Falta BOT_TOKEN o ADMIN_ID en tg_bot.env"
+    cmd = f'curl -s -F "chat_id={cid}" -F "caption={caption}" -F "document=@{file_path}" "https://telegram.org{tok}/sendDocument"'
+    res = subprocess.run(cmd, shell=True, capture_output=True, text=True).stdout
+    if '"ok":true' in res.replace(" ", ""):
+        return True, "Copia enviada a tu Telegram con exito!"
+    return False, "Error enviando archivo a Telegram"
+
+def create_slot_backup(slot_num, fmt="tar.gz"):
+    for old in os.listdir(BKP_22_DIR):
+        if old.startswith(f"Copia_{slot_num}."):
+            os.remove(os.path.join(BKP_22_DIR, old))
+
+    ts = time.strftime("%Y%m%d_%H%M%S")
+    stg = f"/tmp/bkp22_stg_{ts}"
+    if os.path.exists(stg): shutil.rmtree(stg)
+    os.makedirs(f"{stg}/bin", exist_ok=True)
+    os.makedirs(f"{stg}/accounts", exist_ok=True)
+
+    if os.path.exists("/usr/local/bin/vincel"):
+        shutil.copy2("/usr/local/bin/vincel", f"{stg}/bin/vincel")
+    if os.path.exists("/usr/local/bin/vincel-rescue"):
+        shutil.copy2("/usr/local/bin/vincel-rescue", f"{stg}/bin/vincel-rescue")
+    if os.path.isdir("/etc/thevincel"):
+        shutil.copytree("/etc/thevincel", f"{stg}/etc_thevincel", dirs_exist_ok=True, ignore=shutil.ignore_patterns("node_modules", "__pycache__"))
+    for sf in ("/etc/passwd", "/etc/shadow", "/etc/group", "/etc/ssh/sshd_config"):
+        if os.path.exists(sf):
+            shutil.copy2(sf, f"{stg}/accounts/{os.path.basename(sf)}")
+
+    out_path = os.path.join(BKP_22_DIR, f"Copia_{slot_num}.{fmt}")
+    if fmt == "tar.gz":
+        with tarfile.open(out_path, "w:gz") as tar:
+            tar.add(stg, arcname=".")
+    elif fmt == "zip":
+        with zipfile.ZipFile(out_path, "w", zipfile.ZIP_DEFLATED) as zf:
+            for root, _, files in os.walk(stg):
+                for fn in files:
+                    fp = os.path.join(root, fn)
+                    zf.write(fp, os.path.relpath(fp, stg))
+    elif fmt == "7z":
+        subprocess.run(["apt-get", "install", "-y", "-qq", "p7zip-full"], stdout=subprocess.DEVNULL, stderr=subprocess.DEVNULL)
+        subprocess.run(f"cd {stg} && 7z a -t7z '{out_path}' . >/dev/null 2>&1", shell=True)
+        if not os.path.exists(out_path):
+            out_path = os.path.join(BKP_22_DIR, f"Copia_{slot_num}.tar.gz")
+            with tarfile.open(out_path, "w:gz") as tar:
+                tar.add(stg, arcname=".")
+
+    shutil.rmtree(stg, ignore_errors=True)
+    return out_path
+
+def restore_slot_backup(file_path):
+    if file_path.endswith((".tar.gz", ".tgz")):
+        restore_tar_archive(file_path)
+        return
     rst = "/tmp/vincel_rescue_extract"
-    if os.path.exists(rst):
-        shutil.rmtree(rst)
+    if os.path.exists(rst): shutil.rmtree(rst)
     os.makedirs(rst, exist_ok=True)
-    with tarfile.open(tar_path, "r:*") as tar:
-        tar.extractall(rst)
+    if file_path.endswith(".zip"):
+        with zipfile.ZipFile(file_path, "r") as zf:
+            zf.extractall(rst)
+    elif file_path.endswith(".7z"):
+        subprocess.run(f"7z x '{file_path}' -o'{rst}' -y >/dev/null 2>&1", shell=True)
 
-    # Buscar binario vincel en cualquier subcarpeta del respaldo
-    for root, dirs, files in os.walk(rst):
-        if "vincel" in files:
-            src_bin = os.path.join(root, "vincel")
-            if os.path.getsize(src_bin) > 5000:
-                shutil.copy2(src_bin, "/usr/local/bin/vincel")
-                os.chmod("/usr/local/bin/vincel", 0o755)
+    for root, _, files in os.walk(rst):
+        if "vincel" in files and os.path.getsize(os.path.join(root, "vincel")) > 5000:
+            shutil.copy2(os.path.join(root, "vincel"), "/usr/local/bin/vincel")
+            os.chmod("/usr/local/bin/vincel", 0o755)
         if os.path.basename(root) in ("etc_thevincel", "thevincel"):
             os.makedirs("/etc/thevincel", exist_ok=True)
             shutil.copytree(root, "/etc/thevincel", dirs_exist_ok=True)
-        for sf_name, dst_path in [("sshd_config", "/etc/ssh/sshd_config"), ("sysctl.conf", "/etc/sysctl.conf")]:
-            if sf_name in files:
-                shutil.copy2(os.path.join(root, sf_name), dst_path)
 
     shutil.rmtree(rst, ignore_errors=True)
     shutil.rmtree("/dev/shm/vincel_fast", ignore_errors=True)
     subprocess.run("chmod +x /usr/local/bin/vincel /etc/thevincel/*.sh 2>/dev/null || true", shell=True)
-    subprocess.run("sysctl -p >/dev/null 2>&1; systemctl reload ssh >/dev/null 2>&1 || true", shell=True)
     if os.path.exists("/etc/thevincel/vincel_shield.py"):
         subprocess.run(["python3", "-W", "ignore", "/etc/thevincel/vincel_shield.py", "--status"], stdout=subprocess.DEVNULL, stderr=subprocess.DEVNULL)
 
-def menu_snapshots_56():
-    while True:
-        banner("MAQUINA DEL TIEMPO [ BOTON 56 ] — PUNTOS DE RESTAURACION")
-        snaps = sorted([f for f in os.listdir(SNAP_56_DIR) if f.endswith(".tar.gz")], reverse=True)
-        if not snaps:
-            print(f"  {Y}No hay puntos de restauracion del Boton 56 guardados todavia.{RST}\n")
-        else:
-            for idx, fn in enumerate(snaps, 1):
-                lbl = fn.replace("snap_", "").replace(".tar.gz", "")
-                sz = os.path.getsize(os.path.join(SNAP_56_DIR, fn)) // 1024
-                print(f"  {C}[ {idx:02d} ]{RST} Punto Profundo: {W}{lbl}{RST}  {D}({sz} KB){RST}")
-            print()
-
-        if snaps:
-            print(f"  {G}[ # ]{RST} Escribe el numero (#) para RESTAURAR ese punto exacto")
-        print(f"  {D}[ 0 ]{RST} Volver al Menu de Rescate\n")
-        op = input("  Seleccion: ").strip()
-        if op == "0" or not op:
-            break
-        if op.isdigit() and 1 <= int(op) <= len(snaps):
-            chosen = os.path.join(SNAP_56_DIR, snaps[int(op) - 1])
-            conf = input(f"\n  ¿Confirmas restaurar todo el sistema a {snaps[int(op) - 1]}? (s/n): ").strip().lower()
-            if conf == "s":
-                print(f"\n  {C}[⏳]{RST} Restaurando archivos, configuracion de red y modulos...")
-                restore_tar_archive(chosen)
-                print(f"  {G}[✅ RESTAURACION EXITOSA]{RST} Ya puedes iniciar el panel escribiendo: {Y}vincel{RST}\n")
-                input("  Presiona ENTER para continuar...")
-
 def menu_hub_22():
     while True:
-        banner("HUB DE RESPALDOS LOCALES [ BOTON 22 ] — RESTAURACION")
-        bks = find_hub22_backups()
-        if not bks:
-            print(f"  {Y}No se encontraron archivos en el Hub de Respaldos Locales (Boton 22).{RST}\n")
-        else:
-            for idx, fp in enumerate(bks, 1):
-                name = os.path.basename(fp)
-                sz = (os.path.getsize(fp) // 1024) if os.path.isfile(fp) else 0
-                print(f"  {C}[ {idx:02d} ]{RST} Respaldo: {W}{name}{RST}  {D}({sz} KB — {os.path.dirname(fp)}){RST}")
-            print()
+        total_b = subprocess.run("du -sh /root/vincel_backups 2>/dev/null | awk '{print $1}'", shell=True, capture_output=True, text=True).stdout.strip() or "0B"
+        banner("CENTRO UNIVERSAL DE COPIAS [ BOTON 22 ] — COMPLETO")
+        print(f"  Peso Total Almacenado en /root/vincel_backups: {G}{total_b}{RST}\n")
 
-        print(f"  {M}[ C ]{RST} Crear Nuevo Respaldo Local Completo Ahora Mismo")
-        if bks:
-            print(f"  {G}[ # ]{RST} Escribe el numero (#) para RESTAURAR ese respaldo del Boton 22")
-        print(f"  {D}[ 0 ]{RST} Volver al Menu de Rescate\n")
-        op = input("  Seleccion: ").strip().lower()
+        for n in range(1, 6):
+            fp = get_slot_file(n)
+            if fp and os.path.isfile(fp):
+                sz = subprocess.run(f"du -h '{fp}' | awk '{{print $1}}'", shell=True, capture_output=True, text=True).stdout.strip()
+                fd = time.strftime("%d/%m/%y %I:%M%p", time.localtime(os.path.getmtime(fp)))
+                print(f"  {Y}[Copia {n}]{RST} {W}{os.path.basename(fp):<20}{RST} {D}|{RST} {G}{sz:<6}{RST} {D}|{RST} {C}{fd}{RST}")
+            else:
+                print(f"  {D}[Copia {n}] --- Vacio ---{RST}")
+
+        print(f"\n  {G}[ 1 ]{RST} {W}Crear Copia (.tar.gz / .zip / .7z) en Ranura (1-5){RST}")
+        print(f"  {C}[ 2 ]{RST} {W}Restaurar Copia en este VPS (1-5){RST}")
+        print(f"  {Y}[ 3 ]{RST} {W}Exportar Copia a /tmp (1-5 o todas){RST}")
+        print(f"  {M}[ 4 ]{RST} {W}Enviar Copia a Telegram (1-5){RST}")
+        print(f"  {R}[ 5 ]{RST} {W}Eliminar Copia de Ranura (1-5 o todas){RST}")
+        print(f"  {D}[ 0 ]{RST} {W}Volver al Menu de Rescate\n")
+
+        op = input("  Elige una opcion del Centro de Copias: ").strip()
         if op == "0" or not op:
             break
-        elif op == "c":
-            ts = time.strftime("%Y%m%d_%H%M%S")
-            out_tar = os.path.join(HUB_22_DIRS[0], f"vincel_hub22_{ts}.tar.gz")
-            stg = f"/tmp/hub22_{ts}"
-            os.makedirs(f"{stg}/bin", exist_ok=True)
-            if os.path.exists("/usr/local/bin/vincel"):
-                shutil.copy2("/usr/local/bin/vincel", f"{stg}/bin/vincel")
-            if os.path.isdir("/etc/thevincel"):
-                shutil.copytree("/etc/thevincel", f"{stg}/etc_thevincel", dirs_exist_ok=True, ignore=shutil.ignore_patterns("node_modules", "__pycache__"))
-            with tarfile.open(out_tar, "w:gz") as tar:
-                tar.add(stg, arcname=".")
-            shutil.rmtree(stg, ignore_errors=True)
-            print(f"\n  {G}[✅ RESPALDO CREADO]{RST} Guardado en {out_tar}\n")
+        elif op == "1":
+            sl = input("\n  ¿En que ranura guardar (1-5)?: ").strip()
+            if sl in ("1", "2", "3", "4", "5"):
+                print("  Formatos: [1] .tar.gz (Ultra-rapido)  |  [2] .zip  |  [3] .7z")
+                f_op = input("  Elige formato (1-3) [defecto 1]: ").strip()
+                fmt = "zip" if f_op == "2" else ("7z" if f_op == "3" else "tar.gz")
+                print(f"\n  {C}[⏳]{RST} Creando Copia_{sl}.{fmt} con panel, modulos y cuentas...")
+                out_f = create_slot_backup(sl, fmt)
+                print(f"  {G}[✅ COPIA CREADA]{RST} Guardada en {out_f}\n")
+                time.sleep(1.3)
+        elif op == "2":
+            sl = input("\n  ¿Que ranura deseas RESTAURAR en este VPS (1-5)?: ").strip()
+            if sl in ("1", "2", "3", "4", "5"):
+                fp = get_slot_file(sl)
+                if not fp:
+                    print(f"\n  {R}[ERROR] La Copia {sl} esta vacia.{RST}\n")
+                    time.sleep(1.2)
+                    continue
+                conf = input(f"  ¿Confirmas restaurar {os.path.basename(fp)} en este VPS? (s/n): ").strip().lower()
+                if conf == "s":
+                    print(f"\n  {C}[⏳]{RST} Restaurando {os.path.basename(fp)}...")
+                    restore_slot_backup(fp)
+                    print(f"  {G}[✅ RESTAURACION COMPLETADA]{RST} Escribe 'vincel' para iniciar tu panel.\n")
+                    input("  Presiona ENTER para continuar...")
+        elif op == "3":
+            sl = input("\n  Ranura a exportar a /tmp (1-5 o 'todas'): ").strip().lower()
+            targets = [str(x) for x in range(1, 6)] if sl == "todas" else ([sl] if sl in ("1","2","3","4","5") else [])
+            copied = 0
+            for t in targets:
+                fp = get_slot_file(t)
+                if fp:
+                    shutil.copy2(fp, os.path.join("/tmp", os.path.basename(fp)))
+                    copied += 1
+            print(f"\n  {G}[✅ EXPORTADO]{RST} {copied} archivo(s) exportado(s) a /tmp/\n")
             time.sleep(1.3)
-        elif op.isdigit() and 1 <= int(op) <= len(bks):
-            chosen = bks[int(op) - 1]
-            conf = input(f"\n  ¿Confirmas restaurar el respaldo {os.path.basename(chosen)}? (s/n): ").strip().lower()
-            if conf == "s":
-                print(f"\n  {C}[⏳]{RST} Restaurando respaldo local...")
-                if os.path.isfile(chosen) and chosen.endswith((".tar.gz", ".tgz")):
-                    restore_tar_archive(chosen)
-                elif os.path.isdir(chosen):
-                    shutil.copytree(chosen, "/etc/thevincel", dirs_exist_ok=True)
-                print(f"  {G}[✅ COMPLETADO]{RST} Respaldo restaurado correctamente. Prueba escribir: {Y}vincel{RST}\n")
-                input("  Presiona ENTER para continuar...")
+        elif op == "4":
+            sl = input("\n  ¿Que ranura deseas enviar a Telegram (1-5)?: ").strip()
+            if sl in ("1", "2", "3", "4", "5"):
+                fp = get_slot_file(sl)
+                if not fp:
+                    print(f"\n  {R}[ERROR] La Copia {sl} esta vacia.{RST}\n")
+                    time.sleep(1.2)
+                    continue
+                print(f"\n  {C}[⏳]{RST} Enviando {os.path.basename(fp)} a Telegram...")
+                ok, msg = send_file_telegram(fp, f"📦 Respaldo Vincel Rescue: {os.path.basename(fp)}")
+                col = G if ok else R
+                print(f"  {col}[{'✅' if ok else '⛔'}]{RST} {msg}\n")
+                time.sleep(1.5)
+        elif op == "5":
+            sl = input("\n  Ranura a eliminar (1-5 o 'todas'): ").strip().lower()
+            targets = [str(x) for x in range(1, 6)] if sl == "todas" else ([sl] if sl in ("1","2","3","4","5") else [])
+            for t in targets:
+                fp = get_slot_file(t)
+                if fp and os.path.exists(fp):
+                    os.remove(fp)
+            print(f"\n  {G}[✅ LIMPIADO]{RST} Ranura(s) eliminada(s).\n")
+            time.sleep(1.1)
 
 def ensure_multi_ssh_ports(extra_ports=(22, 586, 2200), open_oci=True):
     if os.path.exists("/etc/ssh/sshd_config"):
