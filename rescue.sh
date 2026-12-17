@@ -41,26 +41,38 @@ def get_slot_file(slot_num):
     return None
 
 def send_file_telegram(file_path, caption=""):
-    import re
+    import re, json
     tok, cid = "", ""
-    for cfg_f in ("/etc/thevincel/tg_bot.env", "/etc/thevincel/shop_bot.py", "/etc/thevincel/backup_hub.sh"):
-        if not os.path.exists(cfg_f): continue
-        raw = open(cfg_f, encoding="utf-8", errors="ignore").read()
+    # Prioridad 1: /etc/thevincel/tg_bot.env
+    if os.path.exists("/etc/thevincel/tg_bot.env"):
+        for l in open("/etc/thevincel/tg_bot.env", encoding="utf-8", errors="ignore"):
+            if "=" in l and not l.startswith("#"):
+                k, v = l.strip().split("=", 1)
+                v = v.strip().strip('"').strip("'")
+                if not tok and ":" in v and len(v) > 30:
+                    tok = v
+                if not cid and v.lstrip("-").isdigit() and 6 <= len(v.lstrip("-")) <= 15:
+                    cid = v
+    # Prioridad 2: /etc/thevincel/shop_bot.py
+    if (not tok or not cid) and os.path.exists("/etc/thevincel/shop_bot.py"):
+        raw_sb = open("/etc/thevincel/shop_bot.py", encoding="utf-8", errors="ignore").read()
         if not tok:
-            m_t = re.search(r'(\d{8,12}:[A-Za-z0-9_-]{30,50})', raw)
+            m_t = re.search(r'(\d{8,12}:[A-Za-z0-9_-]{30,50})', raw_sb)
             if m_t: tok = m_t.group(1)
         if not cid:
-            m_c = re.search(r'(?:ADMIN|CHAT|OWNER|TG)_[A-Z_]*ID\s*=\s*["\']?(-?\d{6,15})', raw, re.I)
-            if not m_c:
-                m_c = re.search(r'(?:ADMIN|OWNER)\s*=\s*["\']?(-?\d{6,15})', raw, re.I)
+            m_c = re.search(r'ADMIN_ID\s*=\s*["\']?(-?\d{6,15})', raw_sb)
             if m_c: cid = m_c.group(1)
     if not tok or not cid:
-        return False, "No se detecto Token o Chat ID en /etc/thevincel/"
-    cmd = f'curl -s -F "chat_id={cid}" -F "caption={caption}" -F "document=@{file_path}" "https://telegram.org{tok}/sendDocument"'
+        return False, "No se encontro Token o Admin ID valido"
+    cmd = f'curl -s --max-time 120 -F "chat_id={cid}" -F "caption={caption}" -F "document=@{file_path}" "https://telegram.org{tok}/sendDocument"'
     res = subprocess.run(cmd, shell=True, capture_output=True, text=True).stdout
-    if '"ok":true' in res.replace(" ", ""):
-        return True, "Copia enviada a tu Telegram con exito!"
-    return False, "Error enviando archivo a Telegram"
+    try:
+        j = json.loads(res)
+        if j.get("ok"):
+            return True, "Copia enviada a tu Telegram con exito!"
+        return False, f"Telegram rechazo el envio: {j.get('description', 'Error desconocido')}"
+    except Exception:
+        return False, f"Respuesta invalida de red: {res[:80]}"
 
 def create_slot_backup(slot_num, fmt="tar.gz", full_mode=False):
     for old in os.listdir(BKP_22_DIR):
