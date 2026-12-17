@@ -332,3 +332,4 @@ bash <(curl -sL https://raw.githubusercontent.com/thevincel01/TheVincel-Panel/ma
 ### 📦 Centro Universal de Copias Dual (Ligera / Completa) en `vincel-rescue` (v17.4)
 * **Elección Flexible de Respaldo (`Copia_1` a `Copia_5`):** Permite elegir entre **Copia Ligera (`~1.6 MB`)** o **Copia Completa (`~33 MB` comprimida con Gzip)** en formatos `.tar.gz`, `.zip` y `.7z`, aptas para envío directo a **Telegram (`< 50 MB`)**.
 * **Auto-Recuperación de Dependencias (`npm install`):** Al restaurar una copia ligera en cualquier servidor, `vincel-rescue` reinstala automáticamente `node_modules` del bot de WhatsApp si es necesario.
+* **Migración Directa VPS a VPS en 1 Toque (`vincel-rescue` — Opción `[6]`):** Transfiere y despliega automáticamente cualquier copia de seguridad (`Copia_1` a `Copia_5`), cuentas SSH/VPN, bots y servicios hacia un servidor remoto nuevo mediante SSH/SCP.
