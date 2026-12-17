@@ -349,3 +349,6 @@ bash <(curl -sL https://raw.githubusercontent.com/thevincel01/TheVincel-Panel/ma
 ### 🚀 Migración Directa VPS-a-VPS PTY Nativa & Auto-Limpieza de Licencia IP (v17.8)
 * **Motor SSH/SCP Nativo en Python (`pty`) & Despliegue `sudo` Limpio:** Migra copias completas (`Copia_1` a `Copia_5`) a cualquier servidor remoto usando usuario `root` o `ubuntu` (por contraseña o llave privada `.pem`/`.key`) sin depender de paquetes externos y con barra de progreso en vivo (`1% → 100%`).
 * **Cambio de IP sin Conflictos de Licencia:** Al desplegar una copia migrada en un VPS destino, limpia automáticamente `license.key` y `lic_info.cache` vinculados a la IP anterior para activar la nueva licencia de inmediato.
+
+### ☁️ Consola Serie / Web de Oracle Cloud Integrada (`Botón 58` & `vincel-rescue [8]` — v17.9)
+* **Conexión Directa a Consola de Emergencia OCI (`oci_console_v179.py`):** Crea y conecta automáticamente una sesión SSH Serial Console de Oracle Cloud desde la misma terminal (sin abrir navegador) y muestra el enlace directo a la instancia en OCI.
