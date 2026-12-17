@@ -332,23 +332,32 @@ def migrate_to_remote_vps(file_path):
 
     draw_mig_bar(48, "TRANSFIRIENDO", bname)
 
-    # Despliegue remoto archivo por archivo con lectura en vivo de progreso (49% -> 96%)
-    remote_deploy = (
-        f"{sudo_pfx}mv -f /tmp/{bname} /root/vincel_backups/{bname} && "
-        f"{sudo_pfx}mv -f /tmp/vincel-rescue /usr/local/bin/vincel-rescue && "
-        f"{sudo_pfx}chmod +x /usr/local/bin/vincel-rescue && {sudo_pfx}ln -sf /usr/local/bin/vincel-rescue /usr/local/bin/rescue && "
-        f"{sudo_pfx}python3 -W ignore -u -c '"
-        f"import os, shutil, tarfile, zipfile, subprocess; "
-        f"rst=\"/tmp/vincel_rescue_extract\"; shutil.rmtree(rst, ignore_errors=True); os.makedirs(rst, exist_ok=True); "
-        f"fp=\"/root/vincel_backups/{bname}\"; "
-        f"tarfile.open(fp, \"r:*\").extractall(rst) if fp.endswith((\".tar.gz\",\".tgz\")) else zipfile.ZipFile(fp).extractall(rst); "
-        f"items=[]; "
-        f"[items.append((os.path.join(r,f), r, f)) for r,_,fs in os.walk(rst) for f in sorted(fs)]; "
-        f"tot=max(len(items),1); "
-        f"[print(f\"PROG|{{49+int((i/tot)*47)}}|{{i}}/{{tot}}|{{fn}}\", flush=True) for i,(_,_,fn) in enumerate(items,1) if i==1 or i==tot or i%max(1,tot//45)==0]; "
-        f"exec(open(\"/usr/local/bin/vincel-rescue\").read().split(\"validate_rescue_license()\")[0]); "
-        f"apply_extracted_migration(rst); shutil.rmtree(rst, ignore_errors=True)'"
+    # Despliegue remoto archivo por archivo via script temporal limpio (sin comillas anidadas en sudo)
+    dep_py = (
+        "import os, shutil, tarfile, zipfile, subprocess\n"
+        f"bname = '{bname}'\n"
+        "os.makedirs('/root/vincel_backups', exist_ok=True)\n"
+        "if os.path.exists('/tmp/' + bname): shutil.move('/tmp/' + bname, '/root/vincel_backups/' + bname)\n"
+        "if os.path.exists('/tmp/vincel-rescue'):\n"
+        "    shutil.move('/tmp/vincel-rescue', '/usr/local/bin/vincel-rescue')\n"
+        "    os.chmod('/usr/local/bin/vincel-rescue', 0o755)\n"
+        "if not os.path.exists('/usr/local/bin/rescue'): os.symlink('/usr/local/bin/vincel-rescue', '/usr/local/bin/rescue')\n"
+        "rst = '/tmp/vincel_rescue_extract'\n"
+        "shutil.rmtree(rst, ignore_errors=True); os.makedirs(rst, exist_ok=True)\n"
+        "fp = '/root/vincel_backups/' + bname\n"
+        "tarfile.open(fp, 'r:*').extractall(rst) if fp.endswith(('.tar.gz','.tgz')) else zipfile.ZipFile(fp).extractall(rst)\n"
+        "items = [(os.path.join(r, f), r, f) for r, _, fs in os.walk(rst) for f in sorted(fs)]\n"
+        "tot = max(len(items), 1)\n"
+        "for i, (_, _, fn) in enumerate(items, 1):\n"
+        "    if i == 1 or i == tot or i % max(1, tot // 45) == 0:\n"
+        "        print(f'PROG|{49 + int((i / tot) * 47)}|{i}/{tot}|{fn}', flush=True)\n"
+        "exec(open('/usr/local/bin/vincel-rescue').read().split('validate_rescue_license()')[0])\n"
+        "apply_extracted_migration(rst)\n"
+        "shutil.rmtree(rst, ignore_errors=True)\n"
     )
+    open("/tmp/vincel_do_mig.py", "w", encoding="utf-8").write(dep_py)
+    subprocess.run(f"{scp_base} /tmp/vincel_do_mig.py {r_user}@{r_ip}:/tmp/vincel_do_mig.py", shell=True, stdout=subprocess.DEVNULL, stderr=subprocess.DEVNULL)
+    remote_deploy = f"{sudo_pfx}python3 -W ignore -u /tmp/vincel_do_mig.py && {sudo_pfx}rm -f /tmp/vincel_do_mig.py"
 
     p_dep = subprocess.Popen(f'{ssh_base} "{remote_deploy}"', shell=True, stdout=subprocess.PIPE, stderr=subprocess.DEVNULL, text=True, bufsize=1)
     for line in p_dep.stdout:
