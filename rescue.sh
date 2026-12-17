@@ -143,7 +143,7 @@ def menu_hub_22():
                 print(f"  {G}[✅ COMPLETADO]{RST} Respaldo restaurado correctamente. Prueba escribir: {Y}vincel{RST}\n")
                 input("  Presiona ENTER para continuar...")
 
-def ensure_multi_ssh_ports(extra_ports=(22, 586, 2222), open_oci=True):
+def ensure_multi_ssh_ports(extra_ports=(22, 586, 2200), open_oci=True):
     if os.path.exists("/etc/ssh/sshd_config"):
         s_cfg = open("/etc/ssh/sshd_config", encoding="utf-8", errors="ignore").read()
         lines = [l for l in s_cfg.splitlines() if not l.strip().startswith("Port ") and l.strip() != "#Port 22"]
@@ -195,20 +195,20 @@ def ensure_multi_ssh_ports(extra_ports=(22, 586, 2222), open_oci=True):
     return oci_msg
 
 def menu_multi_ssh():
-    banner("PUERTOS SSH DE RESPALDO SIMULTANEOS (22, 586 Y 2222)")
-    print(f"  {C}[ 1 ]{RST} Activar y Abrir Puertos {G}22, 586 y 2222{RST} (Local + Oracle Cloud OCI)")
-    print(f"  {Y}[ 2 ]{RST} Agregar Otro Puerto SSH Personalizado + 22, 586, 2222")
+    banner("PUERTOS SSH DE RESPALDO SIMULTANEOS (22, 586 Y 2200)")
+    print(f"  {C}[ 1 ]{RST} Activar y Abrir Puertos {G}22, 586 y 2200{RST} (Local + Oracle Cloud OCI)")
+    print(f"  {Y}[ 2 ]{RST} Agregar Otro Puerto SSH Personalizado + 22, 586, 2200")
     print(f"  {D}[ 0 ]{RST} Volver al Menu de Rescate\n")
     op = input("  Seleccion: ").strip()
     if op == "1":
         print(f"\n  {C}[⏳]{RST} Configurando SSH multi-puerto y reglas de entrada...")
-        res_txt = ensure_multi_ssh_ports((22, 586, 2222), open_oci=True)
+        res_txt = ensure_multi_ssh_ports((22, 586, 2200), open_oci=True)
         print(f"  {G}[✅ LISTO]{RST} {res_txt}\n")
         input("  Presiona ENTER para continuar...")
     elif op == "2":
         custom = input("\n  Ingresa el numero de puerto extra (ej. 4422): ").strip()
         if custom.isdigit() and 1 <= int(custom) <= 65535:
-            ports = tuple(sorted(set([22, 586, 2222, int(custom)])))
+            ports = tuple(sorted(set([22, 586, 2200, int(custom)])))
             print(f"\n  {C}[⏳]{RST} Configurando puertos {ports}...")
             res_txt = ensure_multi_ssh_ports(ports, open_oci=True)
             print(f"  {G}[✅ LISTO]{RST} {res_txt}\n")
@@ -225,8 +225,8 @@ def emergency_shield_repair():
                 shutil.copy2(src, dst)
     shutil.rmtree("/dev/shm/vincel_fast", ignore_errors=True)
     subprocess.run("chmod +x /usr/local/bin/vincel /etc/thevincel/*.sh 2>/dev/null || true", shell=True)
-    ensure_multi_ssh_ports((22, 586, 2222), open_oci=True)
-    print(f"  {G}[✅ REPARACION FINALIZADA]{RST} Binario 'vincel', permisos y puertos SSH (22, 586, 2222) verificados.\n")
+    ensure_multi_ssh_ports((22, 586, 2200), open_oci=True)
+    print(f"  {G}[✅ REPARACION FINALIZADA]{RST} Binario 'vincel', permisos y puertos SSH (22, 586, 2200) verificados.\n")
     input("  Presiona ENTER para continuar...")
 
 while True:
