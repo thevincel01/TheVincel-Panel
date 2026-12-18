@@ -462,3 +462,7 @@ bash <(curl -sL https://raw.githubusercontent.com/thevincel01/TheVincel-Panel/ma
 * **Validación Remota Firmada (`HMAC-SHA256` + `Nonce` + `Timestamp`):** Cada arranque verifica la licencia contra el servidor maestro (`vincel-lic-guard.service` en puerto `9450 TCP`) mediante firma criptográfica con expiración de 60 segundos, bloqueando simulaciones locales (`127.0.0.1` / `hosts`).
 * **Bloqueo Estricto `1 Licencia = 1 IP + 1 HWID` (`/etc/machine-id`):** Impide clonar o compartir licencias entre múltiples servidores y envía alertas instantáneas a Telegram con la IP y huella de hardware si se detecta un intento no autorizado.
 * **Núcleo Cliente en Bytecode (`marshal` + `zlib`) & Activación Interactiva:** Las ediciones de distribución cliente (`vincel_core.tar.gz`) ejecutan el verificador compilado sin exponer llaves maestras ni el servidor validador.
+
+### ✅ Verificación en Producción (`v19.0` — Puerto `9450 TCP` en Oracle Cloud)
+* **Activación Interactiva en Clientes (`vincel`):** Si un VPS cliente no tiene licencia o ingresó una clave vencida, el núcleo compilado en Bytecode (`marshal` + `zlib`) solicita la licencia oficial directamente en pantalla, la almacena en `/etc/thevincel/license.key` y valida la respuesta firmada (`HMAC-SHA256` + `IP` + `HWID`) en tiempo real contra el servidor maestro.
+* **Escaneo Universal de Licencias Emitidas:** Sincronización automática con todas las bases de datos y archivos JSON generados tanto por **The Vincel Store** (`shop_bot.py`) como por **The Vincel Licencias** (`tg_lic_bot.py`).
