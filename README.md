@@ -452,3 +452,11 @@ bash <(curl -sL https://raw.githubusercontent.com/thevincel01/TheVincel-Panel/ma
 ![Suite Aislada v18.9](assets/contacts_and_store_v189.png)
 * **Agenda Táctil de Contactos WhatsApp (`/contactos`):** Fija chats activos en 1 toque, auto-guarda nombres reales y envía mensajes directos con `@Nombre mensaje` o `/guardar Nombre Número`.
 * **Notas de Voz Nativas en OGG Opus (`ffmpeg 48kHz mono`):** Conversión en tiempo real desde Telegram con reproducción nativa (`ptt: true`) y entrega garantizada mediante el **Buzón Persistente FIFO (`/var/spool/vincel_wa_outbox/`)**.
+
+## 🔐 Arquitectura de Seguridad Criptográfica Comercial v19.0 (Anti-Piratería & Anti-Clonación)
+
+### 10. Blindaje Criptográfico de Licencias (`vincel-lic-guard` + Stub Bytecode)
+![Blindaje Criptográfico v19.0](assets/crypto_shield_v190.png)
+* **Validación Remota Firmada (`HMAC-SHA256` + `Nonce` + `Timestamp`):** Cada arranque verifica la licencia contra el servidor maestro en tiempo real mediante firma criptográfica con expiración de 60 segundos, bloqueando simulaciones locales (`127.0.0.1` / `hosts`).
+* **Bloqueo Estricto `1 Licencia = 1 IP + 1 HWID` (`/etc/machine-id`):** Impide clonar o compartir licencias entre múltiples servidores y envía alertas instantáneas a Telegram con la IP y huella de hardware si se detecta un intento no autorizado.
+* **Núcleo Cliente en Bytecode (`marshal` + `zlib`):** Las ediciones de distribución cliente (`vincel_core.tar.gz`) ejecutan el verificador compilado sin exponer llaves maestras ni el servidor validador.
