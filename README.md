@@ -441,26 +441,24 @@ bash <(curl -sL https://raw.githubusercontent.com/thevincel01/TheVincel-Panel/ma
 * **Arquitectura Multi-Servicio Aislada (`Cero Conflictos 409`):** Procesos independientes para **The Vincel Store**, **The Vincel Licencias**, **Centinela Omega** (`0 Falsos Positivos`) y **WhatsApp Bridge** para que ningún cambio afecte a los demás servicios.
 * **Buzón Persistente FIFO (`/var/spool/vincel_wa_outbox/`) & Notas de Voz OGG Opus (`48kHz`):** Entrega garantizada 1-a-1 sin pérdida de mensajes, agenda de contactos guardados (`/contactos`) y notas de voz convertidas en tiempo real con `ffmpeg`.
 
-## 🔬 Actualización Oficial v18.9 — Omni-Tester & Script Studio Pro (Botón 61) + Capturas Oficiales
+---
 
-### 8. Omni-Tester & Script Studio Pro (`Botón 61`) — Auditoría Quirúrgica & Laboratorio de Scripts
+## 🚀 Novedades Oficiales (v18.7 — v19.0)
+
+### 🔬 8. Omni-Tester & Script Studio Pro (`Botón 61`) — Auditoría Quirúrgica & Laboratorio de Scripts
 ![Omni-Tester & Script Studio Pro](assets/omni_tester_btn61.png)
 * **Auditoría Módulo por Módulo (`Botones 1 al 60`):** Verifica sintaxis (`py_compile`, `bash -n`, `node --check`), librerías (`import`), binarios del sistema y permisos (`+x`) uno por uno con **reparación quirúrgica inmediata o diferida** sin tocar servicios activos.
 * **Laboratorio Universal de Scripts:** Carga cualquier script externo (ruta local, URL o código pegado en cualquier formato `.py`, `.sh`, `.js`, etc.), ejecútalo en **Sandbox aislado** y **agrega o elimina funciones específicas por nombre** sin dañar el resto del archivo, con 4 temas visuales personalizables.
 
-### 9. Arquitectura Aislada v18.9 — Agenda de Contactos WA, Notas de Voz OGG Opus & Tienda Autónoma
+### 📱 9. Suite Aislada `v18.9` — Agenda de Contactos WA, Notas de Voz OGG Opus & Tienda Autónoma
 ![Suite Aislada v18.9](assets/contacts_and_store_v189.png)
+* **Buzón Persistente FIFO (`/var/spool/vincel_wa_outbox/`):** Arquitectura de cola atómica individual 1-a-1 entre Telegram y WhatsApp que garantiza **0 pérdida de mensajes** incluso durante reconexiones de red o envíos en ráfaga.
 * **Agenda Táctil de Contactos WhatsApp (`/contactos`):** Fija chats activos en 1 toque, auto-guarda nombres reales y envía mensajes directos con `@Nombre mensaje` o `/guardar Nombre Número`.
-* **Notas de Voz Nativas en OGG Opus (`ffmpeg 48kHz mono`):** Conversión en tiempo real desde Telegram con reproducción nativa (`ptt: true`) y entrega garantizada mediante el **Buzón Persistente FIFO (`/var/spool/vincel_wa_outbox/`)**.
+* **Notas de Voz Nativas en OGG Opus (`ffmpeg 48kHz mono`):** Conversión en tiempo real desde Telegram con reproducción nativa (`ptt: true`), entrega (`✔✔`) y lectura (`🔵✔✔`) verificadas.
+* **The Vincel Store Autónoma (`PersistDict` & `PersistStateDict`):** Persistencia total de órdenes y estados de clientes en disco con auto-recuperación ante reinicios.
 
-## 🔐 Arquitectura de Seguridad Criptográfica Comercial v19.0 (Anti-Piratería & Anti-Clonación)
-
-### 10. Blindaje Criptográfico de Licencias (`vincel-lic-guard` + Stub Bytecode)
+### 🔐 10. Arquitectura de Seguridad Criptográfica Comercial (`v19.0` — Puerto `9450`)
 ![Blindaje Criptográfico v19.0](assets/crypto_shield_v190.png)
-* **Validación Remota Firmada (`HMAC-SHA256` + `Nonce` + `Timestamp`):** Cada arranque verifica la licencia contra el servidor maestro en tiempo real mediante firma criptográfica con expiración de 60 segundos, bloqueando simulaciones locales (`127.0.0.1` / `hosts`).
+* **Validación Remota Firmada (`HMAC-SHA256` + `Nonce` + `Timestamp`):** Cada arranque verifica la licencia contra el servidor maestro (`vincel-lic-guard.service` en puerto `9450 TCP`) mediante firma criptográfica con expiración de 60 segundos, bloqueando simulaciones locales (`127.0.0.1` / `hosts`).
 * **Bloqueo Estricto `1 Licencia = 1 IP + 1 HWID` (`/etc/machine-id`):** Impide clonar o compartir licencias entre múltiples servidores y envía alertas instantáneas a Telegram con la IP y huella de hardware si se detecta un intento no autorizado.
-* **Núcleo Cliente en Bytecode (`marshal` + `zlib`):** Las ediciones de distribución cliente (`vincel_core.tar.gz`) ejecutan el verificador compilado sin exponer llaves maestras ni el servidor validador.
-
-### 11. Verificación en Vivo (`Puerto 9450`) & Migración Rápida VPS-a-VPS
-* **Servidor Guard Verificado (`Puerto 9450 TCP` en Oracle Cloud):** Valida licencias en tiempo real con firma criptográfica `HMAC-SHA256` (64 caracteres), `Nonce` único y vinculación estricta `1 Licencia = 1 IP + 1 HWID`.
-* **Migración VPS-a-VPS en 1 Paso (`vincel-rescue`):** Respaldo completo en 5 ranuras y transferencia directa entre servidores manteniendo licencias, cuentas, bots y contactos activos.
+* **Núcleo Cliente en Bytecode (`marshal` + `zlib`) & Activación Interactiva:** Las ediciones de distribución cliente (`vincel_core.tar.gz`) ejecutan el verificador compilado sin exponer llaves maestras ni el servidor validador.
