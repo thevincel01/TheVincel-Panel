@@ -382,3 +382,24 @@ bash <(curl -sL https://raw.githubusercontent.com/thevincel01/TheVincel-Panel/ma
 * **Centinela Omega Personalizable & Lista Anti-Falsos Positivos (`Botón 41`):** Verificación real por sockets (`ss -tln`) que elimina falsos avisos de *Configuración SSH reparada* o *Firewall reabierto*, filtra cadenas normales de Docker/OCI/UFW, incluye **Whitelist de IPs**, **Enfriamiento Anti-Spam** (`5/15/30/60 min`), selector de intervalo (`1/3/5/10/15 min`) y selector de canal (`Telegram + WhatsApp`, `Solo Telegram`, `Solo WhatsApp` o `Silencioso`).
 * **Puente Bidireccional Directo sin Comandos (`WhatsApp ⇄ Telegram`):** Envía mensajes o multimedia desde Telegram escribiendo directamente `<número> <mensaje>` (autocompleta prefijos RD `809/829/849`), deslizando (`Reply`) cualquier mensaje o enviando notas de voz, fotos, videos HD, música, stickers y documentos.
 * **Presencia Simétrica, Lectura & Llamadas en Vivo:** Notifica *En línea*, *Escribiendo*, *Grabando nota de voz*, confirmaciones `✔✔ Entregado` / `🔵✔✔ Leído` y alertas instantáneas de llamadas y videollamadas entrantes con enlace directo `wa.me`.
+
+## 📸 Capturas Oficiales & Novedades v18.6
+
+### 1. Menú Principal Suite Galáctica (60 Módulos Integrados)
+![Menú Principal v18.6](assets/menu_principal_v186.png)
+
+### 2. Bot Studio Pro (`Botón 60`) — Fábrica Universal de Bots (FB / IG / WA / TG / X / Messenger)
+![Bot Studio Pro](assets/bot_studio_btn60.png)
+* Crea, edita y despliega bots profesionales 24/7 para **Telegram, WhatsApp, Facebook Messenger, Instagram DM, X (Twitter) y Omnicanal Híbrido** sin tocar código, con editor visual de palabras clave, mensajes de bienvenida, webhooks y plantillas listas.
+
+### 3. Inyector de Claves SSH Oracle Cloud (`Botón 59`)
+![Inyector Claves SSH OCI](assets/oci_ssh_keys_btn59.png)
+* Inyecta llaves públicas SSH en instancias OCI activas vía IP/SSH directo, actualiza `metadata` y `user_data` (Cloud-Init) vía OCI API sin clave previa, crea conexiones de Consola Serie OCI y genera pares `Ed25519` / `RSA 4096` enviando la llave privada `.key` a Telegram.
+
+### 4. Centinela Omega v18.4 (`Botón 41`) — Panel Personalizable & Lista Anti-Falsos Positivos
+![Centinela Omega v18.4](assets/centinela_v184.png)
+* Verificación real por sockets (`ss -tln`) con **0 Falsos Positivos**, Whitelist de IPs, Enfriamiento Anti-Spam, selector de intervalo y canal de alertas.
+
+### 5. Puente Bidireccional Directo `WhatsApp ⇄ Telegram` + Presencia & Llamadas
+![Puente WhatsApp Telegram](assets/puente_wa_tg.png)
+* Envío directo sin `/wa` (`<número> <mensaje>`), respuestas `Reply` multimedia, presencia simétrica (*En línea / Escribiendo / Grabando*), confirmaciones `✔✔ / 🔵✔✔` y alertas de llamadas entrantes.
