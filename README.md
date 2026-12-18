@@ -1,27 +1,52 @@
-# 🛡️ The Vincel Panel & Cryptographic License Guard
+# 🛡️ The Vincel Panel — Cryptographic License Guard & VPS Manager
 
 Sistema integral de administración para servidores VPS con gestión automatizada, generación de claves y validación criptográfica de licencias en tiempo real.
 
 ---
 
-## ✨ Novedades Recientes
-* **Validación Multi-Fuente en License Guard:** Soporte nativo y simultáneo para registros planos (`licencias.txt`), bases de datos SQLite (`.db`) y archivos `.json`.
-* **Protección Anti-Clonación y Control de IP:** Vinculación automática por dirección IP pública (`bound_ip`), verificación de expiración por fecha exacta y alertas instantáneas vía Telegram ante intentos de uso no autorizado.
-* **Compatibilidad Unificada (Estándar y VIP):** Soporte completo para claves `VINCEL-` y `VINCEL-VIP-` emitidas desde los bots de Telegram, WhatsApp y el panel web.
-* **Alta Disponibilidad:** Servicio `vincel-lic-guard.service` optimizado con firmas HMAC-SHA256 y reinicio automático ante fallos.
+## 🚀 Novedades de la Última Versión
+
+* **Motor de Validación Multi-Fuente (`lic_guard_server.py`):** Lectura simultánea y en tiempo real desde archivos estructurados (`licencias.txt`), bases de datos SQLite (`.db`) y registros `.json`, eliminando errores de sincronización entre el bot generador y el servidor validador.
+* **Soporte Unificado para Licencias Estándar y VIP:** Activación inmediata sin conflictos para claves `VINCEL-` y `VINCEL-VIP-` generadas desde Telegram, WhatsApp o el panel web.
+* **Control Estricto de IP y Expiración:** Vinculación automática a la IP pública del VPS cliente (`bound_ip`), verificación exacta de fecha y hora de vencimiento (`YYYY-MM-DD_HH:MM:SS`), y bloqueo inmediato de claves vencidas o no registradas.
+* **Protección Anti-Clonación con Alertas Instantáneas:** Detección automática cuando una licencia intenta activarse desde una IP no autorizada, enviando notificación en tiempo real al administrador vía Telegram.
+* **Seguridad Criptográfica y Alta Disponibilidad:** Respuestas firmadas con `HMAC-SHA256` en el endpoint `/v1/verify` y ejecución continua mediante `vincel-lic-guard.service` con reinicio automático.
+* **Privacidad de Datos Protegida:** Exclusión automática de registros de clientes y credenciales mediante `.gitignore`.
 
 ---
 
-## 🏗️ Arquitectura del Sistema
-* **`lic_guard_server.py`**: Servidor HTTP de verificación criptográfica (`/v1/verify`) que valida claves, IPs y fechas de vigencia.
-* **`vincel-lic-guard.service`**: Unidad `systemd` encargada de mantener el servidor Guard activo en segundo plano.
-* **Bots & Panel Web**: Módulos de generación y venta automatizada sincronizados con el repositorio de licencias.
+## 📂 Archivos del Repositorio
+* `assets`
+* `banner.png`
+* `binarios`
+* `install.sh`
+* `lic_guard_server.py`
+* `menu1.jpg`
+* `menu10.jpg`
+* `menu11.jpg`
+* `menu12.jpg`
+* `menu13.jpg`
+* `menu14.jpg`
+* `menu15.jpg`
+* `menu16.jpg`
+* `menu17.jpg`
+* `menu18.jpg`
+* `menu19.jpg`
+* `menu2.jpg`
+* `menu20.jpg`
+* `menu21.jpg`
+* `menu22.jpg`
+* `menu3.jpg`
+* `menu4.jpg`
+* `menu5.jpg`
+* `menu6.jpg`
+* `menu7.jpg`
 
 ---
 
-## ⚙️ Instalación y Gestión del Servicio
+## ⚙️ Gestión del Servicio License Guard
 
-### Reiniciar o verificar el estado del Guard
+### Reiniciar y verificar el estado
 ```bash
 systemctl daemon-reload
 systemctl enable vincel-lic-guard.service
@@ -29,12 +54,7 @@ systemctl restart vincel-lic-guard.service
 systemctl status vincel-lic-guard.service
 ```
 
-### Consultar registros en tiempo real
+### Monitorear activaciones y logs en vivo
 ```bash
 journalctl -u vincel-lic-guard.service -f
 ```
-
----
-
-## 🔒 Seguridad
-* Las bases de datos de clientes y archivos de claves (`licencias.txt`, `*.db`, `.env`) están excluidos mediante `.gitignore` para proteger la privacidad de los usuarios.
