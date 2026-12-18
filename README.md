@@ -435,3 +435,8 @@ bash <(curl -sL https://raw.githubusercontent.com/thevincel01/TheVincel-Panel/ma
 * **Agenda de Contactos Guardados de WhatsApp (`/contactos`):** Panel táctil con botones para fijar chat activo, auto-guardado de nombres reales, comandos rápidos `@Nombre mensaje`, `Nombre: mensaje` y `/guardar Nombre Número`.
 * **Notas de Voz Nativas en OGG Opus (`ffmpeg 48kHz mono`):** Conversión automática en tiempo real de notas de voz de Telegram a formato Opus OGG nativo (`ptt: true`) con entrega (`✔✔`) y lectura (`🔵✔✔`) verificadas.
 * **Persistencia de Órdenes (`PersistDict`) & Aislamiento de Servicios:** Órdenes de compra/licencias guardadas en disco sin pérdida ante reinicios y separación total de procesos (`Licencias`, `Store`, `Centinela` y `WhatsApp`).
+
+## 🛡️ Actualización Oficial v18.8 — Tienda Autónoma, Aislamiento Total & Cola FIFO Blindada
+* **The Vincel Store (`shop_bot.py`) 100% Autónoma & Persistente (`PersistDict`):** Aprobación y rechazo instantáneo de órdenes (`✅ Aprobar` / `❌ Rechazar`) con persistencia en disco y auto-recuperación desde el comprobante, completamente desacoplada de otros bots.
+* **Arquitectura Multi-Servicio Aislada (`Cero Conflictos 409`):** Procesos independientes para **The Vincel Store**, **The Vincel Licencias**, **Centinela Omega** (`0 Falsos Positivos`) y **WhatsApp Bridge** para que ningún cambio afecte a los demás servicios.
+* **Buzón Persistente FIFO (`/var/spool/vincel_wa_outbox/`) & Notas de Voz OGG Opus (`48kHz`):** Entrega garantizada 1-a-1 sin pérdida de mensajes, agenda de contactos guardados (`/contactos`) y notas de voz convertidas en tiempo real con `ffmpeg`.
