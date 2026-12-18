@@ -1,60 +1,466 @@
-# 🛡️ The Vincel Panel — Cryptographic License Guard & VPS Manager
+![The Vincel Pro](banner.png)
 
-Sistema integral de administración para servidores VPS con gestión automatizada, generación de claves y validación criptográfica de licencias en tiempo real.
+# ⚡ THE VINCEL PRO — CYBER PROTOCOL COMMAND CENTER ⚡
 
----
+**The Vincel Pro** es un panel de administración integral y automatizado diseñado para gestionar servidores VPS de alto rendimiento en las industrias de telecomunicaciones, tunneling y redes VPN. 
 
-## 🚀 Novedades de la Última Versión
-
-* **Motor de Validación Multi-Fuente (`lic_guard_server.py`):** Lectura simultánea y en tiempo real desde archivos estructurados (`licencias.txt`), bases de datos SQLite (`.db`) y registros `.json`, eliminando errores de sincronización entre el bot generador y el servidor validador.
-* **Soporte Unificado para Licencias Estándar y VIP:** Activación inmediata sin conflictos para claves `VINCEL-` y `VINCEL-VIP-` generadas desde Telegram, WhatsApp o el panel web.
-* **Control Estricto de IP y Expiración:** Vinculación automática a la IP pública del VPS cliente (`bound_ip`), verificación exacta de fecha y hora de vencimiento (`YYYY-MM-DD_HH:MM:SS`), y bloqueo inmediato de claves vencidas o no registradas.
-* **Protección Anti-Clonación con Alertas Instantáneas:** Detección automática cuando una licencia intenta activarse desde una IP no autorizada, enviando notificación en tiempo real al administrador vía Telegram.
-* **Seguridad Criptográfica y Alta Disponibilidad:** Respuestas firmadas con `HMAC-SHA256` en el endpoint `/v1/verify` y ejecución continua mediante `vincel-lic-guard.service` con reinicio automático.
-* **Privacidad de Datos Protegida:** Exclusión automática de registros de clientes y credenciales mediante `.gitignore`.
+Construido con una arquitectura multi-plataforma de última generación, permite desplegar y controlar múltiples protocolos simultáneamente desde una interfaz de terminal limpia, rápida y segura.
 
 ---
 
-## 📂 Archivos del Repositorio
-* `assets`
-* `banner.png`
-* `binarios`
-* `install.sh`
-* `lic_guard_server.py`
-* `menu1.jpg`
-* `menu10.jpg`
-* `menu11.jpg`
-* `menu12.jpg`
-* `menu13.jpg`
-* `menu14.jpg`
-* `menu15.jpg`
-* `menu16.jpg`
-* `menu17.jpg`
-* `menu18.jpg`
-* `menu19.jpg`
-* `menu2.jpg`
-* `menu20.jpg`
-* `menu21.jpg`
-* `menu22.jpg`
-* `menu3.jpg`
-* `menu4.jpg`
-* `menu5.jpg`
-* `menu6.jpg`
-* `menu7.jpg`
+### 🚀 Características Principales
+
+* **🌐 Compatibilidad Multi-Arquitectura Real:** Detección e instalación nativa automática tanto para servidores **ARM64** (Oracle Cloud, AWS Graviton) como para **AMD64 / x86_64** (DigitalOcean, Vultr, Linode, Contabo, Google Cloud).
+* **⚡ Despliegue Instantáneo ("Zero-Config"):** Al finalizar la instalación, todos los protocolos esenciales arrancan encendidos y configurados automáticamente.
+* **📊 Telemetría en Tiempo Real:** Monitoreo visual en vivo del consumo de RAM, carga de CPU, dirección IP pública, arquitectura del sistema y estado (`[ON]` / `[OFF]`) de cada servicio.
+* **🛡️ Seguridad y Auto-Recuperación:** Incluye tareas programadas (`autoheal` y `autolimit`) que vigilan los servicios activos y controlan el límite de conexiones por usuario.
 
 ---
 
-## ⚙️ Gestión del Servicio License Guard
+### 🛠️ Protocolos y Servicios Incluidos
 
-### Reiniciar y verificar el estado
+El panel integra en un solo lugar las tecnologías más demandadas del mercado:
+
+| Protocolo / Servicio | Descripción y Función |
+| :--- | :--- |
+| **SSH / Dropbear** | Conexión segura estándar y ligera para túneles tradicionales. |
+| **SSL / Stunnel4** | Encriptación TLS/SSL lista en puerto 443 con certificados auto-generados. |
+| **BHTTP / WebSocket (101)** | Respuesta `HTTP 101 Switching Protocols` nativa en Python de alta concurrencia. |
+| **CloudFront WS** | Soporte dedicado para conexiones mediante CDN y cabeceras personalizadas. |
+| **V2Ray / Xray Core** | Soporte para **VLESS + WebSocket** con generación de enlaces y códigos QR. |
+| **PRHTTP / XHTTP** | Transporte moderno XHTTP de Xray Core para máxima evasión de bloqueos. |
+| **Hysteria 2** | Protocolo UDP ultrarrápido de baja latencia ideal para redes móviles. |
+| **SlowDNS (HCR / DNSTT)** | Túnel DNS funcional para conexiones sin saldo o redes restringidas. |
+| **UDP / BadVPN (UDPGW)** | Reenvío UDP en puerto 7300 optimizado para juegos en línea y llamadas VoIP. |
+| **Squid Proxy** | Proxy HTTP/HTTPS abierto y preconfigurado para tráfico directo. |
+| **Herramientas Extra** | Soporte integrado para **WireGuard**, **OpenVPN**, **WARP (wgcf/wireproxy)**, **GOST**, **Snell v4**, **Brook** y **Chisel**. |
+
+---
+
+### 🎛️ Módulos de Administración
+
+1. **Gestión de Protocolos (`ON / OFF`):** Enciende, apaga o reinicia cualquier servicio con un solo número.
+2. **Control de Usuarios y Límites:** Crea cuentas con fecha de expiración, límite de dispositivos simultáneos y bloqueo automático al vencer.
+3. **Gestor de Puertos:** Abre o cierra puertos en el firewall de manera rápida y sin conflictos.
+4. **Optimización y Backups:** Limpieza de caché RAM, ajuste de DNS (`1.1.1.1` / `8.8.8.8`) y respaldo de base de datos de usuarios.
+
+---
+
+### 💻 Requisitos del Sistema
+
+* **Sistema Operativo:** Ubuntu `20.04` / `22.04` / `24.04` LTS o Debian `11` / `12` (instalación limpia recomendada).
+* **Arquitectura:** `aarch64` (ARM64) o `x86_64` (AMD64).
+* **Permisos:** Acceso `root`.
+
+---
+
+### 💳 Planes y Licencias Oficiales
+
+El acceso al instalador y al panel funciona mediante **Licencia Oficial vinculada a la IP de tu VPS**:
+
+* 🗓 **Plan 1 Semana (7 días):** `$2 USD`
+* 🗓 **Plan 15 Días:** `$5 USD`
+* 🗓 **Plan 20 Días:** `$10 USD`
+* 🗓 **Plan 30 Días:** `$15 USD`
+* ♾️ **Plan Tiempo Ilimitado (Vitalicio):** `$30 USD`
+
+> **¿Deseas adquirir tu licencia?**  
+> Adquiere tu serial de forma automatizada a través de nuestro Bot oficial en Telegram: **[Vincel03_bot](https://t.me/Vincel03_bot)**
+
+---
+
+### 📥 Comando de Instalación Oficial
+
+Una vez tengas tu **Serial de Licencia**, ejecuta como `root` en tu VPS:
+
+bash <(curl -sL https://raw.githubusercontent.com/thevincel01/TheVincel-Panel/main/install.sh)
+
+---
+*Desarrollado por **By: The Vincel Pro** — Todos los derechos reservados.*
+
+
+Instalador oficial multi-arquitectura (**ARM64** / **AMD64**).
+
 ```bash
-systemctl daemon-reload
-systemctl enable vincel-lic-guard.service
-systemctl restart vincel-lic-guard.service
-systemctl status vincel-lic-guard.service
+bash <(curl -sL https://raw.githubusercontent.com/thevincel01/TheVincel-Panel/main/install.sh)
 ```
+### 📸 Galería del Panel (Capturas Reales)
 
-### Monitorear activaciones y logs en vivo
-```bash
-journalctl -u vincel-lic-guard.service -f
-```
+#### 🎛️ Interfaz Principal y Monitoreo en Vivo
+
+| Panel Principal y Telemetría VPS | Vista Completa de los 23 Módulos |
+| :---: | :---: |
+| ![Panel Principal y Telemetría VPS](menu1.jpg) | ![Vista Completa de los 23 Módulos](menu18.jpg) |
+| **Monitor de Servicios y Usuarios Online** | **Monitor Detallado de RAM y CPU** |
+| ![Monitor de Servicios y Usuarios Online](menu9.jpg) | ![Monitor Detallado de RAM y CPU](menu20.jpg) |
+
+#### 🌐 Protocolos y Túneles Multi-Arquitectura
+
+| Centro de Control de Protocolos (18 ON) | Protocolos Avanzados (Reality / WG / TUIC / GOST) |
+| :---: | :---: |
+| ![Centro de Control de Protocolos](menu2.jpg) | ![Protocolos Avanzados](menu15.jpg) |
+| **Gestor PRHTTP / XHTTP (Xray)** | **Servidor Trojan y Shadowsocks (QR)** |
+| ![Gestor PRHTTP / XHTTP](menu7.jpg) | ![Servidor Trojan y Shadowsocks](menu8.jpg) |
+| **Servidores Proxy (Squid / SOCKS5 / WS 101)** | **Gestor de Cuentas Google Cloud Run** |
+| ![Servidores Proxy](menu11.jpg) | ![Gestor Google Cloud Run](menu6.jpg) |
+
+#### 👥 Administración de Usuarios, Límites y Herramientas PRO
+
+| Gestor de Cuentas, CloudFront y Bloqueos | Consumo y Límites en GB por Usuario |
+| :---: | :---: |
+| ![Gestor de Cuentas y Bloqueos](menu3.jpg) | ![Consumo y Límites en GB](menu17.jpg) |
+| **Herramientas PRO (Bot / SSL / Sub v2rayNG)** | **Gestor Universal de Puertos (TCP / UDP)** |
+| ![Herramientas PRO](menu10.jpg) | ![Gestor Universal de Puertos](menu4.jpg) |
+
+#### 🛡️ Ciberseguridad, Optimización y Control Total
+
+| Centro de Ciberseguridad y Auditoría | Maestro v4.0 (Payloads y Escudo Anti-DDoS) |
+| :---: | :---: |
+| ![Centro de Ciberseguridad](menu14.jpg) | ![Maestro v4.0](menu13.jpg) |
+| **Diagnóstico de Red, SNI/CDN y Speedtest** | **Optimización Google BBR y Auto-Expiración** |
+| ![Diagnóstico de Red](menu12.jpg) | ![Optimización BBR](menu5.jpg) |
+| **Control Total de Energía y Horarios** | **Reinicio Automático Programado del VPS** |
+| ![Control Total de Energía](menu16.jpg) | ![Reinicio Automático VPS](menu21.jpg) |
+| **Selector de DNS (Cloudflare / AdGuard)** | **Personalización Visual (Temas y Banners)** |
+| ![Selector de DNS](menu19.jpg) | ![Personalización Visual](menu22.jpg) |
+
+
+---
+
+## 🔥 Nuevas Herramientas y Actualizaciones Integradas (v5.0 — v6.3)
+
+### 🔌 Protocolos Ultra-Avanzados y Gestor Multi-Usuario (Módulo 27)
+* **VMess + WebSocket (Xray Core):** Creación de cuentas independientes con generación instantánea de enlace Base64 (`vmess://`).
+* **SSH-UDP / ZIVPN UDP Server:** Optimizado para conexiones móviles de baja latencia en *HTTP Custom (UDP Request)* y *ZIVPN*.
+* **NaiveProxy HTTP/2 TLS & ShadowTLS v3:** Encapsulamiento TLS 1.3 para evadir inspección profunda de paquetes (DPI).
+* **Sing-Box Multi-Core:** Motor unificado compatible con *NekoBox* y *Hiddify*.
+* **Gestor Completo de Cuentas:** Permite listar todas las cuentas creadas, bloquear/desbloquear usuarios en caliente y cambiar nombres de usuario, contraseñas o UUIDs.
+
+### 🌐 Redes Avanzadas y Conectividad (Módulo 35)
+* **Servidor VPN WireGuard (`wg0`):** Creación de clientes con generación de archivos `.conf` y **código QR en pantalla**, consulta de lista de usuarios y eliminación individual.
+* **Cloudflare WARP Proxy (`127.0.0.1:40000`):** Desbloqueo de plataformas de streaming y protección de IP saliente.
+* **Túnel SlowDNS (`dnstt` Puerto 53 / 5300 UDP):** Servidor DNS túnel con generación de llave pública lista para usar.
+* **Certificados SSL Reales Gratuitos (Let's Encrypt / Certbot):** Emisión automática de certificados TLS válidos para cualquier dominio.
+
+### ⚙️ Control Total del Servidor y Puertos (Módulos 28 — 34)
+* **Servidor FTP Seguro Aislado (`vsftpd` — Módulo 28):** Creación y administración de usuarios FTP con carpetas privadas (`chroot`).
+* **Hosting Directo de Configs y Escáner SNI (Módulo 29):** Servidor web integrado (`:8090`) para compartir archivos `.hc`, `.ehi`, `.npvt` con enlace directo, escáner de subdominios CDN/Zero-Rating, monitor de conexiones y limpiador profundo de RAM.
+* **Diagnóstico y Rendimiento de Red (Módulo 30):** Test de velocidad real (*Speedtest*), auditoría de IP limpia/Blacklist y activación de **Google BBR + Turbo TCP**.
+* **Escudo Anti-Abuso y Watchdog 24/7 (Módulo 31):** Bloqueo de Torrents/P2P, **Fail2Ban Pro** contra ataques de fuerza bruta, generador rápido de payloads y auto-reinicio automático de servicios caídos.
+* **Gestor de Servicios en Vivo + Auto-Puertos Libres (Módulo 32):** Control `[ON / OFF]` de todos los servicios con barra de progreso (`%`), **asignación automática de puertos libres sin conflictos**, cambio de puertos en vivo y **blindaje permanente del SSH (`:22`)**.
+* **Mapa de Puertos Reales y Credenciales (Módulo 33):** Tabla en tiempo real con el puerto exacto TCP/UDP y rutas de cada protocolo activo.
+* **Desinstalador Seguro con Doble Confirmación (Módulo 34):** Permite desinstalar protocolos individuales o eliminar el panel completo de forma segura.
+
+### 💳 Ecosistema Comercial, Revendedores y Soporte 24/7
+* **Actualización Remota con 1 Clic (Módulo 25) y Backup Automático en Telegram (Módulo 26):** Actualiza el panel sin perder usuarios ni licencias y envía respaldos automáticos a la nube.
+* **Bots Oficiales de Venta y Revendedores (Telegram & WhatsApp):** Tienda automatizada con aprobación instantánea, **sistema de revendedores con saldo prepagado**, alertas automáticas de vencimiento en hora de República Dominicana (`America/Santo_Domingo`) y comando de actualización rápida integrado.
+
+### 📊 Control de Ancho de Banda QoS, Auditoría y Exportación (Módulo 36 — v6.4)
+* **Limitador de Ancho de Banda (`TC QoS`):** Control de velocidad máxima en `Mbps` para evitar saturación de red.
+* **Programador de Mantenimiento Automático:** Reinicios programados de servicios o servidor completo en horario de República Dominicana.
+* **Auditoría en Vivo de Conexiones:** Supervisión de sesiones activas, IPs conectadas e intentos bloqueados.
+* **Exportación Completa en `.txt`:** Genera un reporte unificado con todos los puertos activos, cuentas y configuraciones de la VPS.
+
+### 🎯 Limitador QoS Granular por IP y Servicio (v6.5)
+* **Control Individual por IP de Equipo y Puerto:** Permite ver en tiempo real las IPs conectadas y aplicar un límite máximo de velocidad (`Mbps`) a un cliente o servicio específico sin afectar al resto del servidor.
+
+### 🛡️ Control Parental Avanzado y Cortafuegos Personalizado (Módulo 37 — v6.6)
+* **Filtro DNS Parental Estricto:** Bloqueo inmediato a nivel de red de contenido adulto (+18), sitios de apuestas y malware.
+* **Control Individual de Redes Sociales:** Permite bloquear o desbloquear TikTok, YouTube, Instagram, Facebook, Roblox y Twitch con un toque.
+* **Lista Negra Personalizada:** Bloqueo por dominios o palabras clave específicas definidas por el administrador.
+* **Cortafuegos Inteligente y Anti-DDoS:** Gestión de IPs bloqueadas, apertura/cierre de puertos TCP/UDP (con blindaje permanente del puerto `22`) y protección contra ataques SYN-Flood.
+
+### 🔐 Portal Cautivo Parental con Aviso y Contraseña (v7.0)
+* **Aviso Web Interactivo y Desbloqueo con Clave:** Al activarse opcionalmente desde el Módulo `37`, redirige los sitios restringidos a una pantalla de advertencia donde el usuario puede ingresar la **Clave Parental** definida por el administrador para desbloquear el acceso temporalmente por 2 horas (desactivado por defecto).
+
+### 🔒 Cadena Dedicada `VINCEL_PARENTAL` y Portal Web (`:8080` — v7.3)
+* **Filtro SNI sin Impacto en Túneles (`BHTTP / SSH / Xray`):** Bloqueo opcional de contenido +18/XXX gestionado mediante una cadena aislada en el firewall (`VINCEL_PARENTAL`), desactivado por defecto para garantizar navegación libre a todos los clientes.
+* **Portal Web Multihilo con Contraseña (`:8080`):** Interfaz web ligera con botones para **Activar Bloqueo** o **Desbloquear Acceso** al instante mediante clave personalizada, vaciando las reglas y la caché DNS en tiempo real.
+
+### ☁️ Túneles Cloudflare CDN, Puertos Espejo y Gaming Boost (Módulo 38 — v7.6)
+* **Túnel Cloudflare Gratuito Instantáneo (`TryCloudflare`):** Genera un subdominio HTTPS protegido por la red global de Cloudflare apuntando a cualquier servicio local sin abrir puertos externos.
+* **Soporte Cloudflare Zero Trust Token:** Permite conectar dominios propios con certificado CDN automático.
+* **Clonador de Puertos Espejo (`2052 / 2082 / 2086 / 2095`):** Redirige puertos compatibles con CDN hacia cualquier protocolo interno al instante.
+* **Optimización Baja Latencia Gaming & VoIP:** Ajuste de buffers TCP/UDP del kernel para reducir el ping en juegos móviles y llamadas.
+* **Túnel HTTPS Alternativo de Respaldo (`localhost.run`):** Generador instantáneo de subdominios públicos sin cuenta ni límites `429` para exponer servicios locales sin abrir puertos en el firewall externo.
+
+### 🚀 Suite Comercial: QR Builder, Demos, Cluster Sync y Alertas (Módulo 39 — v7.7)
+* **Generador de Enlaces VPN + Código QR:** Crea enlaces listos para importar (`VMess`, `VLESS`, `SSH`) con SNI personalizado y código QR en terminal.
+* **Creador de Cuentas Demo con Auto-Eliminación:** Genera usuarios de prueba (`1h`, `6h` o `24h`) que se eliminan automáticamente al expirar.
+* **Sincronizador Multi-Servidor (`Cluster Sync`):** Replica bases de datos de cuentas hacia servidores secundarios con un toque.
+* **Monitor de Salud 24/7 en Telegram:** Envía alertas automáticas si la memoria RAM o el almacenamiento superan el 85%.
+
+### 🛠️ Fábrica de Payloads, Cloudflare DDNS y System Doctor (Módulo 40 — v7.8)
+* **Fábrica de Payloads Instantánea:** Genera encabezados listos para *WebSocket 101*, *BHTTP* y *SSL Front-Inject* con SNI personalizado.
+* **Subdominios Cloudflare vía API (`DDNS`):** Crea o actualiza registros `A` en tu dominio Cloudflare apuntando a la VPS con un clic.
+* **Gestor de Memoria Swap (2GB / 4GB):** Evita caídas por falta de RAM en servidores ligeros.
+* **System Doctor:** Reparador automático de bloqueos `apt/dpkg`, permisos y limpieza de almacenamiento.
+
+### 🔍 Buscador Inteligente de Herramientas (`[99]` — v7.9)
+* **Búsqueda Instantánea por Palabra Clave:** Permite localizar cualquier módulo o protocolo de los 40 disponibles escribiendo palabras clave (`qr`, `cloudflare`, `puerto`, `udp`, `demo`, `swap`, etc.) y abrirlo directamente sin navegar por todo el menú.
+
+### 🛡️ Auto-Diagnóstico, Reparación Inteligente y Centinela 24/7 (Módulo 41 — v9.1)
+* **Diagnóstico y Auto-Reparación con 1 Clic:** Verifica la sintaxis de todos los scripts, permisos de ejecución, resolución DNS y estado de servicios críticos, restaurando cualquier caída al instante.
+* **Centinela Automático en Segundo Plano:** Supervisa el servidor cada 10 minutos, repara fallos de forma autónoma y envía alertas inmediatas a **Telegram** con fecha y hora de República Dominicana (`America/Santo_Domingo`).
+
+### 🌐 Enrutador WebSocket Multi-Path CDN (Módulo 42) y Escudo GeoIP (Módulo 43 — v9.2)
+* **WebSocket Multi-Path (`Nginx` — Módulo 42):** Enruta múltiples protocolos (`VMess`, `VLESS`) bajo un único puerto compatible con Cloudflare (`/vmess`, `/vless`).
+* **Control de Acceso GeoIP (`ipset` — Módulo 43):** Bloquea rangos masivos de escaneo internacional en el puerto SSH manteniendo libre el acceso de tus clientes.
+
+### 📊 Tablero de Telemetría en Vivo, Reparación Universal `%` y Suite Completa (v9.2 — v10.4)
+* **Cabecera en Vivo con Telemetría VPS y Estado de Protocolos (`v9.9 — v10.2`):** Muestra en tiempo real la IP pública, arquitectura (`arm64` / `amd64`), hora oficial de República Dominicana (`America/Santo_Domingo`), uso de RAM/CPU y el estado **`[ON]` / `[OFF]`** en dos columnas de todos los protocolos activos, junto con el **Interruptor Rápido en Vivo (`[ 9 ]`)**.
+* **Reparación Universal con Barra de Progreso `%` y Binarios por Arquitectura (`Módulo 41` — v9.6 / v9.7):** Audita visualmente los **43 módulos**, funciones internas, dependencias y servicios, instalando automáticamente paquetes faltantes y sincronizando binarios (`cloudflared`, `xray`, `sing-box`) organizados por arquitectura (`binarios/arm64/` y `binarios/amd64/`).
+* **Enrutador WebSocket Multi-Path (`Módulo 42`) y Escudo GeoIP (`Módulo 43`):** Permite compartir puertos CDN (`/vmess`, `/vless`) mediante Nginx y bloquear rangos masivos de escaneo externo en SSH sin afectar a los clientes locales.
+
+### 📦 Gestor de Binarios y Dependencias por Arquitectura (Módulo 45 — v12.1)
+* **Inventario Completo en Vivo:** Muestra todos los binarios (`Xray`, `Sing-Box`, `Cloudflared`, `DNSTT`, `BadVPN`) con su versión exacta y todas las dependencias del sistema instaladas.
+* **Actualización Individual o Masiva (`arm64` / `amd64`):** Detecta automáticamente la arquitectura del VPS, actualiza los binarios uno por uno o todos a la vez con barra de progreso `%` y los sincroniza con `binarios/arm64/` y `binarios/amd64/` en GitHub.
+
+### ⚙️ Auditoría de Arranque, Motor Único de Verdad y Gestor de Binarios (v11.5 — v12.3)
+* **Auditoría Exhaustiva Pre-Arranque (`v11.6`):** Cada vez que ejecutas `vincel`, escanea en tiempo real con barra de progreso (`0% → 100%`) la sintaxis de todos los scripts, integridad de los **45 módulos**, dependencias Linux y binarios según la arquitectura (`arm64` / `amd64`), ofreciendo auto-reparación inmediata.
+* **Motor Único de Verdad y Control Global/Individual (`[ 44 ]` — v11.7):** Verifica simultáneamente servicio `systemd`, proceso activo y puerto real (`ss -tulnp`), permitiendo encender (`ON`), apagar (`OFF`) o alternar uno por uno cada protocolo con barra de progreso en vivo.
+* **Gestor Total de Binarios y Dependencias por Arquitectura (`Módulo 45` — v12.3):** Inventario completo de todos los binarios (`BHTTP/WS`, `UDP/BadVPN`, `ZIVPN`, `Xray`, `Sing-Box`, `Cloudflared`, `DNSTT`, `Hysteria2`, `NaiveProxy`, `ShadowTLS`, `WireGuard`, `WARP`), detector de nuevas versiones en tiempo real, instalador/eliminador individual o masivo y sincronización automática con `binarios/arm64/` y `binarios/amd64/` en GitHub.
+
+### ☁️ Apertura Automática de Puertos en Oracle Cloud OCI (Módulo 46 — v12.4)
+* **Configuración Asistida de API Key:** Genera automáticamente el par de llaves RSA en el VPS y conecta con la API oficial de Oracle Cloud Infrastructure (`oci`).
+* **Apertura de Puertos con 1 Clic:** Localiza automáticamente la Security List de la VCN del servidor y abre todos los puertos (`1-65535 TCP/UDP`) o puertos individuales sin entrar al panel web de Oracle.
+
+### 🛡️ Gestión Avanzada de Reglas en Oracle Cloud OCI (Módulo 46 — v12.5)
+* **Limpieza Automática de Reglas Duplicadas:** Detecta y elimina con un toque (`[ D ]`) reglas repetidas en la Security List de Oracle Cloud para optimizar el límite de 50 reglas de entrada.
+* **Edición Directa de Puertos y Protocolos:** Permite modificar puertos individuales, rangos (`min-max`) y protocolos (`TCP` / `UDP`) existentes directamente desde el panel sin abrir la consola web de OCI.
+
+### 🚀 Suite de Protocolos Avanzados Anti-Bloqueo (Módulo 47 — v12.6)
+* **Nuevos Núcleos Soportados (`arm64` / `amd64`):** Instalación automática en 1 clic de **TUIC v5 (QUIC BBR)**, **AnyTLS (Anti-DPI TLS 1.3)**, **Brook Protocol** y **Mieru (Multiplexor TCP/UDP)** con generación instantánea de enlaces de conexión.
+
+### 🛡️ Escudo Sandbox Pre-Ejecución y Protección de Integridad (Módulo 48 — v13.6)
+* **Auditoría Antes de Ejecutar:** Inspecciona cada comando antes de que tenga efecto, bloqueando comandos desconocidos o instrucciones que alteren archivos del núcleo, corten SSH, detengan los bots o rompan las reglas del firewall.
+* **Snapshots Automáticos:** Crea puntos de restauración instantáneos antes de autorizar cambios válidos en el sistema.
+
+### 🔐 Protocolos Avanzados Anti-Bloqueo y Escudo Sandbox Pre-Ejecución (v12.6 — v13.8)
+* **Suite de Protocolos Avanzados (`Módulo 47` — v13.5):** Despliegue en 1 clic de **TUIC v5 (QUIC BBR)**, **Brook Protocol**, **AnyTLS (Anti-DPI TLS 1.3)** y **Mieru (Multiplexor TCP/UDP)** con gestor visual de cuentas (`QR`, `Editar`, `Regenerar Claves` y `Eliminar`) y auto-diagnóstico en vivo.
+* **Escudo Sandbox Pre-Ejecución (`Módulo 48` — v13.7):** Audita cada comando antes de ejecutarse para bloquear instrucciones dañinas o desconocidas que puedan afectar los servicios del panel, con historial interactivo con filtros (`Todos`, `Bloqueados`, `Aprobados`) y restauración de **Snapshots** en 1 segundo.
+* **Navegación Paginada Completa (`1–20` / `21–48` — v13.8):** Menú principal optimizado para pantallas móviles con auditoría de integridad en los **48 módulos** y buscador inteligente (`[ 99 ]`).
+
+### 🏭 Fábrica Universal de Scripts Sin Límites (Módulo 49 — v14.1)
+* **8 Arquitecturas Profesionales Listas para Crear:** Genera paneles CLI interactivos con banner y colores, instaladores multi-arquitectura (`arm64`/`amd64`) con barra `%`, bots de Telegram 24/7 con teclado de botones, APIs/webhooks, demonios `systemd`, dashboards web oscuros, monitores de auto-reparación o código libre sin límites.
+* **Inyección de 7 Bloques Modulares + Publicación Directa:** Añade funciones probadas a cualquier script, empaquétalo en `.tar.gz`, instálalo como comando global del sistema o publícalo en GitHub con 1 toque.
+
+### 🧠 Doctor IA de Diagnóstico Visual y Solución Inmediata (Módulo 50 — v15.0)
+* **Diagnóstico por Captura de Pantalla (`Telegram / Local` + `OCR / Gemini Vision`):** Permite enviar una captura de pantalla de cualquier error del servidor o del panel para leer el fallo en pantalla, cruzarlo con los logs reales (`journalctl`) y entregar el comando exacto de reparación listo para aplicar con 1 toque (`[ A ]`).
+
+### ⚡ Quantum Turbo BHTTP & SSH Sin Restricciones (Módulo 51 — v15.1)
+* **Aceleración Extrema de Red y Túneles:** Activa **TCP BBR + Queue FQ**, expande los buffers del kernel hasta **64 MB**, elimina reglas de limitación QoS en la interfaz, optimiza `sshd_config` (`Zero-Lag`, `UseDNS no`, `Compression no`, `MaxStartups 1000`) y desbloquea hasta **1,048,576 sockets simultáneos** para BHTTP y SSH.
+* **Historial Futurista de Telemetría:** Registra cada optimización con métricas antes/después, latencia en vivo y panel visual de historial.
+* **Hyper-Velocity TX/RX 128 MB & Radar en Vivo (`Módulo 51` — v15.2):** Buffers TCP/UDP expandidos a **128 MB** con `Zero-Corking`, offloads NIC (`GRO/GSO/TSO`), `IPQoS lowdelay throughput` para SSH/BHTTP y **Radar en Vivo de Dispositivos Conectados** con desconexión instantánea por IP.
+
+### 🤖 Arquitecto Supremo de Bots con Razonamiento IA Avanzado (Módulo 52 — v15.4)
+* **Creación y Despliegue 24/7 en 1 Clic:** Genera bots independientes con razonamiento cognitivo profundo (`Gemini 2.5 Pro / Flash`), memoria de conversación por usuario, botones inline, tienda VIP y control administrativo remoto del VPS, ejecutándose como servicios `systemd` persistentes.
+
+### 💬 Central Inteligente de WhatsApp 24/7 con Razonamiento IA (Módulo 53 — v15.6)
+* **Vinculación Directa por Código QR en Terminal:** Conecta tu cuenta de WhatsApp mediante `@whiskeysockets/baileys`, con auto-respuesta inteligente con memoria por contacto, prefijo configurable y servicio `systemd` 24/7.
+
+### 💬 Central Inteligente de WhatsApp 24/7 + Escudo de Privacidad y Memoria Persistente (Módulo 53 — v15.9)
+* **Asistente Personal 24/7 con Memoria Permanente y Reconocimiento de Nombres:** Recuerda el historial de cada conversación, pregunta y guarda el nombre de cada contacto, retoma temas pendientes y se pausa individualmente si un usuario prefiere esperar respuesta directa.
+* **Escudo de Privacidad y Controles Inteligentes:** Incluye gestor visual de números excluidos (agregar, editar o borrar todos a la vez), auto-pausa humana al responder manualmente, espera configurable de inactividad en línea (5 min), horario silencioso nocturno y modo Lista Blanca VIP.
+* **Escudo Universal de Auto-Reparación (`vincel_shield.py`):** Resguarda e inspecciona automáticamente todos los módulos `.py` y `.sh` del sistema antes de cada ejecución.
+
+### 🔐 Protección VIP + PIN SHA-256 en Actualizaciones OTA (Botón 25 — v16.0)
+* **Doble Autenticación en Actualizaciones Remotas (`update_vip_guard.py`):** Exige clave de **Licencia VIP** y **PIN de Seguridad** verificados mediante hashes **SHA-256** antes de permitir ejecutar actualizaciones OTA desde el **Botón 25**, protegiendo la distribución oficial del panel sin exponer credenciales en el código.
+* **Suite Completa de 53 Módulos Blindados:** Incluye **Quantum Turbo BHTTP/SSH (`51`)**, **Arquitecto Supremo de Bots IA + Visión Multimodal (`52`)**, **WhatsApp AI Hub con Memoria Persistente, Pausa Individual y Escudo de Privacidad (`53`)**, y el **Escudo Universal de Auto-Reparación (`vincel_shield.py`)**.
+
+### 🎛️ Vincel Release Studio — Control Maestro de Funciones y Clientes (Módulo 54 — v16.1)
+* **Compilación Selectiva de Funciones (`[✔]` / `[✘]`):** Permite al administrador elegir módulo por módulo qué herramientas estarán disponibles para los clientes que instalen o actualicen, removiendo y bloqueando automáticamente en el cliente cualquier función desmarcada.
+* **Control de Cuentas & Clonación Limpia Blindada:** Interruptor **`SÍ / NO`** para incluir o excluir cuentas SSH/VPN existentes, más modo de clonación maestra limpia que despliega las 53 funciones completas con todas las protecciones activas (**Candado VIP + PIN SHA-256 [25]** y **Escudo Universal**) sin datos personales.
+
+### 🚀 Instalador Dual Inteligente & Edición Maestra Protegida (v16.2)
+* **Modo Dual al Ejecutar el Enlace (`install.sh`):**
+  * **Opción 1 — Edición Clientes (Limpia y Blindada):** Instalación directa sin clave que despliega los 53 módulos completos con todas las protecciones activas (**Candado VIP + PIN SHA-256 en Botón [25]** y **Escudo Universal**), 100% libre de cuentas, bots o datos privados del administrador.
+  * **Opción 2 — Edición Maestra Completa:** Protegida por **Clave Maestra verificada mediante hash SHA-256**, instala el entorno completo con todas las cuentas SSH/VPN sincronizadas, bots personalizados y configuraciones avanzadas.
+* **Activación Independiente por Servidor:** Limpieza automática de caché de licencia local (`license.key`) durante la instalación para que cada servidor nuevo registre su propio serial e IP pública sin conflictos.
+
+### 💎 Planes Licencia VIP (+15% + IP Única + OTA) & WhatsApp Turbo Citas (v16.3)
+* **Catálogo Licencia VIP en Bot Tienda Telegram (`shop_bot.py`):** Incorpora suscripciones VIP con incremento exacto del **+15%** sobre cada plan base, generación automática de seriales exclusivos **`VINCEL-VIP-XXXXXX`** vinculados a la **IP única** del servidor del cliente y entrega automática del **PIN VIP** para desbloquear actualizaciones OTA desde el **Botón 25** (`update_vip_guard.py`).
+* **Sincronización Dual Completa:** Tanto la **Edición Clientes (sin clave)** como la **Edición Maestra Completa (con clave SHA-256)** incluyen el verificador de Licencia VIP por IP y mantienen la limpieza automática de `license.key` local para activación independiente en cada VPS.
+* **WhatsApp AI Hub Ultra-Rápido + Agendamiento de Citas:** Respuesta optimizada sin cortes (`4096` tokens), indicador continuo de `escribiendo...`, personalidad dominicana natural y registro automático de citas (`appointments.json`) con notificación inmediata al administrador.
+
+### 💎 Planes Licencia VIP (+15% + IP Única + OTA) & Suite Completa (v16.4)
+* **Catálogo Licencia VIP en Bot Tienda Telegram (`shop_bot.py`):** Suscripciones VIP con incremento exacto del **+15%** sobre cada plan base, generación automática de seriales exclusivos **`VINCEL-VIP-XXXXXX`** vinculados a la **IP única** del servidor del cliente y entrega automática del **PIN VIP** para desbloquear actualizaciones OTA desde el **Botón 25** (`update_vip_guard.py`).
+* **Vincel Release Studio (`Módulo 54`) & Instalador Dual (`install.sh`):** Control granular módulo por módulo (`[✔]` / `[✘]`) para clientes, interruptor de sincronización de cuentas SSH/VPN, y selección al instalar entre **Edición Clientes Limpia (sin clave)** o **Edición Maestra Completa (protegida con clave SHA-256)**.
+* **WhatsApp AI Hub Ultra-Rápido + Agendamiento de Citas (`Módulo 53`):** Respuestas completas sin cortes (`4096` tokens), indicador continuo de `escribiendo...`, memoria persistente por contacto, escudo de privacidad y registro automático de citas (`appointments.json`) con notificación inmediata al administrador.
+
+### 🌌 Galactic Omega Nexus — Protocolos, Cuentas, Tareas y Bóveda Privada (Módulo 55 — v16.5)
+* **Protocolos Avanzados & Puertos:** Hysteria2, Shadowsocks-2022, TUIC v5, Cloudflare Tunnel, UDP Custom y puertos SSH.
+* **Gestor Universal de Cuentas & Tareas:** Listado de cuentas activas con cambio de usuario/clave y administrador de procesos para cerrar tareas una a una o todas a la vez.
+* **Bóveda Privada con Recuperación por Preguntas y Correo:** Protección inicial por contraseña SHA-256, preguntas de seguridad, recuperación local o por email SMTP y editor global de textos/tildes en todo el panel.
+
+### ⚡ Hyper-Speed Optimizer — Fluidez Extrema y Caché en RAM (Módulo 56 — v16.6)
+* **Aceleración de Navegación (`/dev/shm` + Bytecode `.pyc`):** Caché inteligente en memoria RAM para verificación instantánea del menú y pre-compilación automática de los 56 módulos sin alterar ninguna función.
+* **Limpieza Profunda & Tuning TCP/SSH:** Liberación de caché del kernel, compactación de logs y activación de `TCPNoDelay` para máxima velocidad de respuesta en terminal.
+
+### ⏪ Máquina del Tiempo & Reversión Total de Cambios Profundos (Módulo 56 — v16.6)
+* **Instantáneas Automáticas Pre-Optimización (`Snapshots`):** Crea respaldos completos del núcleo (`/usr/local/bin/vincel`), módulos (`/etc/thevincel/`) y parámetros de red/SSH (`/etc/ssh/sshd_config`, `/etc/sysctl.conf`) antes de aplicar cualquier optimización profunda.
+* **Reversión Exacta en 1 Toque (`Rollback`):** Permite deshacer cualquier cambio profundo y devolver el servidor y el panel exactamente a su estado anterior, sincronizando automáticamente el **Escudo Universal (`vincel_shield.py`)**.
+
+### 🚑 Vincel Rescue Engine — Mini-Script Independiente de Rescate (`vincel-rescue`)
+* **Ejecución Autónoma Sin Depender del Panel:** Accesible en cualquier momento escribiendo `vincel-rescue` (o `rescue`) en la terminal incluso si el panel principal no logra iniciar.
+* **Restauración Unificada (Botón 56 + Botón 22):** Permite revertir instantáneas profundas de la **Máquina del Tiempo (Botón 56)**, restaurar o crear respaldos del **Hub Local (Botón 22)** y ejecutar reparación inmediata del **Escudo Universal**.
+
+### 🚑 Vincel Rescue Engine — Mini-Script Independiente de Rescate (`vincel-rescue` — v16.7)
+* **Consola Autónoma de Emergencia:** Ejecutable en cualquier momento mediante `vincel-rescue` (o `rescue`) o directo desde GitHub (`rescue.sh`) incluso si el panel principal no logra iniciar.
+* **Restauración Unificada (Botón 56 + Botón 22):** Permite revertir instantáneas profundas de la **Máquina del Tiempo (Botón 56)**, restaurar o crear respaldos del **Hub Local (Botón 22)** y ejecutar reparación inmediata del **Escudo Universal** y puerto SSH.
+* **Verificación Oficial de Licencia en Rescate (`vincel-rescue`):** Valida el serial, fecha de expiración e IP autorizada contra el servidor oficial antes de permitir restaurar instantáneas o respaldos.
+* **Doble Capa de Seguridad en Rescate (`vincel-rescue`):** Además de la licencia oficial, solicita configurar una **Clave Privada (SHA-256)** y **2 Preguntas de Seguridad** en el primer inicio, integrando opciones para cambiar la clave o recuperarla mediante preguntas de seguridad.
+* **Opción 3 — Vincel Rescue Engine en `install.sh` (`v16.7`):** Permite instalar y ejecutar directamente la consola independiente de rescate (`vincel-rescue`) desde el menú oficial de instalación con validación de licencia.
+
+### 📊 Barra de Progreso en Tiempo Real (1% → 100%) en `install.sh` (`v16.8`)
+* **Progreso Exacto Archivo por Archivo:** Muestra una barra visual dinámica desde el `1%` hasta el `100%` indicando la etapa activa (`PREPARANDO`, `DESCARGANDO`, `EXTRAYENDO`, `INSTALANDO X/Y`, `CONFIGURANDO`, `COMPLETADO`) y el nombre exacto de cada archivo instalado.
+
+### 🩺 Button Doctor Pro [57] & Release Studio Reparado [54] (v17.1)
+* **Diagnóstico y Auto-Reparación Total de Botones (`button_doctor_v171.py`):** Audita los 57 módulos del panel, detecta enlaces rotos, permisos perdidos o errores de sintaxis Bash/Python mostrando la causa exacta y los repara automáticamente en 1 toque.
+* **Sincronización en Ambas Ediciones:** Tanto la **Edición Clientes (sin clave)** como la **Edición Maestra Completa (con clave)** incluyen los 57 botones funcionales y el sistema de diagnóstico.
+* **Puertos SSH de Respaldo Simultáneos en `vincel-rescue` (`22`, `586` y `2222`):** Configura múltiples puertos SSH activos a la vez en el servidor y abre sus reglas de entrada automáticamente tanto en el firewall local como en **Oracle Cloud (OCI)**.
+
+### 🛡️ Arquitectura SSH Multi-Puerto Simultánea (22, 586 y 2200) & Oracle Cloud OCI (v17.2)
+* **Acceso SSH Redundante Anti-Bloqueos:** Configura tres puertos SSH activos simultáneamente (`22`, `586` y `2200`) en `/etc/ssh/sshd_config` y firewall local (`iptables`/`ufw`), manteniendo el puerto `2222` libre como trampa honeypot contra escaneos.
+* **Integración Automática con Oracle Cloud (OCI SDK) & `vincel-rescue`:** Abre las reglas de entrada TCP directamente en las **Security Lists** de Oracle Cloud desde la consola independiente de rescate (`vincel-rescue`, Opción `[7]`) y desde la reparación de emergencia.
+
+### 🤖 Centinela Omega Self-Healing Engine & Auditoría Automática (v17.3)
+* **Auto-Reparación Autónoma cada 2 Minutos (`vincel-centinela.timer`):** Supervisa en segundo plano la salud de `sshd_config`, puertos SSH (`22`, `586`, `2200`), reglas de `iptables`, baneos accidentales en Fail2Ban, sintaxis del binario principal y uso crítico de memoria RAM.
+* **Historial de Fallas Corregidas (`centinela-log`) & Alertas Limpias en Telegram:** Registra cronológicamente cada reparación ejecutada (`/var/log/vincel_centinela_fixes.log`) y envía reportes detallados a Telegram sin caracteres residuales.
+* **Centro Universal de Copias en Rescate (`vincel-rescue` — Botón 22 Completo):** Gestión completa de las 5 ranuras (`Copia_1` a `Copia_5`) en formatos `.tar.gz`, `.zip` y `.7z`, con creación, restauración en VPS, exportación a `/tmp`, eliminación y envío directo a **Telegram**.
+
+### 📦 Centro Universal de Copias Dual (Ligera / Completa) en `vincel-rescue` (v17.4)
+* **Elección Flexible de Respaldo (`Copia_1` a `Copia_5`):** Permite elegir entre **Copia Ligera (`~1.6 MB`)** o **Copia Completa (`~33 MB` comprimida con Gzip)** en formatos `.tar.gz`, `.zip` y `.7z`, aptas para envío directo a **Telegram (`< 50 MB`)**.
+* **Auto-Recuperación de Dependencias (`npm install`):** Al restaurar una copia ligera en cualquier servidor, `vincel-rescue` reinstala automáticamente `node_modules` del bot de WhatsApp si es necesario.
+* **Migración Directa VPS a VPS en 1 Toque (`vincel-rescue` — Opción `[6]`):** Transfiere y despliega automáticamente cualquier copia de seguridad (`Copia_1` a `Copia_5`), cuentas SSH/VPN, bots y servicios hacia un servidor remoto nuevo mediante SSH/SCP.
+
+### 🚀 Migración Directa VPS-a-VPS en 1 Toque & Suite Completa de Rescate (v17.5)
+* **Migración Automática Servidor a Servidor (`vincel-rescue` — Opción `[6]`):** Transfiere vía SSH/SCP cualquier ranura (`Copia_1` a `Copia_5`) junto con `vincel-rescue`, despliega todos los módulos, bases de datos, bots, cuentas SSH/VPN (`UID >= 1001`) y habilita automáticamente los servicios `systemd` en el VPS destino.
+* **Respaldo Dual & Envío Directo a Telegram:** Elección entre **Copia Ligera (`~1.6 MB`)** o **Copia Completa (`~33 MB`)** en formatos `.tar.gz`, `.zip` y `.7z` con envío directo a Telegram (`--max-time 120`) y auto-reinstalación de dependencias Node.js al restaurar.
+
+### 🌐 Migración Directa VPS-a-VPS (Contraseña / Llave SSH) & Ecosistema Completo (v17.6)
+* **Autenticación Dual en Migración Directa (`vincel-rescue` — Opción `[6]`):** Permite migrar copias completas (`Copia_1` a `Copia_5`) hacia cualquier servidor remoto autenticándose tanto por **contraseña SSH** como mediante **archivo de llave privada (`.pem` / `.key`)**, desplegando módulos, bases de datos, cuentas y servicios `systemd` con elevación automática `sudo`.
+* **Suite Unificada Sincronizada:** Incluye **Button Doctor Pro `[57]`**, **Hyper-Speed Optimizer + Máquina del Tiempo `[56]`**, **Galactic Omega Nexus + Bóveda Privada `[55]`**, **Centinela Omega Self-Healing** y **SSH Multi-Puerto (`22`, `586`, `2200`)** en ambas ediciones de instalación.
+
+### 🛡️ Centinela Omega 1-Minuto & Simulador en Vivo (`centinela-test` — v17.7)
+* **Vigilancia Autónoma cada 60 Segundos (`vincel-centinela.timer` + Cron):** Escanea cada minuto `Fail2Ban`, `/etc/hosts.deny`, reglas `DROP`/`REJECT` en `iptables`, sintaxis de `sshd_config` y estado de los puertos SSH (`22`, `586`, `2200`), poniendo en lista blanca incondicional las IPs legítimas del propietario.
+* **Simulador de Bloqueos (`centinela-test`) & Auditoría (`centinela-log`):** Permite probar en vivo la auto-reparación de bloqueos de red/firewall y envía reportes detallados por Telegram con hora de República Dominicana.
+
+### 🚀 Migración Directa VPS-a-VPS PTY Nativa & Auto-Limpieza de Licencia IP (v17.8)
+* **Motor SSH/SCP Nativo en Python (`pty`) & Despliegue `sudo` Limpio:** Migra copias completas (`Copia_1` a `Copia_5`) a cualquier servidor remoto usando usuario `root` o `ubuntu` (por contraseña o llave privada `.pem`/`.key`) sin depender de paquetes externos y con barra de progreso en vivo (`1% → 100%`).
+* **Cambio de IP sin Conflictos de Licencia:** Al desplegar una copia migrada en un VPS destino, limpia automáticamente `license.key` y `lic_info.cache` vinculados a la IP anterior para activar la nueva licencia de inmediato.
+
+### ☁️ Consola Serie / Web de Oracle Cloud Integrada (`Botón 58` & `vincel-rescue [8]` — v17.9)
+* **Conexión Directa a Consola de Emergencia OCI (`oci_console_v179.py`):** Crea y conecta automáticamente una sesión SSH Serial Console de Oracle Cloud desde la misma terminal (sin abrir navegador) y muestra el enlace directo a la instancia en OCI.
+
+### 🤖 Centinela Omega Control Remoto Dual (Telegram + WhatsApp) & Suite Completa (v18.0)
+* **Control Remoto Interactivo por Telegram & WhatsApp (`centinela_tg_bot_v180.py` + `wa_centinela_bridge.py`):** Permite desbanear IPs en Fail2Ban/`hosts.deny`/`iptables`, abrir puertos SSH (`22`, `586`, `2200`) o puertos personalizados (`TCP`/`UDP`) simultáneamente en el firewall local y **Oracle Cloud (OCI)**, auditar todos los puertos abiertos con sus servicios activos, ejecutar comandos de emergencia (`/cmd`) y recibir alertas automáticas duales.
+* **Optimización de Memoria SWAP (2 GB) & Consola Serie OCI (`Botón 58` / `vincel-rescue [8]`):** Configura memoria SWAP persistente (`vm.swappiness=10`) y conexión directa a la consola serie de Oracle Cloud con envío de credenciales a Telegram.
+
+### 💬 Puente Bidireccional Multimedia & Presencia en Vivo (`WhatsApp ⇄ Telegram` — v18.1)
+* **Espejo Instantáneo de Mensajes & Presencia (`wa_to_tg_mirror.py` + `presence.update`):** Reenvía al segundo cada mensaje entrante de WhatsApp a Telegram e informa en tiempo real cuando un contacto se conecta (**En línea**), **Escribe** o **Graba una nota de voz**.
+* **Respuesta Directa Multimedia (`Reply` & `/wa` en `400 ms`):** Permite responder desde Telegram deslizando cualquier mensaje (con texto, fotos, videos HD, música, notas de voz PTT, stickers o documentos) y entregarlo directamente en el WhatsApp del contacto sin conflictos de `getUpdates`.
+
+### 🔄 Presencia Simétrica & Confirmación de Lectura (`Telegram ➔ WhatsApp` — v18.2)
+* **Estado en Vivo hacia WhatsApp (`composing` / `recording`):** Al responder desde Telegram con texto o multimedia, muestra automáticamente *Escribiendo...* o *Grabando audio...* en el chat de WhatsApp del destinatario antes de entregar el mensaje.
+* **Confirmación de Entrega y Lectura (`messages.update`):** Notifica en Telegram cuando el contacto en WhatsApp recibe (`✔✔ Entregado`) y abre (`🔵✔✔ Leído`) tu respuesta.
+
+### 🚀 Suite Completa de Comunicación Bidireccional & Control Remoto (`v18.3`)
+* **Puente Bidireccional Multimedia en Vivo (`WhatsApp ⇄ Telegram`):** Reenvía al instante texto, fotos, videos HD, música, notas de voz PTT, stickers y documentos entre WhatsApp y Telegram, permitiendo responder deslizando (`Reply`) cualquier mensaje o usando `/wa <número> <texto>`.
+* **Presencia Simétrica & Confirmación de Lectura (`presence.update` + `messages.update`):** Notifica en Telegram cuando un contacto está *En línea*, *Escribiendo* o *Grabando nota de voz*, simula *Escribiendo... / Grabando...* en WhatsApp al responder desde Telegram y confirma entrega (`✔✔`) y lectura (`🔵✔✔`).
+* **Alertas de Llamadas y Videollamadas Entrantes (`sock.ev.on('call')`):** Avisa al segundo en Telegram cuando entra una llamada de voz o videollamada por WhatsApp con enlace directo `wa.me` para devolverla.
+* **Centinela Omega Control Remoto Dual (Telegram + WhatsApp) & Consola OCI:** Desbaneo de IPs, apertura de puertos custom (`TCP`/`UDP`) local y en Oracle Cloud (OCI), auditoría de puertos/servicios, memoria `SWAP 2 GB` (`swappiness=10`) y rescate serie OCI (`Botón 58`).
+
+### 🛡️ Centinela Omega v18.4 — Panel Personalizable, Lista Anti-Falsos Positivos & Puente Directo (`WhatsApp ⇄ Telegram`)
+* **Lista de Protección Anti-Falsos Positivos (`Botón 41`):** Verificación real por sockets (`ss -tln`) que elimina falsos avisos de *Configuración SSH reparada* o *Firewall reabierto*, filtra cadenas normales de Docker/OCI/UFW, incluye **Whitelist de IPs**, **Enfriamiento Anti-Spam** (`5/15/30/60 min`), selector de intervalo (`1/3/5/10/15 min`) y canal de alertas (`Telegram + WhatsApp`, `Solo Telegram`, `Solo WhatsApp` o `Silencioso`).
+* **Puente Bidireccional Directo sin Comandos (`WhatsApp ⇄ Telegram`):** Envía mensajes o multimedia desde Telegram escribiendo directamente `<número> <mensaje>` (autocompleta prefijos RD `809/829/849`), deslizando (`Reply`) cualquier mensaje o enviando notas de voz, fotos, videos HD, música, stickers y documentos directo al chat activo.
+* **Presencia Simétrica, Lectura & Llamadas en Vivo:** Notifica *En línea*, *Escribiendo*, *Grabando nota de voz*, confirmaciones `✔✔ Entregado` / `🔵✔✔ Leído` y alertas instantáneas de llamadas y videollamadas entrantes con enlace directo `wa.me`.
+* **Control Remoto Dual & Rescate OCI:** Apertura de puertos custom (`TCP`/`UDP`) local y en Oracle Cloud (OCI), memoria `SWAP 2 GB` (`swappiness=10`) y consola serie OCI (`Botón 58`).
+
+### 🔑 Suite Completa v18.5 — Inyector Claves SSH OCI (Botón 59), Centinela Anti-Falsos Positivos (Botón 41) & Puente Directo (`WhatsApp ⇄ Telegram`)
+* **Inyector de Claves SSH Oracle Cloud (`Botón 59`):** Permite inyectar llaves públicas SSH en instancias OCI activas vía IP/SSH directo, actualizar `metadata` (`ssh_authorized_keys`) y `user_data` (Cloud-Init) vía OCI API sin clave previa, crear conexiones de Consola Serie OCI y generar pares `Ed25519` / `RSA 4096` enviando la llave privada `.key` directo a Telegram.
+* **Centinela Omega Personalizable & Lista Anti-Falsos Positivos (`Botón 41`):** Verificación real por sockets (`ss -tln`) que elimina falsos avisos de *Configuración SSH reparada* o *Firewall reabierto*, filtra cadenas normales de Docker/OCI/UFW, incluye **Whitelist de IPs**, **Enfriamiento Anti-Spam** (`5/15/30/60 min`), selector de intervalo (`1/3/5/10/15 min`) y selector de canal (`Telegram + WhatsApp`, `Solo Telegram`, `Solo WhatsApp` o `Silencioso`).
+* **Puente Bidireccional Directo sin Comandos (`WhatsApp ⇄ Telegram`):** Envía mensajes o multimedia desde Telegram escribiendo directamente `<número> <mensaje>` (autocompleta prefijos RD `809/829/849`), deslizando (`Reply`) cualquier mensaje o enviando notas de voz, fotos, videos HD, música, stickers y documentos.
+* **Presencia Simétrica, Lectura & Llamadas en Vivo:** Notifica *En línea*, *Escribiendo*, *Grabando nota de voz*, confirmaciones `✔✔ Entregado` / `🔵✔✔ Leído` y alertas instantáneas de llamadas y videollamadas entrantes con enlace directo `wa.me`.
+
+## 📸 Capturas Oficiales & Novedades v18.6
+
+### 1. Menú Principal Suite Galáctica (60 Módulos Integrados)
+![Menú Principal v18.6](assets/menu_principal_v186.png)
+
+### 2. Bot Studio Pro (`Botón 60`) — Fábrica Universal de Bots (FB / IG / WA / TG / X / Messenger)
+![Bot Studio Pro](assets/bot_studio_btn60.png)
+* Crea, edita y despliega bots profesionales 24/7 para **Telegram, WhatsApp, Facebook Messenger, Instagram DM, X (Twitter) y Omnicanal Híbrido** sin tocar código, con editor visual de palabras clave, mensajes de bienvenida, webhooks y plantillas listas.
+
+### 3. Inyector de Claves SSH Oracle Cloud (`Botón 59`)
+![Inyector Claves SSH OCI](assets/oci_ssh_keys_btn59.png)
+* Inyecta llaves públicas SSH en instancias OCI activas vía IP/SSH directo, actualiza `metadata` y `user_data` (Cloud-Init) vía OCI API sin clave previa, crea conexiones de Consola Serie OCI y genera pares `Ed25519` / `RSA 4096` enviando la llave privada `.key` a Telegram.
+
+### 4. Centinela Omega v18.4 (`Botón 41`) — Panel Personalizable & Lista Anti-Falsos Positivos
+![Centinela Omega v18.4](assets/centinela_v184.png)
+* Verificación real por sockets (`ss -tln`) con **0 Falsos Positivos**, Whitelist de IPs, Enfriamiento Anti-Spam, selector de intervalo y canal de alertas.
+
+### 5. Puente Bidireccional Directo `WhatsApp ⇄ Telegram` + Presencia & Llamadas
+![Puente WhatsApp Telegram](assets/puente_wa_tg.png)
+* Envío directo sin `/wa` (`<número> <mensaje>`), respuestas `Reply` multimedia, presencia simétrica (*En línea / Escribiendo / Grabando*), confirmaciones `✔✔ / 🔵✔✔` y alertas de llamadas entrantes.
+
+### 6. Catálogo Completo del Panel (Módulos 1 al 58)
+#### Página 1: Protocolos y Túneles (`Botones 1 - 20`)
+![Página 1 Módulos 1-20](assets/menu_pagina1_1_20.png)
+
+#### Página 2: Seguridad, Firewall, Cloudflare y Backups (`Botones 21 - 40`)
+![Página 2 Módulos 21-40](assets/menu_pagina2_21_40.png)
+
+#### Página 3: Suite Galáctica, IA y Rescate Oracle Cloud (`Botones 42 - 58`)
+![Página 3 Módulos 42-58](assets/menu_pagina3_42_58.png)
+
+### 7. Herramientas Avanzadas de Administración & Rescate (`Botones 54 - 58` + `vincel-rescue`)
+#### Release Studio Pro (`Botón 54`)
+![Release Studio Pro](assets/release_studio_btn54.png)
+
+#### Galactic Omega Nexus (`Botón 55`)
+![Galactic Omega Nexus](assets/galactic_nexus_btn55.png)
+
+#### Hyper-Speed Optimizer & SWAP 2GB (`Botón 56`)
+![Hyper-Speed Optimizer](assets/hyperspeed_btn56.png)
+
+#### Button Doctor Pro (`Botón 57`)
+![Button Doctor Pro](assets/button_doctor_btn57.png)
+
+#### Sistema de Rescate 5 Ranuras (`vincel-rescue`) & Consola Serie OCI (`Botón 58`)
+![Sistema Rescate 5 Ranuras](assets/rescue_system_5slots.png)
+
+## 🚀 Actualización Oficial v18.7 — Buzón Persistente FIFO, Agenda de Contactos & Notas de Voz Opus
+* **Buzón Persistente FIFO (`/var/spool/vincel_wa_outbox/`):** Arquitectura de cola atómica individual 1-a-1 entre Telegram y WhatsApp que garantiza **0 pérdida de mensajes** incluso durante reconexiones de red o envíos múltiples en ráfaga.
+* **Agenda de Contactos Guardados de WhatsApp (`/contactos`):** Panel táctil con botones para fijar chat activo, auto-guardado de nombres reales, comandos rápidos `@Nombre mensaje`, `Nombre: mensaje` y `/guardar Nombre Número`.
+* **Notas de Voz Nativas en OGG Opus (`ffmpeg 48kHz mono`):** Conversión automática en tiempo real de notas de voz de Telegram a formato Opus OGG nativo (`ptt: true`) con entrega (`✔✔`) y lectura (`🔵✔✔`) verificadas.
+* **Persistencia de Órdenes (`PersistDict`) & Aislamiento de Servicios:** Órdenes de compra/licencias guardadas en disco sin pérdida ante reinicios y separación total de procesos (`Licencias`, `Store`, `Centinela` y `WhatsApp`).
+
+## 🛡️ Actualización Oficial v18.8 — Tienda Autónoma, Aislamiento Total & Cola FIFO Blindada
+* **The Vincel Store (`shop_bot.py`) 100% Autónoma & Persistente (`PersistDict`):** Aprobación y rechazo instantáneo de órdenes (`✅ Aprobar` / `❌ Rechazar`) con persistencia en disco y auto-recuperación desde el comprobante, completamente desacoplada de otros bots.
+* **Arquitectura Multi-Servicio Aislada (`Cero Conflictos 409`):** Procesos independientes para **The Vincel Store**, **The Vincel Licencias**, **Centinela Omega** (`0 Falsos Positivos`) y **WhatsApp Bridge** para que ningún cambio afecte a los demás servicios.
+* **Buzón Persistente FIFO (`/var/spool/vincel_wa_outbox/`) & Notas de Voz OGG Opus (`48kHz`):** Entrega garantizada 1-a-1 sin pérdida de mensajes, agenda de contactos guardados (`/contactos`) y notas de voz convertidas en tiempo real con `ffmpeg`.
+
+## 🔬 Actualización Oficial v18.9 — Omni-Tester & Script Studio Pro (Botón 61) + Capturas Oficiales
+
+### 8. Omni-Tester & Script Studio Pro (`Botón 61`) — Auditoría Quirúrgica & Laboratorio de Scripts
+![Omni-Tester & Script Studio Pro](assets/omni_tester_btn61.png)
+* **Auditoría Módulo por Módulo (`Botones 1 al 60`):** Verifica sintaxis (`py_compile`, `bash -n`, `node --check`), librerías (`import`), binarios del sistema y permisos (`+x`) uno por uno con **reparación quirúrgica inmediata o diferida** sin tocar servicios activos.
+* **Laboratorio Universal de Scripts:** Carga cualquier script externo (ruta local, URL o código pegado en cualquier formato `.py`, `.sh`, `.js`, etc.), ejecútalo en **Sandbox aislado** y **agrega o elimina funciones específicas por nombre** sin dañar el resto del archivo, con 4 temas visuales personalizables.
+
+### 9. Arquitectura Aislada v18.9 — Agenda de Contactos WA, Notas de Voz OGG Opus & Tienda Autónoma
+![Suite Aislada v18.9](assets/contacts_and_store_v189.png)
+* **Agenda Táctil de Contactos WhatsApp (`/contactos`):** Fija chats activos en 1 toque, auto-guarda nombres reales y envía mensajes directos con `@Nombre mensaje` o `/guardar Nombre Número`.
+* **Notas de Voz Nativas en OGG Opus (`ffmpeg 48kHz mono`):** Conversión en tiempo real desde Telegram con reproducción nativa (`ptt: true`) y entrega garantizada mediante el **Buzón Persistente FIFO (`/var/spool/vincel_wa_outbox/`)**.
+
+## 🔐 Arquitectura de Seguridad Criptográfica Comercial v19.0 (Anti-Piratería & Anti-Clonación)
+
+### 10. Blindaje Criptográfico de Licencias (`vincel-lic-guard` + Stub Bytecode)
+![Blindaje Criptográfico v19.0](assets/crypto_shield_v190.png)
+* **Validación Remota Firmada (`HMAC-SHA256` + `Nonce` + `Timestamp`):** Cada arranque verifica la licencia contra el servidor maestro en tiempo real mediante firma criptográfica con expiración de 60 segundos, bloqueando simulaciones locales (`127.0.0.1` / `hosts`).
+* **Bloqueo Estricto `1 Licencia = 1 IP + 1 HWID` (`/etc/machine-id`):** Impide clonar o compartir licencias entre múltiples servidores y envía alertas instantáneas a Telegram con la IP y huella de hardware si se detecta un intento no autorizado.
+* **Núcleo Cliente en Bytecode (`marshal` + `zlib`):** Las ediciones de distribución cliente (`vincel_core.tar.gz`) ejecutan el verificador compilado sin exponer llaves maestras ni el servidor validador.
+
+### 11. Verificación en Vivo (`Puerto 9450`) & Migración Rápida VPS-a-VPS
+* **Servidor Guard Verificado (`Puerto 9450 TCP` en Oracle Cloud):** Valida licencias en tiempo real con firma criptográfica `HMAC-SHA256` (64 caracteres), `Nonce` único y vinculación estricta `1 Licencia = 1 IP + 1 HWID`.
+* **Migración VPS-a-VPS en 1 Paso (`vincel-rescue`):** Respaldo completo en 5 ranuras y transferencia directa entre servidores manteniendo licencias, cuentas, bots y contactos activos.
