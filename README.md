@@ -403,3 +403,29 @@ bash <(curl -sL https://raw.githubusercontent.com/thevincel01/TheVincel-Panel/ma
 ### 5. Puente Bidireccional Directo `WhatsApp ⇄ Telegram` + Presencia & Llamadas
 ![Puente WhatsApp Telegram](assets/puente_wa_tg.png)
 * Envío directo sin `/wa` (`<número> <mensaje>`), respuestas `Reply` multimedia, presencia simétrica (*En línea / Escribiendo / Grabando*), confirmaciones `✔✔ / 🔵✔✔` y alertas de llamadas entrantes.
+
+### 6. Catálogo Completo del Panel (Módulos 1 al 58)
+#### Página 1: Protocolos y Túneles (`Botones 1 - 20`)
+![Página 1 Módulos 1-20](assets/menu_pagina1_1_20.png)
+
+#### Página 2: Seguridad, Firewall, Cloudflare y Backups (`Botones 21 - 40`)
+![Página 2 Módulos 21-40](assets/menu_pagina2_21_40.png)
+
+#### Página 3: Suite Galáctica, IA y Rescate Oracle Cloud (`Botones 42 - 58`)
+![Página 3 Módulos 42-58](assets/menu_pagina3_42_58.png)
+
+### 7. Herramientas Avanzadas de Administración & Rescate (`Botones 54 - 58` + `vincel-rescue`)
+#### Release Studio Pro (`Botón 54`)
+![Release Studio Pro](assets/release_studio_btn54.png)
+
+#### Galactic Omega Nexus (`Botón 55`)
+![Galactic Omega Nexus](assets/galactic_nexus_btn55.png)
+
+#### Hyper-Speed Optimizer & SWAP 2GB (`Botón 56`)
+![Hyper-Speed Optimizer](assets/hyperspeed_btn56.png)
+
+#### Button Doctor Pro (`Botón 57`)
+![Button Doctor Pro](assets/button_doctor_btn57.png)
+
+#### Sistema de Rescate 5 Ranuras (`vincel-rescue`) & Consola Serie OCI (`Botón 58`)
+![Sistema Rescate 5 Ranuras](assets/rescue_system_5slots.png)
