@@ -460,3 +460,7 @@ bash <(curl -sL https://raw.githubusercontent.com/thevincel01/TheVincel-Panel/ma
 * **Validación Remota Firmada (`HMAC-SHA256` + `Nonce` + `Timestamp`):** Cada arranque verifica la licencia contra el servidor maestro en tiempo real mediante firma criptográfica con expiración de 60 segundos, bloqueando simulaciones locales (`127.0.0.1` / `hosts`).
 * **Bloqueo Estricto `1 Licencia = 1 IP + 1 HWID` (`/etc/machine-id`):** Impide clonar o compartir licencias entre múltiples servidores y envía alertas instantáneas a Telegram con la IP y huella de hardware si se detecta un intento no autorizado.
 * **Núcleo Cliente en Bytecode (`marshal` + `zlib`):** Las ediciones de distribución cliente (`vincel_core.tar.gz`) ejecutan el verificador compilado sin exponer llaves maestras ni el servidor validador.
+
+### 11. Verificación en Vivo (`Puerto 9450`) & Migración Rápida VPS-a-VPS
+* **Servidor Guard Verificado (`Puerto 9450 TCP` en Oracle Cloud):** Valida licencias en tiempo real con firma criptográfica `HMAC-SHA256` (64 caracteres), `Nonce` único y vinculación estricta `1 Licencia = 1 IP + 1 HWID`.
+* **Migración VPS-a-VPS en 1 Paso (`vincel-rescue`):** Respaldo completo en 5 ranuras y transferencia directa entre servidores manteniendo licencias, cuentas, bots y contactos activos.
