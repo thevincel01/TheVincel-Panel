@@ -440,3 +440,15 @@ bash <(curl -sL https://raw.githubusercontent.com/thevincel01/TheVincel-Panel/ma
 * **The Vincel Store (`shop_bot.py`) 100% Autónoma & Persistente (`PersistDict`):** Aprobación y rechazo instantáneo de órdenes (`✅ Aprobar` / `❌ Rechazar`) con persistencia en disco y auto-recuperación desde el comprobante, completamente desacoplada de otros bots.
 * **Arquitectura Multi-Servicio Aislada (`Cero Conflictos 409`):** Procesos independientes para **The Vincel Store**, **The Vincel Licencias**, **Centinela Omega** (`0 Falsos Positivos`) y **WhatsApp Bridge** para que ningún cambio afecte a los demás servicios.
 * **Buzón Persistente FIFO (`/var/spool/vincel_wa_outbox/`) & Notas de Voz OGG Opus (`48kHz`):** Entrega garantizada 1-a-1 sin pérdida de mensajes, agenda de contactos guardados (`/contactos`) y notas de voz convertidas en tiempo real con `ffmpeg`.
+
+## 🔬 Actualización Oficial v18.9 — Omni-Tester & Script Studio Pro (Botón 61) + Capturas Oficiales
+
+### 8. Omni-Tester & Script Studio Pro (`Botón 61`) — Auditoría Quirúrgica & Laboratorio de Scripts
+![Omni-Tester & Script Studio Pro](assets/omni_tester_btn61.png)
+* **Auditoría Módulo por Módulo (`Botones 1 al 60`):** Verifica sintaxis (`py_compile`, `bash -n`, `node --check`), librerías (`import`), binarios del sistema y permisos (`+x`) uno por uno con **reparación quirúrgica inmediata o diferida** sin tocar servicios activos.
+* **Laboratorio Universal de Scripts:** Carga cualquier script externo (ruta local, URL o código pegado en cualquier formato `.py`, `.sh`, `.js`, etc.), ejecútalo en **Sandbox aislado** y **agrega o elimina funciones específicas por nombre** sin dañar el resto del archivo, con 4 temas visuales personalizables.
+
+### 9. Arquitectura Aislada v18.9 — Agenda de Contactos WA, Notas de Voz OGG Opus & Tienda Autónoma
+![Suite Aislada v18.9](assets/contacts_and_store_v189.png)
+* **Agenda Táctil de Contactos WhatsApp (`/contactos`):** Fija chats activos en 1 toque, auto-guarda nombres reales y envía mensajes directos con `@Nombre mensaje` o `/guardar Nombre Número`.
+* **Notas de Voz Nativas en OGG Opus (`ffmpeg 48kHz mono`):** Conversión en tiempo real desde Telegram con reproducción nativa (`ptt: true`) y entrega garantizada mediante el **Buzón Persistente FIFO (`/var/spool/vincel_wa_outbox/`)**.
