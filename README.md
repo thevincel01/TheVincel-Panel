@@ -429,3 +429,9 @@ bash <(curl -sL https://raw.githubusercontent.com/thevincel01/TheVincel-Panel/ma
 
 #### Sistema de Rescate 5 Ranuras (`vincel-rescue`) & Consola Serie OCI (`Botón 58`)
 ![Sistema Rescate 5 Ranuras](assets/rescue_system_5slots.png)
+
+## 🚀 Actualización Oficial v18.7 — Buzón Persistente FIFO, Agenda de Contactos & Notas de Voz Opus
+* **Buzón Persistente FIFO (`/var/spool/vincel_wa_outbox/`):** Arquitectura de cola atómica individual 1-a-1 entre Telegram y WhatsApp que garantiza **0 pérdida de mensajes** incluso durante reconexiones de red o envíos múltiples en ráfaga.
+* **Agenda de Contactos Guardados de WhatsApp (`/contactos`):** Panel táctil con botones para fijar chat activo, auto-guardado de nombres reales, comandos rápidos `@Nombre mensaje`, `Nombre: mensaje` y `/guardar Nombre Número`.
+* **Notas de Voz Nativas en OGG Opus (`ffmpeg 48kHz mono`):** Conversión automática en tiempo real de notas de voz de Telegram a formato Opus OGG nativo (`ptt: true`) con entrega (`✔✔`) y lectura (`🔵✔✔`) verificadas.
+* **Persistencia de Órdenes (`PersistDict`) & Aislamiento de Servicios:** Órdenes de compra/licencias guardadas en disco sin pérdida ante reinicios y separación total de procesos (`Licencias`, `Store`, `Centinela` y `WhatsApp`).
