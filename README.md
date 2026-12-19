@@ -66,7 +66,7 @@ El acceso al instalador y al panel funciona mediante **Licencia Oficial vinculad
 * ♾️ **Plan Tiempo Ilimitado (Vitalicio):** `$30 USD`
 
 > **¿Deseas adquirir tu licencia?**  
-> Adquiere tu serial de forma automatizada a través de nuestro Bot oficial en Telegram: **✈️ [@vincel_store_oficial_bot](https://t.me)**
+> Adquiere tu serial de forma automatizada a través de nuestro Bot oficial en Telegram: **✈️ [@vincel_store_oficial_bot](https://t.me/vincel_store_oficial_bot)**
 
 ---
 
