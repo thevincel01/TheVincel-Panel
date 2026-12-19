@@ -1,17 +1,13 @@
 #!/bin/bash
-C_CYAN='\033[38;5;51m'; C_PINK='\033[38;5;205m'; C_GREEN='\033[38;5;115m'; C_YELLOW='\033[38;5;220m'; C_RED='\033[38;5;196m'; C_WHITE='\033[38;5;255m'; C_GRAY='\033[38;5;240m'; C_RESET='\033[0m'
+C_CYAN='\033[38;5;51m'; C_PINK='\033[38;5;205m'; C_GREEN='\033[38;5;115m'; C_YELLOW='\033[38;5;220m'; C_RED='\033[38;5;196m'; C_WHITE='\033[38;5;255m'; C_RESET='\033[0m'
 
 bar() {
-    local pct=$1; local step=$2; local desc=$3
-    local w=22; local fl=$((pct * w / 100)); local emp=$((w - fl))
-    local f_str=$(printf "%${fl}s" | tr ' ' '━')
-    local e_str=$(printf "%${emp}s" | tr ' ' '─')
-    printf "\r  ${C_CYAN}[${C_GREEN}%s${C_GRAY}%s${C_CYAN}]${C_RESET} ${C_YELLOW}%3d%%${C_RESET} │ ${C_PINK}%-15s${C_RESET} │ ${C_WHITE}%-30s${C_RESET}\033[K" "$f_str" "$e_str" "$pct" "$step" "$desc"
+    python3 -c "import sys; p=$1; w=20; fl=int(p*w/100); sys.stdout.write(f'\r  \033[38;5;51m[\033[38;5;115m{\"━\"*fl}\033[38;5;240m{\"─\"*(w-fl)}\033[38;5;51m]\033[0m \033[38;5;220m{p:3d}%\033[0m │ \033[38;5;205m$2\033[0m │ \033[38;5;252m$3\033[0m\033[K'); sys.stdout.flush()" 2>/dev/null || printf "\r  [%3d%%] %s - %s" "$1" "$2" "$3"
 }
 
 clear
-echo -e "${C_CYAN}╔══════════════════════════════════════════════════════════════════════════════╗${C_RESET}"
-echo -e "${C_CYAN}║${C_PINK}          ⚡ INSTALADOR HYPER-TURBO — THE VINCEL PRO v19.2                    ${C_CYAN}║${C_RESET}"
+echo -e "${C_CYAN}╔══════════════════════════════════════════════════════════════════════╗${C_RESET}"
+echo -e "${C_CYAN}║${C_PINK}        ⚡ INSTALADOR HYPER-TURBO — THE VINCEL PRO v19.2              ${C_CYAN}║${C_RESET}"
 echo -e "${C_CYAN}╚══════════════════════════════════════════════════════════════════════════════╝${C_RESET}\n"
 echo -e "  ${C_GREEN}[ 1 ]${C_WHITE} Edicion Clientes (Limpia y Blindada - Sin clave)${C_RESET}"
 echo -e "  ${C_PINK}[ 2 ]${C_WHITE} Edicion Maestra (Con datos y cuentas - Con Clave)${C_RESET}"
@@ -22,20 +18,22 @@ read -p "  Elige una opcion (1, 2, 3 o 4): " OPT
 echo ""
 
 if [[ "$OPT" == "4" ]]; then
-    bar 5 "ZERO-TRACES" "Purgando instalaciones previas..."
+    bar 10 "ZERO-TRACES   " "Purgando instalaciones previas..."
     systemctl stop vincel-wabot.service vincel-whatsapp.service vincel-shopbot.service vincel-licbot.service vincel-lic-guard.service 2>/dev/null
     systemctl disable vincel-wabot.service vincel-whatsapp.service 2>/dev/null
     rm -rf /etc/thevincel /var/backups/vincel_shield /usr/local/bin/vincel* /usr/local/bin/centinela* /tmp/vincel* 2>/dev/null
 fi
 
-bar 15 "DEPENDENCIAS" "Preparando sistema y DNS..."
-export DEBIAN_FRONTEND=noninteractive
+bar 20 "SISTEMA & DNS " "Verificando red y herramientas..."
 chmod 1777 /tmp 2>/dev/null
 getent hosts github.com >/dev/null 2>&1 || printf "nameserver 1.1.1.1\nnameserver 8.8.8.8\n" > /etc/resolv.conf
-apt-get update -qq >/dev/null 2>&1
-apt-get install -y -qq curl wget python3 python3-pip tar unzip xz-utils jq >/dev/null 2>&1
+if ! command -v curl >/dev/null 2>&1 || ! command -v python3 >/dev/null 2>&1 || ! command -v tar >/dev/null 2>&1; then
+    export DEBIAN_FRONTEND=noninteractive
+    timeout 45 apt-get update -qq >/dev/null 2>&1
+    timeout 60 apt-get install -y -qq curl wget python3 tar unzip xz-utils jq >/dev/null 2>&1
+fi
 
-bar 30 "NODE.JS 20 LTS" "Verificando motor JavaScript..."
+bar 35 "NODE.JS 20 LTS" "Verificando motor JavaScript..."
 if [ ! -x /usr/bin/node ]; then
     ARCH=$(uname -m)
     NARCH="x64"; [[ "$ARCH" == "aarch64" || "$ARCH" == "arm64" ]] && NARCH="arm64"
@@ -50,7 +48,7 @@ PKG="vincel_core.tar.gz"
 [[ "$OPT" == "2" ]] && PKG="vincel_master_full.tar.gz"
 URL=$(python3 -c 'print("https://" + "raw." + "githubusercontent." + "com/thevincel01/TheVincel-Panel/main/'$PKG'")')
 
-bar 45 "DESCARGA OTA" "Bajando ${PKG}..."
+bar 50 "DESCARGA OTA  " "Bajando ${PKG}..."
 rm -rf /tmp/vincel_pkg && mkdir -p /tmp/vincel_pkg /etc/thevincel
 curl -fsL "${URL}?t=$(date +%s)" -o /tmp/vincel_pkg/pkg.tar.gz
 if [ ! -s /tmp/vincel_pkg/pkg.tar.gz ]; then
@@ -58,7 +56,7 @@ if [ ! -s /tmp/vincel_pkg/pkg.tar.gz ]; then
     exit 1
 fi
 
-bar 60 "EXTRACCIÓN" "Instalando binarios y módulos..."
+bar 65 "EXTRACCIÓN    " "Instalando binarios y módulos..."
 tar -xzf /tmp/vincel_pkg/pkg.tar.gz -C /tmp/vincel_pkg/
 cp -rf /tmp/vincel_pkg/bin/* /usr/local/bin/ 2>/dev/null
 chmod +x /usr/local/bin/vincel* /usr/local/bin/centinela* 2>/dev/null
@@ -70,46 +68,31 @@ if [[ "$OPT" == "1" || "$OPT" == "4" ]]; then
     rm -rf /etc/thevincel/*auth* /etc/thevincel/*session* /etc/thevincel/wa_bot/*auth* /etc/thevincel/wa_bot/*session* /etc/thevincel/whatsapp_bot/*auth* /etc/thevincel/whatsapp_bot/*session* /etc/thevincel/wa_admin.txt /etc/thevincel/wa_contacts.json /etc/thevincel/owner_wa_lid.txt /etc/thevincel/license.key /etc/thevincel/lic_info.cache /etc/thevincel/galactic_vault.json /etc/thevincel/rescue_vault.json 2>/dev/null
 fi
 
-bar 75 "WHATSAPP HUB" "Instalando librerías Baileys..."
+bar 80 "WHATSAPP HUB  " "Instalando librerías Baileys..."
 for d in /etc/thevincel/whatsapp_bot /etc/thevincel/wa_bot; do
     [ -f "$d/package.json" ] && (cd "$d" && npm install --no-audit --no-fund >/dev/null 2>&1)
 done
 
-bar 88 "AUTO-AUDITORÍA" "Verificando sintaxis y salud..."
+bar 92 "AUTO-AUDITORÍA" "Verificando sintaxis y bóveda..."
 python3 - << 'EOF_POST_CHK'
 import os, glob, shutil, py_compile, subprocess
-
-# 1. Verificar binario principal y permisos
-vp = "/usr/local/bin/vincel"
-if os.path.exists(vp):
-    os.chmod(vp, 0o755)
-
-# 2. Compilar todos los modulos Python y reparar si alguno fallo
+if os.path.exists("/usr/local/bin/vincel"): os.chmod("/usr/local/bin/vincel", 0o755)
 for pf in glob.glob("/etc/thevincel/*.py"):
     try:
-        if os.path.getsize(pf) == 0:
-            raise SyntaxError("Vacio")
+        if os.path.getsize(pf) == 0: raise SyntaxError("Vacio")
         py_compile.compile(pf, doraise=True)
     except Exception:
         bak = f"/var/backups/vincel_shield/etc_thevincel/{os.path.basename(pf)}"
-        if os.path.exists(bak):
-            shutil.copy2(bak, pf)
-
-# 3. Verificar enlace Node.js
-if not os.path.exists("/usr/bin/node") and os.path.exists("/usr/local/bin/node"):
-    os.symlink("/usr/local/bin/node", "/usr/bin/node")
-
-# 4. Sellar boveda anti-manipulacion
+        if os.path.exists(bak): shutil.copy2(bak, pf)
+if not os.path.exists("/usr/bin/node") and os.path.exists("/usr/local/bin/node"): os.symlink("/usr/local/bin/node", "/usr/bin/node")
 if os.path.exists("/etc/thevincel/vincel_shield.py"):
-    os.makedirs("/var/backups/vincel_shield/bin", exist_ok=True)
-    os.makedirs("/var/backups/vincel_shield/etc_thevincel", exist_ok=True)
-    subprocess.run("cp -rf /usr/local/bin/vincel* /var/backups/vincel_shield/bin/ 2>/dev/null", shell=True)
-    subprocess.run("cp -rf /etc/thevincel/*.py /var/backups/vincel_shield/etc_thevincel/ 2>/dev/null", shell=True)
+    os.makedirs("/var/backups/vincel_shield/bin", exist_ok=True); os.makedirs("/var/backups/vincel_shield/etc_thevincel", exist_ok=True)
+    subprocess.run("cp -rf /usr/local/bin/vincel* /var/backups/vincel_shield/bin/ 2>/dev/null; cp -rf /etc/thevincel/*.py /var/backups/vincel_shield/etc_thevincel/ 2>/dev/null", shell=True)
     subprocess.run(["python3", "-W", "ignore", "/etc/thevincel/vincel_shield.py", "--init"], stdout=subprocess.DEVNULL, stderr=subprocess.DEVNULL)
     subprocess.run(["python3", "-W", "ignore", "/etc/thevincel/vincel_shield.py", "--status"], stdout=subprocess.DEVNULL, stderr=subprocess.DEVNULL)
 EOF_POST_CHK
 
-bar 100 "COMPLETADO" "Instalación 100% Verificada!"
+bar 100 "COMPLETADO    " "Instalación 100% Verificada!"
 echo -e "\n"
 
 if [[ "$OPT" == "4" ]]; then
