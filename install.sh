@@ -2,7 +2,7 @@
 set -e
 clear
 echo -e "\n  \033[38;5;51m╔══════════════════════════════════════════════════════╗\033[0m"
-echo -e "  \033[38;5;205m║     ⚡ INSTALADOR HYPER-TURBO — THE VINCEL PRO v17.0  ║\033[0m"
+echo -e "  \033[38;5;205m║     ⚡ INSTALADOR HYPER-TURBO — THE VINCEL PRO v19.1  ║\033[0m"
 echo -e "  \033[38;5;51m╚══════════════════════════════════════════════════════╝\033[0m\n"
 echo -e "  \033[38;5;115m[ 1 ]\033[0m \033[38;5;252mEdicion Clientes (Limpia y Blindada — Sin clave)\033[0m"
 echo -e "  \033[38;5;201m[ 2 ]\033[0m \033[38;5;252mEdicion Maestra (Con datos y cuentas — Con Clave)\033[0m"
