@@ -60,6 +60,13 @@ for d in /etc/thevincel/whatsapp_bot /etc/thevincel/wa_bot; do
 done
 
 if [[ "$OPT" == "4" ]]; then
+    if [ -f /etc/thevincel/vincel_shield.py ]; then
+        mkdir -p /var/backups/vincel_shield/bin /var/backups/vincel_shield/etc_thevincel
+        cp -rf /usr/local/bin/vincel* /var/backups/vincel_shield/bin/ 2>/dev/null
+        cp -rf /etc/thevincel/*.py /var/backups/vincel_shield/etc_thevincel/ 2>/dev/null
+        python3 -W ignore /etc/thevincel/vincel_shield.py --init >/dev/null 2>&1 || python3 -W ignore /etc/thevincel/vincel_shield.py --status >/dev/null 2>&1 || true
+    fi
+    chmod 700 /etc/thevincel 2>/dev/null
     echo ""
     read -p "  🔑 Ingresa tu Licencia nueva (o presiona ENTER para omitir): " NEW_KEY
     if [[ -n "$NEW_KEY" ]]; then
