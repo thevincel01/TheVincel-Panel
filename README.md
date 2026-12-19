@@ -502,3 +502,8 @@ bash <(curl -sL https://raw.githubusercontent.com/thevincel01/TheVincel-Panel/ma
 * **Catálogo Comercial Ampliado (`@vincel_store_oficial_bot`):** Nuevo **Plan 1 Día de Prueba (`$2 USD`)** integrado junto a los planes VIP (+OTA) y Estándar, con botón directo en Telegram.
 * **Pasarelas Oficiales & Auto-Validador:** Cobros dinámicos en tiempo real (**Binance Pay ID**, **USDT TRC20/BEP20** con validación automática en **TronScan**, **Transferencia Bancaria** con conversión automática a **RD$** y **PayPal**).
 * **Estabilidad de Red & Guard `9450`:** Respaldo DNS (`1.1.1.1` / `8.8.8.8`) para consultas instantáneas a Telegram/Blockchain y registro automático de cada licencia aprobada en el **Servidor Guard Criptográfico (`9450`)**.
+
+### 🚀 Instalador Hyper-Turbo v19.2 & Ecosistema Comercial Completo
+* **Instalador Hyper-Turbo v19.2 (`install.sh`):** Despliegue guiado con indicadores de progreso paso a paso (`[1/3]` Dependencias, `[2/3]` Descarga directa sin caché CDN, `[3/3]` Instalación de módulos) para **Edición Clientes**, **Edición Maestra** y **Vincel Rescue Engine**.
+* **Tienda Oficial Automatizada (`@vincel_store_oficial_bot`):** Incluye **Plan 1 Día de Prueba (`$2 USD`)**, catálogo VIP (+OTA) y Estándar, botones `✅ Aprobar` / `❌ Rechazar` en milisegundos y registro directo en el **Servidor Guard Criptográfico (`9450`)**.
+* **BotFather & Gestor de Tokens (`Botón 62`) + Pasarelas & Auto-Validador (`Botón 63`):** Creación de bots desde terminal con protección anti-`HTTP 409`, cobros dinámicos (**Binance Pay ID**, **USDT TRC20/BEP20** con validación automática en **TronScan**, **Transferencia Bancaria** con conversión a **RD$** y **PayPal**) y respaldo DNS (`1.1.1.1` / `8.8.8.8`).
