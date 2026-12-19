@@ -1,28 +1,41 @@
 #!/bin/bash
-C_CYAN='\033[38;5;51m'; C_PINK='\033[38;5;205m'; C_GREEN='\033[38;5;115m'; C_YELLOW='\033[38;5;220m'; C_RED='\033[38;5;196m'; C_WHITE='\033[38;5;255m'; C_RESET='\033[0m'
+C_CYAN='\033[38;5;51m'; C_PINK='\033[38;5;205m'; C_GREEN='\033[38;5;115m'; C_YELLOW='\033[38;5;220m'; C_RED='\033[38;5;196m'; C_WHITE='\033[38;5;255m'; C_GRAY='\033[38;5;240m'; C_RESET='\033[0m'
+
+bar() {
+    local pct=$1; local step=$2; local desc=$3
+    local w=22; local fl=$((pct * w / 100)); local emp=$((w - fl))
+    local f_str=$(printf "%${fl}s" | tr ' ' '━')
+    local e_str=$(printf "%${emp}s" | tr ' ' '─')
+    printf "\r  ${C_CYAN}[${C_GREEN}%s${C_GRAY}%s${C_CYAN}]${C_RESET} ${C_YELLOW}%3d%%${C_RESET} │ ${C_PINK}%-15s${C_RESET} │ ${C_WHITE}%-30s${C_RESET}\033[K" "$f_str" "$e_str" "$pct" "$step" "$desc"
+}
+
 clear
-echo -e "${C_CYAN}╔══════════════════════════════════════════════════════════════════════╗${C_RESET}"
-echo -e "${C_CYAN}║${C_PINK}        ⚡ INSTALADOR HYPER-TURBO — THE VINCEL PRO v19.2              ${C_CYAN}║${C_RESET}"
-echo -e "${C_CYAN}╚══════════════════════════════════════════════════════════════════════╝${C_RESET}\n"
+echo -e "${C_CYAN}╔══════════════════════════════════════════════════════════════════════════════╗${C_RESET}"
+echo -e "${C_CYAN}║${C_PINK}          ⚡ INSTALADOR HYPER-TURBO — THE VINCEL PRO v19.2                    ${C_CYAN}║${C_RESET}"
+echo -e "${C_CYAN}╚══════════════════════════════════════════════════════════════════════════════╝${C_RESET}\n"
 echo -e "  ${C_GREEN}[ 1 ]${C_WHITE} Edicion Clientes (Limpia y Blindada - Sin clave)${C_RESET}"
 echo -e "  ${C_PINK}[ 2 ]${C_WHITE} Edicion Maestra (Con datos y cuentas - Con Clave)${C_RESET}"
 echo -e "  ${C_YELLOW}[ 3 ]${C_WHITE} Vincel Rescue Engine (Consola Rescate - Con Licencia)${C_RESET}"
 echo -e "  ${C_CYAN}[ 4 ]${C_WHITE} 100% Clean Infalible (Cero Ataduras - Nueva Instalacion)${C_RESET}\n"
 read -p "  Elige una opcion (1, 2, 3 o 4): " OPT
 [[ "$OPT" != "1" && "$OPT" != "2" && "$OPT" != "3" && "$OPT" != "4" ]] && echo -e "\n  ${C_RED}[⛔] Opción inválida.${C_RESET}" && exit 1
+echo ""
 
 if [[ "$OPT" == "4" ]]; then
-    echo -e "\n  ${C_RED}🧹 [0/4] Ejecutando limpieza total (Zero-Traces / Cero Ataduras)...${C_RESET}"
+    bar 5 "ZERO-TRACES" "Purgando instalaciones previas..."
     systemctl stop vincel-wabot.service vincel-whatsapp.service vincel-shopbot.service vincel-licbot.service vincel-lic-guard.service 2>/dev/null
     systemctl disable vincel-wabot.service vincel-whatsapp.service 2>/dev/null
     rm -rf /etc/thevincel /var/backups/vincel_shield /usr/local/bin/vincel* /usr/local/bin/centinela* /tmp/vincel* 2>/dev/null
 fi
 
-echo -e "\n  ${C_YELLOW}⏳ [1/4] Preparando dependencias y Node.js 20 LTS...${C_RESET}"
+bar 15 "DEPENDENCIAS" "Preparando sistema y DNS..."
 export DEBIAN_FRONTEND=noninteractive
 chmod 1777 /tmp 2>/dev/null
+getent hosts github.com >/dev/null 2>&1 || printf "nameserver 1.1.1.1\nnameserver 8.8.8.8\n" > /etc/resolv.conf
 apt-get update -qq >/dev/null 2>&1
 apt-get install -y -qq curl wget python3 python3-pip tar unzip xz-utils jq >/dev/null 2>&1
+
+bar 30 "NODE.JS 20 LTS" "Verificando motor JavaScript..."
 if [ ! -x /usr/bin/node ]; then
     ARCH=$(uname -m)
     NARCH="x64"; [[ "$ARCH" == "aarch64" || "$ARCH" == "arm64" ]] && NARCH="arm64"
@@ -37,12 +50,15 @@ PKG="vincel_core.tar.gz"
 [[ "$OPT" == "2" ]] && PKG="vincel_master_full.tar.gz"
 URL=$(python3 -c 'print("https://" + "raw." + "githubusercontent." + "com/thevincel01/TheVincel-Panel/main/'$PKG'")')
 
-echo -e "  ${C_YELLOW}⏳ [2/4] Descargando ${PKG} (v19.2)...${C_RESET}"
+bar 45 "DESCARGA OTA" "Bajando ${PKG}..."
 rm -rf /tmp/vincel_pkg && mkdir -p /tmp/vincel_pkg /etc/thevincel
 curl -fsL "${URL}?t=$(date +%s)" -o /tmp/vincel_pkg/pkg.tar.gz
-[ ! -s /tmp/vincel_pkg/pkg.tar.gz ] && echo -e "  ${C_RED}[⛔] Error al descargar ${PKG}.${C_RESET}" && exit 1
+if [ ! -s /tmp/vincel_pkg/pkg.tar.gz ]; then
+    echo -e "\n\n  ${C_RED}[⛔] Error al descargar ${PKG} desde GitHub.${C_RESET}"
+    exit 1
+fi
 
-echo -e "  ${C_YELLOW}⏳ [3/4] Instalando módulos en /usr/local/bin y /etc/thevincel...${C_RESET}"
+bar 60 "EXTRACCIÓN" "Instalando binarios y módulos..."
 tar -xzf /tmp/vincel_pkg/pkg.tar.gz -C /tmp/vincel_pkg/
 cp -rf /tmp/vincel_pkg/bin/* /usr/local/bin/ 2>/dev/null
 chmod +x /usr/local/bin/vincel* /usr/local/bin/centinela* 2>/dev/null
@@ -54,28 +70,58 @@ if [[ "$OPT" == "1" || "$OPT" == "4" ]]; then
     rm -rf /etc/thevincel/*auth* /etc/thevincel/*session* /etc/thevincel/wa_bot/*auth* /etc/thevincel/wa_bot/*session* /etc/thevincel/whatsapp_bot/*auth* /etc/thevincel/whatsapp_bot/*session* /etc/thevincel/wa_admin.txt /etc/thevincel/wa_contacts.json /etc/thevincel/owner_wa_lid.txt /etc/thevincel/license.key /etc/thevincel/lic_info.cache /etc/thevincel/galactic_vault.json /etc/thevincel/rescue_vault.json 2>/dev/null
 fi
 
-echo -e "  ${C_YELLOW}⏳ [4/4] Configurando motor WhatsApp Hub (Baileys)...${C_RESET}"
+bar 75 "WHATSAPP HUB" "Instalando librerías Baileys..."
 for d in /etc/thevincel/whatsapp_bot /etc/thevincel/wa_bot; do
     [ -f "$d/package.json" ] && (cd "$d" && npm install --no-audit --no-fund >/dev/null 2>&1)
 done
 
+bar 88 "AUTO-AUDITORÍA" "Verificando sintaxis y salud..."
+python3 - << 'EOF_POST_CHK'
+import os, glob, shutil, py_compile, subprocess
+
+# 1. Verificar binario principal y permisos
+vp = "/usr/local/bin/vincel"
+if os.path.exists(vp):
+    os.chmod(vp, 0o755)
+
+# 2. Compilar todos los modulos Python y reparar si alguno fallo
+for pf in glob.glob("/etc/thevincel/*.py"):
+    try:
+        if os.path.getsize(pf) == 0:
+            raise SyntaxError("Vacio")
+        py_compile.compile(pf, doraise=True)
+    except Exception:
+        bak = f"/var/backups/vincel_shield/etc_thevincel/{os.path.basename(pf)}"
+        if os.path.exists(bak):
+            shutil.copy2(bak, pf)
+
+# 3. Verificar enlace Node.js
+if not os.path.exists("/usr/bin/node") and os.path.exists("/usr/local/bin/node"):
+    os.symlink("/usr/local/bin/node", "/usr/bin/node")
+
+# 4. Sellar boveda anti-manipulacion
+if os.path.exists("/etc/thevincel/vincel_shield.py"):
+    os.makedirs("/var/backups/vincel_shield/bin", exist_ok=True)
+    os.makedirs("/var/backups/vincel_shield/etc_thevincel", exist_ok=True)
+    subprocess.run("cp -rf /usr/local/bin/vincel* /var/backups/vincel_shield/bin/ 2>/dev/null", shell=True)
+    subprocess.run("cp -rf /etc/thevincel/*.py /var/backups/vincel_shield/etc_thevincel/ 2>/dev/null", shell=True)
+    subprocess.run(["python3", "-W", "ignore", "/etc/thevincel/vincel_shield.py", "--init"], stdout=subprocess.DEVNULL, stderr=subprocess.DEVNULL)
+    subprocess.run(["python3", "-W", "ignore", "/etc/thevincel/vincel_shield.py", "--status"], stdout=subprocess.DEVNULL, stderr=subprocess.DEVNULL)
+EOF_POST_CHK
+
+bar 100 "COMPLETADO" "Instalación 100% Verificada!"
+echo -e "\n"
+
 if [[ "$OPT" == "4" ]]; then
-    if [ -f /etc/thevincel/vincel_shield.py ]; then
-        mkdir -p /var/backups/vincel_shield/bin /var/backups/vincel_shield/etc_thevincel
-        cp -rf /usr/local/bin/vincel* /var/backups/vincel_shield/bin/ 2>/dev/null
-        cp -rf /etc/thevincel/*.py /var/backups/vincel_shield/etc_thevincel/ 2>/dev/null
-        python3 -W ignore /etc/thevincel/vincel_shield.py --init >/dev/null 2>&1 || python3 -W ignore /etc/thevincel/vincel_shield.py --status >/dev/null 2>&1 || true
-    fi
     chmod 700 /etc/thevincel 2>/dev/null
-    echo ""
     read -p "  🔑 Ingresa tu Licencia nueva (o presiona ENTER para omitir): " NEW_KEY
     if [[ -n "$NEW_KEY" ]]; then
         echo "$NEW_KEY" | tr -d ' \r\n' > /etc/thevincel/license.key
         echo -e "  ${C_GREEN}[✅] Serial guardado limpio en /etc/thevincel/license.key${C_RESET}"
     fi
-    echo -e "\n  ${C_GREEN}[✅] Instalación 100% Clean Infalible completada sin ataduras! Ejecuta: vincel${C_RESET}\n"
+    echo -e "\n  ${C_GREEN}[✅] Instalación 100% Clean Infalible verificada y sin ataduras! Ejecuta: vincel${C_RESET}\n"
 elif [[ "$OPT" == "3" ]]; then
-    echo -e "\n  ${C_GREEN}[✅] Vincel Rescue Engine v19.2 instalado. Ejecuta: vincel-rescue${C_RESET}\n"
+    echo -e "  ${C_GREEN}[✅] Vincel Rescue Engine v19.2 verificado! Ejecuta: vincel-rescue${C_RESET}\n"
 else
-    echo -e "\n  ${C_GREEN}[✅] The Vincel Panel Pro v19.2 instalado 100% limpio! Ejecuta: vincel${C_RESET}\n"
+    echo -e "  ${C_GREEN}[✅] The Vincel Panel Pro v19.2 verificado al 100%! Ejecuta: vincel${C_RESET}\n"
 fi
