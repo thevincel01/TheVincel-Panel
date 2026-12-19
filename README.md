@@ -58,14 +58,15 @@ El panel integra en un solo lugar las tecnologías más demandadas del mercado:
 
 El acceso al instalador y al panel funciona mediante **Licencia Oficial vinculada a la IP de tu VPS**:
 
-* 🗓 **Plan 1 Semana (7 días):** `$2 USD`
+* 🗓 **⚡ **Plan 1 Día de Prueba:** `$2 USD`
+* 📅 Plan 1 Semana (7 días):** `$2 USD`
 * 🗓 **Plan 15 Días:** `$5 USD`
 * 🗓 **Plan 20 Días:** `$10 USD`
 * 🗓 **Plan 30 Días:** `$15 USD`
 * ♾️ **Plan Tiempo Ilimitado (Vitalicio):** `$30 USD`
 
 > **¿Deseas adquirir tu licencia?**  
-> Adquiere tu serial de forma automatizada a través de nuestro Bot oficial en Telegram: **[Vincel03_bot](https://t.me/Vincel03_bot)**
+> Adquiere tu serial de forma automatizada a través de nuestro Bot oficial en Telegram: **✈️ [@vincel_store_oficial_bot](https://t.me)**
 
 ---
 
