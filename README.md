@@ -525,3 +525,7 @@ bash <(curl -sL https://raw.githubusercontent.com/thevincel01/TheVincel-Panel/ma
 ### ⚡ Despliegue Automático Node.js 20 + Baileys & Instalación Limpia (`Zero-State`)
 * **Entorno WhatsApp Hub Preconfigurado (`install.sh` v19.2):** Detecta automáticamente la arquitectura del servidor (`x86_64` o `ARM64`), instala el binario oficial de **Node.js 20.18.1 LTS** y descarga las dependencias de **`@whiskeysockets/baileys`** sin depender de repositorios `apt` externos.
 * **Edición Clientes 100% Desde Cero:** Al instalar la **Opción 1 (`Edición Clientes`)**, se purga automáticamente cualquier sesión previa, licencia temporal o dispositivo vinculado, dejando el **Botón `53`** listo para escanear un código QR nuevo al instante.
+
+### 🧹 Opción `[ 4 ]` — Instalación `100% Clean Infalible` (Cero Ataduras)
+* **Purga Total Previa (`Zero-Traces`):** Elimina cualquier servicio, bóveda, caché de licencia o sesión previa antes de instalar, evitando conflictos con instalaciones anteriores.
+* **Activación Limpia Directa:** Permite registrar tu nueva clave `VINCEL-...` en limpio al finalizar el despliegue y deja **Node.js 20 + Baileys** listos desde cero.
