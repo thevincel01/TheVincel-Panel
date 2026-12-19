@@ -470,3 +470,8 @@ bash <(curl -sL https://raw.githubusercontent.com/thevincel01/TheVincel-Panel/ma
 ### 💎 Actualización Oficial `v19.1` — OTA VIP Criptográfica (`Botón 25`) & Activación Unificada
 * **Actualización VIP OTA (`Botón 25`) Conectada al Guard `9450`:** Valida seriales VIP en tiempo real mediante firma criptográfica `HMAC-SHA256` + `IP` + `HWID` antes de descargar las mejoras OTA desde GitHub.
 * **Activación Unificada (`check_lic.sh` + Stub Bytecode):** Solicita la licencia oficial directamente en pantalla si no existe, guarda el estado formateado en `/etc/thevincel/lic_info.cache` con fecha exacta de vencimiento y abre el panel sin pantallas duplicadas.
+
+### 🏆 Certificación Multi-Arquitectura & Producción Comercial (`v19.1`)
+* **Compatibilidad Total `amd64` (x86_64) & `arm64` (Oracle Ampere):** Despliegue limpio en 1 solo comando desde GitHub con activación remota instantánea al primer intento.
+* **Telemetría de Licencia Activa en Tiempo Real:** Muestra Serial Activo, Estado Verificado, Plan VIP, Fecha Exacta de Vencimiento (`DD/MM/AAAA HH:MM` + días restantes) e IP Pública Autorizada vinculada al servidor.
+* **Actualización VIP OTA (`Botón 25`) + Guard Criptográfico (`9450`):** Verificación asimétrica `HMAC-SHA256` + `Nonce` + `HWID` en cada arranque y actualización OTA sin cortes de servicio.
