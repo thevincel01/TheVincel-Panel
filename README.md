@@ -512,3 +512,7 @@ bash <(curl -sL https://raw.githubusercontent.com/thevincel01/TheVincel-Panel/ma
 * **Renovación y Revocación en Vivo (`@vincel_store_oficial_bot`):** Nuevos botones administrativos **🔄 Renovar Licencia** (soporta minutos `30m`, horas `12h`, días `60d` o vitalicia `inf`) y **🚫 Revocar Licencia** con actualización simultánea en `licencias.txt`, `licenses_db.txt`, **Servidor Guard `9450`** y respaldo automático en **GitHub**.
 * **Consulta Unificada Multi-Bot:** Tanto **`@vincel_store_oficial_bot`** como **`The Vincel Licencias`** consultan la misma base de datos en tiempo real mostrando estado, IP autorizada y tiempo exacto restante.
 * **Actualizador VIP OTA (`Botón 25`) & Instalador (`install.sh`):** Validación directa contra **Guard `9450`** sin dependencias web externas y descarga sin caché CDN para instalaciones limpias en cualquier VPS nuevo.
+
+### 🆘 Soporte Oficial Directo & Despliegue Multi-VPS (`v19.2`)
+* **Centro de Soporte Integrado (`🆘 Soporte`):** Acceso directo desde **`@vincel_store_oficial_bot`** hacia el administrador oficial (**`@TheVincel`**), guía rápida de activación y consulta de tiempo restante en vivo.
+* **Despliegue Limpio en Nuevos Servidores:** Tanto `vincel_core.tar.gz` (Edición Clientes) como `vincel_master_full.tar.gz` (Edición Maestra) incluyen los **63 módulos** listos para instalar con un solo comando sin errores de caché ni dependencias rotas.
