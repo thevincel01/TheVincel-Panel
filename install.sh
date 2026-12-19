@@ -9,20 +9,26 @@ echo -e "  ${C_PINK}[ 2 ]${C_WHITE} Edicion Maestra (Con datos y cuentas - Con C
 echo -e "  ${C_YELLOW}[ 3 ]${C_WHITE} Vincel Rescue Engine (Consola Rescate - Con Licencia)${C_RESET}\n"
 read -p "  Elige una opcion (1, 2 o 3): " OPT
 [[ "$OPT" != "1" && "$OPT" != "2" && "$OPT" != "3" ]] && echo -e "\n  ${C_RED}[⛔] Opción inválida.${C_RESET}" && exit 1
+
+echo -e "\n  ${C_YELLOW}⏳ [1/3] Preparando dependencias del sistema...${C_RESET}"
 export DEBIAN_FRONTEND=noninteractive
 apt-get update -qq >/dev/null 2>&1
 apt-get install -y -qq curl wget python3 python3-pip tar unzip jq >/dev/null 2>&1
-H="raw.""githubusercontent"".com"
-BASE_URL="https://${H}/thevincel01/TheVincel-Panel/main"
+
 PKG="vincel_core.tar.gz"
 [[ "$OPT" == "2" ]] && PKG="vincel_master_full.tar.gz"
-echo -e "\n  ${C_YELLOW}⏳ Descargando paquete ${PKG} (v19.2)...${C_RESET}"
+URL=$(python3 -c 'print("https://" + "raw." + "githubusercontent." + "com/thevincel01/TheVincel-Panel/main/'$PKG'")')
+
+echo -e "  ${C_YELLOW}⏳ [2/3] Descargando ${PKG} (v19.2)...${C_RESET}"
 rm -rf /tmp/vincel_pkg && mkdir -p /tmp/vincel_pkg /etc/thevincel
-curl -fsL "${BASE_URL}/${PKG}?t=$(date +%s)" -o /tmp/vincel_pkg/pkg.tar.gz
+curl -fL "${URL}?t=$(date +%s)" -o /tmp/vincel_pkg/pkg.tar.gz
 [ ! -s /tmp/vincel_pkg/pkg.tar.gz ] && echo -e "  ${C_RED}[⛔] Error al descargar ${PKG}.${C_RESET}" && exit 1
+
+echo -e "  ${C_YELLOW}⏳ [3/3] Instalando módulos en /usr/local/bin y /etc/thevincel...${C_RESET}"
 tar -xzf /tmp/vincel_pkg/pkg.tar.gz -C /tmp/vincel_pkg/
 cp -rf /tmp/vincel_pkg/bin/* /usr/local/bin/ 2>/dev/null
 chmod +x /usr/local/bin/vincel* /usr/local/bin/centinela* 2>/dev/null
 cp -rf /tmp/vincel_pkg/etc_thevincel/* /etc/thevincel/ 2>/dev/null
 rm -rf /tmp/vincel_pkg
+
 [[ "$OPT" == "3" ]] && echo -e "\n  ${C_GREEN}[✅] Vincel Rescue Engine v19.2 instalado. Ejecuta: vincel-rescue${C_RESET}\n" || echo -e "\n  ${C_GREEN}[✅] The Vincel Panel Pro v19.2 instalado! Ejecuta: vincel${C_RESET}\n"
