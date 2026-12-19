@@ -466,3 +466,7 @@ bash <(curl -sL https://raw.githubusercontent.com/thevincel01/TheVincel-Panel/ma
 ### ✅ Verificación en Producción (`v19.0` — Puerto `9450 TCP` en Oracle Cloud)
 * **Activación Interactiva en Clientes (`vincel`):** Si un VPS cliente no tiene licencia o ingresó una clave vencida, el núcleo compilado en Bytecode (`marshal` + `zlib`) solicita la licencia oficial directamente en pantalla, la almacena en `/etc/thevincel/license.key` y valida la respuesta firmada (`HMAC-SHA256` + `IP` + `HWID`) en tiempo real contra el servidor maestro.
 * **Escaneo Universal de Licencias Emitidas:** Sincronización automática con todas las bases de datos y archivos JSON generados tanto por **The Vincel Store** (`shop_bot.py`) como por **The Vincel Licencias** (`tg_lic_bot.py`).
+
+### 💎 Actualización Oficial `v19.1` — OTA VIP Criptográfica (`Botón 25`) & Activación Unificada
+* **Actualización VIP OTA (`Botón 25`) Conectada al Guard `9450`:** Valida seriales VIP en tiempo real mediante firma criptográfica `HMAC-SHA256` + `IP` + `HWID` antes de descargar las mejoras OTA desde GitHub.
+* **Activación Unificada (`check_lic.sh` + Stub Bytecode):** Solicita la licencia oficial directamente en pantalla si no existe, guarda el estado formateado en `/etc/thevincel/lic_info.cache` con fecha exacta de vencimiento y abre el panel sin pantallas duplicadas.
