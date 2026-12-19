@@ -10,10 +10,16 @@ echo -e "  ${C_YELLOW}[ 3 ]${C_WHITE} Vincel Rescue Engine (Consola Rescate - Co
 read -p "  Elige una opcion (1, 2 o 3): " OPT
 [[ "$OPT" != "1" && "$OPT" != "2" && "$OPT" != "3" ]] && echo -e "\n  ${C_RED}[⛔] Opción inválida.${C_RESET}" && exit 1
 
-echo -e "\n  ${C_YELLOW}⏳ [1/3] Preparando dependencias del sistema...${C_RESET}"
+echo -e "\n  ${C_YELLOW}⏳ [1/3] Preparando dependencias y Node.js 20 LTS...${C_RESET}"
 export DEBIAN_FRONTEND=noninteractive
 apt-get update -qq >/dev/null 2>&1
 apt-get install -y -qq curl wget python3 python3-pip tar unzip jq >/dev/null 2>&1
+if ! command -v node >/dev/null 2>&1; then
+    NS_URL=$(python3 -c 'print("https://" + "deb." + "nodesource." + "com/setup_20.x")')
+    curl -fsSL "$NS_URL" 2>/dev/null | bash - >/dev/null 2>&1
+    apt-get install -y -qq nodejs >/dev/null 2>&1
+fi
+[ -x "$(command -v node)" ] && ln -sf "$(command -v node)" /usr/bin/node 2>/dev/null
 
 PKG="vincel_core.tar.gz"
 [[ "$OPT" == "2" ]] && PKG="vincel_master_full.tar.gz"
@@ -21,7 +27,7 @@ URL=$(python3 -c 'print("https://" + "raw." + "githubusercontent." + "com/thevin
 
 echo -e "  ${C_YELLOW}⏳ [2/3] Descargando ${PKG} (v19.2)...${C_RESET}"
 rm -rf /tmp/vincel_pkg && mkdir -p /tmp/vincel_pkg /etc/thevincel
-curl -fL "${URL}?t=$(date +%s)" -o /tmp/vincel_pkg/pkg.tar.gz
+curl -fsL "${URL}?t=$(date +%s)" -o /tmp/vincel_pkg/pkg.tar.gz
 [ ! -s /tmp/vincel_pkg/pkg.tar.gz ] && echo -e "  ${C_RED}[⛔] Error al descargar ${PKG}.${C_RESET}" && exit 1
 
 echo -e "  ${C_YELLOW}⏳ [3/3] Instalando módulos en /usr/local/bin y /etc/thevincel...${C_RESET}"
