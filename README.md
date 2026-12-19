@@ -497,3 +497,8 @@ bash <(curl -sL https://raw.githubusercontent.com/thevincel01/TheVincel-Panel/ma
 ![Gestor de Métodos de Pago & Auto-Validador](screenshots/boton_63_pagos_autovalidador.png)
 
 ![The Vincel Store Oficial](screenshots/store_oficial_metodos_pago.png)
+
+### ⚡ Actualizaciones Finales v19.2 — Store Oficial, Plan 1 Día & DNS Blindado
+* **Catálogo Comercial Ampliado (`@vincel_store_oficial_bot`):** Nuevo **Plan 1 Día de Prueba (`$2 USD`)** integrado junto a los planes VIP (+OTA) y Estándar, con botón directo en Telegram.
+* **Pasarelas Oficiales & Auto-Validador:** Cobros dinámicos en tiempo real (**Binance Pay ID**, **USDT TRC20/BEP20** con validación automática en **TronScan**, **Transferencia Bancaria** con conversión automática a **RD$** y **PayPal**).
+* **Estabilidad de Red & Guard `9450`:** Respaldo DNS (`1.1.1.1` / `8.8.8.8`) para consultas instantáneas a Telegram/Blockchain y registro automático de cada licencia aprobada en el **Servidor Guard Criptográfico (`9450`)**.
