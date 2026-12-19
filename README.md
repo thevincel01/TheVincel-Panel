@@ -475,3 +475,24 @@ bash <(curl -sL https://raw.githubusercontent.com/thevincel01/TheVincel-Panel/ma
 * **Compatibilidad Total `amd64` (x86_64) & `arm64` (Oracle Ampere):** Despliegue limpio en 1 solo comando desde GitHub con activación remota instantánea al primer intento.
 * **Telemetría de Licencia Activa en Tiempo Real:** Muestra Serial Activo, Estado Verificado, Plan VIP, Fecha Exacta de Vencimiento (`DD/MM/AAAA HH:MM` + días restantes) e IP Pública Autorizada vinculada al servidor.
 * **Actualización VIP OTA (`Botón 25`) + Guard Criptográfico (`9450`):** Verificación asimétrica `HMAC-SHA256` + `Nonce` + `HWID` en cada arranque y actualización OTA sin cortes de servicio.
+
+### 🤖 BotFather & Gestor de Tokens Telegram (`Botón 62`)
+* **Creación y Renovación Directa desde Terminal:** Asistente integrado para crear nuevos bots en `@BotFather`, verificar tokens en vivo (`getMe`) y asignarlos en 1 clic a **The Vincel Store**, **The Vincel Licencias** o **Puente WhatsApp ⇄ Telegram**.
+* **Protección Anti-Conflicto (`HTTP 409`) + Aprobación Instantánea:** Limpieza automática de procesos duplicados y sincronización en tiempo real entre la tienda oficial y el **Servidor Guard Criptográfico (`9450`)**.
+---
+
+## 🆕 Novedades v19.2 — Tienda Automatizada, Auto-Validador Blockchain & Gestor BotFather
+
+### 🤖 BotFather & Gestor de Tokens Telegram (`Botón 62`)
+* **Creación Automática de Bots desde Terminal:** Conecta directamente con `@BotFather` (IPv4) para crear nuevos bots, verificar tokens en vivo (`getMe`) y asignarlos en 1 clic sin salir del panel.
+* **Protección Anti-Conflicto (`HTTP 409`):** Detiene procesos duplicados de forma aislada y reinicia únicamente el servicio elegido (`vincel-shopbot`, `vincel-tgbot` o `vincel-wabot`).
+
+![BotFather & Gestor de Tokens Telegram](screenshots/boton_62_botfather.png)
+
+### 💳 Gestor de Métodos de Pago & Auto-Validador Blockchain (`Botón 63`)
+* **Multi-Pasarela Dinámica:** Configura en tiempo real **Binance Pay ID**, **USDT (TRC20 / BEP20)**, **Transferencia Bancaria** con conversión automática a moneda local (`RD$`) y **PayPal**.
+* **Auto-Aprobación Blockchain (USDT TRC20):** Valida hashes `TxID` (64 caracteres) en vivo contra **TronScan**, bloquea hashes reutilizados y entrega la licencia al instante con registro en **Guard `9450`**.
+
+![Gestor de Métodos de Pago & Auto-Validador](screenshots/boton_63_pagos_autovalidador.png)
+
+![The Vincel Store Oficial](screenshots/store_oficial_metodos_pago.png)
