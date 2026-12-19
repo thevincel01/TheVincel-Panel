@@ -6,9 +6,17 @@ echo -e "${C_CYAN}║${C_PINK}        ⚡ INSTALADOR HYPER-TURBO — THE VINCEL 
 echo -e "${C_CYAN}╚══════════════════════════════════════════════════════════════════════╝${C_RESET}\n"
 echo -e "  ${C_GREEN}[ 1 ]${C_WHITE} Edicion Clientes (Limpia y Blindada - Sin clave)${C_RESET}"
 echo -e "  ${C_PINK}[ 2 ]${C_WHITE} Edicion Maestra (Con datos y cuentas - Con Clave)${C_RESET}"
-echo -e "  ${C_YELLOW}[ 3 ]${C_WHITE} Vincel Rescue Engine (Consola Rescate - Con Licencia)${C_RESET}\n"
-read -p "  Elige una opcion (1, 2 o 3): " OPT
-[[ "$OPT" != "1" && "$OPT" != "2" && "$OPT" != "3" ]] && echo -e "\n  ${C_RED}[⛔] Opción inválida.${C_RESET}" && exit 1
+echo -e "  ${C_YELLOW}[ 3 ]${C_WHITE} Vincel Rescue Engine (Consola Rescate - Con Licencia)${C_RESET}"
+echo -e "  ${C_CYAN}[ 4 ]${C_WHITE} 100% Clean Infalible (Cero Ataduras - Nueva Instalacion)${C_RESET}\n"
+read -p "  Elige una opcion (1, 2, 3 o 4): " OPT
+[[ "$OPT" != "1" && "$OPT" != "2" && "$OPT" != "3" && "$OPT" != "4" ]] && echo -e "\n  ${C_RED}[⛔] Opción inválida.${C_RESET}" && exit 1
+
+if [[ "$OPT" == "4" ]]; then
+    echo -e "\n  ${C_RED}🧹 [0/4] Ejecutando limpieza total (Zero-Traces / Cero Ataduras)...${C_RESET}"
+    systemctl stop vincel-wabot.service vincel-whatsapp.service vincel-shopbot.service vincel-licbot.service vincel-lic-guard.service 2>/dev/null
+    systemctl disable vincel-wabot.service vincel-whatsapp.service 2>/dev/null
+    rm -rf /etc/thevincel /var/backups/vincel_shield /usr/local/bin/vincel* /usr/local/bin/centinela* /tmp/vincel* 2>/dev/null
+fi
 
 echo -e "\n  ${C_YELLOW}⏳ [1/4] Preparando dependencias y Node.js 20 LTS...${C_RESET}"
 export DEBIAN_FRONTEND=noninteractive
@@ -41,9 +49,9 @@ chmod +x /usr/local/bin/vincel* /usr/local/bin/centinela* 2>/dev/null
 cp -rf /tmp/vincel_pkg/etc_thevincel/* /etc/thevincel/ 2>/dev/null
 rm -rf /tmp/vincel_pkg
 
-if [[ "$OPT" == "1" ]]; then
+if [[ "$OPT" == "1" || "$OPT" == "4" ]]; then
     systemctl stop vincel-wabot.service vincel-whatsapp.service 2>/dev/null
-    rm -rf /etc/thevincel/*auth* /etc/thevincel/*session* /etc/thevincel/wa_bot/*auth* /etc/thevincel/wa_bot/*session* /etc/thevincel/whatsapp_bot/*auth* /etc/thevincel/whatsapp_bot/*session* /etc/thevincel/wa_admin.txt /etc/thevincel/wa_contacts.json /etc/thevincel/owner_wa_lid.txt /etc/thevincel/license.key /etc/thevincel/lic_info.cache 2>/dev/null
+    rm -rf /etc/thevincel/*auth* /etc/thevincel/*session* /etc/thevincel/wa_bot/*auth* /etc/thevincel/wa_bot/*session* /etc/thevincel/whatsapp_bot/*auth* /etc/thevincel/whatsapp_bot/*session* /etc/thevincel/wa_admin.txt /etc/thevincel/wa_contacts.json /etc/thevincel/owner_wa_lid.txt /etc/thevincel/license.key /etc/thevincel/lic_info.cache /etc/thevincel/galactic_vault.json /etc/thevincel/rescue_vault.json 2>/dev/null
 fi
 
 echo -e "  ${C_YELLOW}⏳ [4/4] Configurando motor WhatsApp Hub (Baileys)...${C_RESET}"
@@ -51,4 +59,16 @@ for d in /etc/thevincel/whatsapp_bot /etc/thevincel/wa_bot; do
     [ -f "$d/package.json" ] && (cd "$d" && npm install --no-audit --no-fund >/dev/null 2>&1)
 done
 
-[[ "$OPT" == "3" ]] && echo -e "\n  ${C_GREEN}[✅] Vincel Rescue Engine v19.2 instalado. Ejecuta: vincel-rescue${C_RESET}\n" || echo -e "\n  ${C_GREEN}[✅] The Vincel Panel Pro v19.2 instalado 100% limpio! Ejecuta: vincel${C_RESET}\n"
+if [[ "$OPT" == "4" ]]; then
+    echo ""
+    read -p "  🔑 Ingresa tu Licencia nueva (o presiona ENTER para omitir): " NEW_KEY
+    if [[ -n "$NEW_KEY" ]]; then
+        echo "$NEW_KEY" | tr -d ' \r\n' > /etc/thevincel/license.key
+        echo -e "  ${C_GREEN}[✅] Serial guardado limpio en /etc/thevincel/license.key${C_RESET}"
+    fi
+    echo -e "\n  ${C_GREEN}[✅] Instalación 100% Clean Infalible completada sin ataduras! Ejecuta: vincel${C_RESET}\n"
+elif [[ "$OPT" == "3" ]]; then
+    echo -e "\n  ${C_GREEN}[✅] Vincel Rescue Engine v19.2 instalado. Ejecuta: vincel-rescue${C_RESET}\n"
+else
+    echo -e "\n  ${C_GREEN}[✅] The Vincel Panel Pro v19.2 instalado 100% limpio! Ejecuta: vincel${C_RESET}\n"
+fi
