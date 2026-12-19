@@ -529,3 +529,7 @@ bash <(curl -sL https://raw.githubusercontent.com/thevincel01/TheVincel-Panel/ma
 ### 🧹 Opción `[ 4 ]` — Instalación `100% Clean Infalible` (Cero Ataduras)
 * **Purga Total Previa (`Zero-Traces`):** Elimina cualquier servicio, bóveda, caché de licencia o sesión previa antes de instalar, evitando conflictos con instalaciones anteriores.
 * **Activación Limpia Directa:** Permite registrar tu nueva clave `VINCEL-...` en limpio al finalizar el despliegue y deja **Node.js 20 + Baileys** listos desde cero.
+
+### 🧠 Autonomous Boot Guard — Auto-Diagnóstico & Reparación Autónoma al Iniciar (`v19.2`)
+* **Escaneo de Precisión (`0% → 100%`):** Al ejecutar `vincel`, audita en tiempo real permisos del sistema, resolución DNS, compilación de todos los módulos Python, entorno **Node.js 20 + Baileys**, servicios `systemd` y estado de licencia.
+* **Auto-Reparación Sin Intervención:** Si detecta archivos vacíos o con errores de sintaxis, DNS caído, dependencias faltantes o servicios detenidos, los restaura automáticamente desde la **Bóveda Shield** y reinicia los procesos afectados antes de mostrar el panel.
