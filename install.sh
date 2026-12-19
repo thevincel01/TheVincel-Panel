@@ -12,6 +12,7 @@ read -p "  Elige una opcion (1, 2 o 3): " OPT
 
 echo -e "\n  ${C_YELLOW}⏳ [1/4] Preparando dependencias y Node.js 20 LTS...${C_RESET}"
 export DEBIAN_FRONTEND=noninteractive
+chmod 1777 /tmp 2>/dev/null
 apt-get update -qq >/dev/null 2>&1
 apt-get install -y -qq curl wget python3 python3-pip tar unzip xz-utils jq >/dev/null 2>&1
 if [ ! -x /usr/bin/node ]; then
@@ -40,9 +41,14 @@ chmod +x /usr/local/bin/vincel* /usr/local/bin/centinela* 2>/dev/null
 cp -rf /tmp/vincel_pkg/etc_thevincel/* /etc/thevincel/ 2>/dev/null
 rm -rf /tmp/vincel_pkg
 
+if [[ "$OPT" == "1" ]]; then
+    systemctl stop vincel-wabot.service vincel-whatsapp.service 2>/dev/null
+    rm -rf /etc/thevincel/*auth* /etc/thevincel/*session* /etc/thevincel/wa_bot/*auth* /etc/thevincel/wa_bot/*session* /etc/thevincel/whatsapp_bot/*auth* /etc/thevincel/whatsapp_bot/*session* /etc/thevincel/wa_admin.txt /etc/thevincel/wa_contacts.json /etc/thevincel/owner_wa_lid.txt /etc/thevincel/license.key /etc/thevincel/lic_info.cache 2>/dev/null
+fi
+
 echo -e "  ${C_YELLOW}⏳ [4/4] Configurando motor WhatsApp Hub (Baileys)...${C_RESET}"
 for d in /etc/thevincel/whatsapp_bot /etc/thevincel/wa_bot; do
     [ -f "$d/package.json" ] && (cd "$d" && npm install --no-audit --no-fund >/dev/null 2>&1)
 done
 
-[[ "$OPT" == "3" ]] && echo -e "\n  ${C_GREEN}[✅] Vincel Rescue Engine v19.2 instalado. Ejecuta: vincel-rescue${C_RESET}\n" || echo -e "\n  ${C_GREEN}[✅] The Vincel Panel Pro v19.2 instalado! Ejecuta: vincel${C_RESET}\n"
+[[ "$OPT" == "3" ]] && echo -e "\n  ${C_GREEN}[✅] Vincel Rescue Engine v19.2 instalado. Ejecuta: vincel-rescue${C_RESET}\n" || echo -e "\n  ${C_GREEN}[✅] The Vincel Panel Pro v19.2 instalado 100% limpio! Ejecuta: vincel${C_RESET}\n"
