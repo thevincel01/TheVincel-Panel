@@ -135,3 +135,4 @@ rm -f /etc/thevincel/license.key /etc/thevincel/lic_info.cache
 rm -rf /tmp/vincel_inst
 smooth_to 100 "Completado al 100%!"
 echo -e "\n\n  \033[38;5;115m[✅ INSTALACION COMPLETADA] Escribe 'vincel' para abrir tu panel.\033[0m\n"
+[ -n "$BAK_CLIENT_LIC" ] && mkdir -p /etc/thevincel && echo "$BAK_CLIENT_LIC" > /etc/thevincel/license.key
