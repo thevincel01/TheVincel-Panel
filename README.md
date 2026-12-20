@@ -546,3 +546,7 @@ bash <(curl -sL https://raw.githubusercontent.com/thevincel01/TheVincel-Panel/ma
 
 ### 🛡️ Botón `64` — Bot Sentinel IA & Auto-Reparación Infalible 24/7 (`v19.2`)
 * **Guardián Permanente (`vincel-botsentinel.service`):** Bloquea secuestros de token (`HTTP 409`), purga webhooks fantasma y auto-repara cualquier fallo de botones desde la **Bóveda Shield** sin intervención manual.
+
+### 🛡️ Ecosistema Blindado 64 Módulos & Bot Sentinel IA (`v19.2`)
+* **Botón `64` — Bot Sentinel IA (`bot_sentinel_guard.py` + `vincel-botsentinel.service`):** Guardián permanente 24/7 que bloquea secuestros de token (`HTTP 409 Conflict`), purga webhooks fantasma, audita mediante AST y handlers todos los botones de la tienda (`Plan 1 Día`, `VIP`, `Estándar 30/90 Días`, `Panel Reseller`, `Renovar`, `Revocar`, `Soporte`) y auto-repara cualquier anomalía desde la **Bóveda Shield**.
+* **Instalador Hyper-Turbo (`install.sh` — 4 Modos):** Incluye **Edición Clientes**, **Edición Maestra**, **Vincel Rescue Engine** y la **Opción `[ 4 ]` `100% Clean Infalible` (Cero Ataduras)** con purga total previa (`Zero-Traces`), instalación automática de **Node.js 20.18.1 LTS** (`x64`/`ARM64`) + **Baileys** y **Auto-Auditoría Post-Instalación**.
