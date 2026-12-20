@@ -543,3 +543,6 @@ bash <(curl -sL https://raw.githubusercontent.com/thevincel01/TheVincel-Panel/ma
 * **4 Modos de Despliegue:** Incluye **Edición Clientes**, **Edición Maestra**, **Vincel Rescue Engine** y la nueva **Opción `[ 4 ]` `100% Clean Infalible` (Cero Ataduras)** con purga total previa (`Zero-Traces`) y registro limpio de serial.
 * **Despliegue Ultra-Rápido Sin Bloqueos `apt`:** Detecta herramientas base existentes para evitar bloqueos `dpkg`, instala automáticamente el binario oficial de **Node.js 20.18.1 LTS** (`x64`/`ARM64`) + **`@whiskeysockets/baileys`** y muestra una barra de progreso en tiempo real (`0% → 100%`).
 * **Auto-Auditoría Post-Instalación & Autonomous Boot Guard (`vincel_doctor_boot.py`):** Compila y verifica todos los módulos Python, DNS, servicios `systemd` y sella la bóveda anti-manipulación **`vincel_shield`** tanto al instalar como cada vez que inicias `vincel`.
+
+### 🛡️ Botón `64` — Bot Sentinel IA & Auto-Reparación Infalible 24/7 (`v19.2`)
+* **Guardián Permanente (`vincel-botsentinel.service`):** Bloquea secuestros de token (`HTTP 409`), purga webhooks fantasma y auto-repara cualquier fallo de botones desde la **Bóveda Shield** sin intervención manual.
