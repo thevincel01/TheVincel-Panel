@@ -554,3 +554,17 @@ bash <(curl -sL https://raw.githubusercontent.com/thevincel01/TheVincel-Panel/ma
 ### 🎨 Botón `65` — Cyber-HUD Studio & Interfaz Ultra-Fluida (`v19.2 — 65 Módulos`)
 * **Cyber Command Center (`banner_fn.sh` + `vincel_ui_turbo.py`):** Encabezado ejecutivo de renderizado instantáneo (`0.01s`) con caché inteligente de servicios e IP pública y barra **`⚡ TURBO HUD`** en tiempo real (`CPU │ RAM │ DISCO │ BOTS 24/7 │ UPTIME`).
 * **Personalización en Vivo (`hud_studio.py` — Botón `65`):** Permite alternar entre **5 esquemas de color Cyber-Neon** (*Cyberpunk Neon*, *Matrix Hacker*, *Gold Imperial*, *Crimson Red*, *Ice Arctic*), **4 velocidades de animación** (`0.00s` Instantáneo hasta `0.12s` Cinemático), activar/ocultar métricas individuales y purgar la caché del banner en un clic.
+
+### 📸 Galería Visual v19.2 — Nuevos Módulos (`Botón 64`, `Botón 65`, `TURBO HUD` e `Instalador 4 Modos`)
+
+#### ⚡ Cyber Command Center & Barra `TURBO HUD` (`0.01s`)
+![Cyber Command Center v19.2](assets/v192_cyber_hud_main.png)
+
+#### 🎨 Botón `65` — `Cyber-HUD Studio` (Temas, Velocidad & Métricas en Vivo)
+![Botón 65 Cyber-HUD Studio](assets/v192_btn65_hud_studio.png)
+
+#### 🛡️ Botón `64` — `Bot Sentinel IA` (Guardián Inmortal de Botones 24/7)
+![Botón 64 Bot Sentinel IA](assets/v192_btn64_bot_sentinel.png)
+
+#### 🚀 Instalador Hyper-Turbo v19.2 (`Opción 4: 100% Clean Infalible` + Auto-Auditoría)
+![Instalador Hyper-Turbo v19.2](assets/v192_installer_4modes.png)
