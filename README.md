@@ -573,3 +573,27 @@ bash <(curl -sL https://raw.githubusercontent.com/thevincel01/TheVincel-Panel/ma
 * **Chat Directo sin Comandos (`tg_wa_bridge.py`):** Envía mensajes de texto, notas de voz (`PTT`), fotos, videos, stickers y documentos desde Telegram hacia WhatsApp escribiendo directo el número + mensaje o respondiendo (`Reply`) a cualquier mensaje recibido.
 * **Agenda de Contactos Sincronizada (`/contactos`, `/buscar`, `/guardar`):** Lista alfabética interactiva con paginación y selección de chat activo en un toque.
 * **Rescate Anti-Eliminación (`🗑️`):** Recupera al instante cualquier mensaje o archivo multimedia borrado *"Para todos"* y lo envía a tu chat privado de Telegram.
+
+---
+
+## 🆕 Novedades Versión `v19.2` — Arquitectura Aislada, Puente Multimedia & Migración Rápida
+
+### 1. 👑 The Vincel Admin PRO (Licencias + Centinela Omega)
+* **Interfaz Inline Moderna:** Gestión visual de licencias (`➕ Crear`, `📋 Directorio con tarjetas de estado`, `🔄 Renovar Key`, `🗑️ Revocar / Reset IP`, `☁️ Sincronizar GitHub`) 100% libre de tráfico de WhatsApp.
+* **Centinela Omega Integrado (`/centinela`):** Control de firewall (`UFW` / `IPTables`), apertura de puertos personalizados (`➕ Abrir Puerto Custom`), auto-reparación y encendido/apagado maestro de bots (`🛑 Detener Bot WA` / `▶️ Iniciar Bot WA`) con lectura de estado real.
+
+<p align="center">
+  <img src="screenshots/admin_pro_panel.png" alt="The Vincel Admin PRO y Centinela Omega" width="360"/>
+</p>
+
+### 2. 💬 Puente Bidireccional Telegram ↔ WhatsApp (`tg_wa_bridge.py`)
+* **Bot Independiente por Servidor:** Separa los chats de WhatsApp de las alertas administrativas y licencias.
+* **Multimedia & Notas de Voz (`PTT`):** Envío y recepción directa de notas de voz, fotos, videos, stickers y documentos, con respuesta rápida (`Reply`) filtrando identificadores internos `@lid`.
+* **Agenda Interactiva (`/contactos`, `/buscar`, `/guardar`) & Anti-Eliminación (`🗑️`):** Directorio paginado y rescate automático de mensajes o audios borrados *"Para todos"*.
+
+<p align="center">
+  <img src="screenshots/wa_bridge_pro.png" alt="Puente Bidireccional Telegram WhatsApp" width="360"/>
+</p>
+
+### 3. 🔄 Asistente de Migración Instantánea (`vincel-migrar-tg`)
+* **Clonación Multi-VPS en 1 Comando:** Ejecuta `vincel-migrar-tg` al restaurar una copia de seguridad en un servidor nuevo para actualizar automáticamente el `Chat ID`, los tokens de Telegram y limpiar opcionalmente la sesión de WhatsApp para vincular un número nuevo.
