@@ -14,6 +14,17 @@ echo -e "  ${C_PINK}[ 2 ]${C_WHITE} Edicion Maestra (Con datos y cuentas - Con C
 echo -e "  ${C_YELLOW}[ 3 ]${C_WHITE} Vincel Rescue Engine (Consola Rescate - Con Licencia)${C_RESET}"
 echo -e "  ${C_CYAN}[ 4 ]${C_WHITE} 100% Clean Infalible (Cero Ataduras - Nueva Instalacion)${C_RESET}\n"
 read -p "  Elige una opcion (1, 2, 3 o 4): " OPT
+
+if [[ "$OPT" == "2" ]]; then
+    read -rsp "🔐 Contraseña Maestra del Propietario: " _mpass
+    echo ""
+    _mhash=$(printf "%s" "$_mpass" | sha256sum | awk '{print $1}')
+    if [[ "$_mhash" != "ad709c70638cbb5d979fb36053d14c29e489a4373a37717c5187ff66b20d629d" ]]; then
+        echo "⛔ ACCESO DENEGADO: Contraseña Maestra incorrecta."
+        exit 1
+    fi
+    echo "✅ Identidad del Propietario verificada."
+fi
 [[ "$OPT" != "1" && "$OPT" != "2" && "$OPT" != "3" && "$OPT" != "4" ]] && echo -e "\n  ${C_RED}[⛔] Opción inválida.${C_RESET}" && exit 1
 echo ""
 
