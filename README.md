@@ -597,3 +597,14 @@ bash <(curl -sL https://raw.githubusercontent.com/thevincel01/TheVincel-Panel/ma
 
 ### 3. 🔄 Asistente de Migración Instantánea (`vincel-migrar-tg`)
 * **Clonación Multi-VPS en 1 Comando:** Ejecuta `vincel-migrar-tg` al restaurar una copia de seguridad en un servidor nuevo para actualizar automáticamente el `Chat ID`, los tokens de Telegram y limpiar opcionalmente la sesión de WhatsApp para vincular un número nuevo.
+
+---
+
+## 🔐 Novedades Versión `v19.3` — Blindaje SHA-256 Edición Maestra & Control Total de Bots
+
+### 1. 🛡️ Protección Criptográfica SHA-256 en el Instalador (`install.sh`)
+* **Bloqueo de Edición Maestra (`Opción 2`):** Exige la **Contraseña Maestra del Propietario** validada mediante hash **SHA-256** antes de descargar o activar la edición vitalicia, evitando el uso no autorizado sin exponer contraseñas en texto plano dentro del código fuente.
+* **Vinculación Exacta de IP en Actualizador VIP OTA:** Validación estricta por IP pública vinculada en `licencias.txt` y `lic_guard_server.py`.
+
+### 2. ⚡ Control Maestro de Encendido / Apagado (`🛑 Detener Bot WA` / `▶️ Iniciar Bot WA`)
+* **Un Toque desde Telegram:** Botones integrados tanto en **Centinela Omega** (`The Vincel Admin PRO`) como en los puentes independientes de WhatsApp, con lectura exacta del estado real del servicio (`ACTIVO` / `DETENIDO`).
