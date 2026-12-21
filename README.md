@@ -608,3 +608,13 @@ bash <(curl -sL https://raw.githubusercontent.com/thevincel01/TheVincel-Panel/ma
 
 ### 2. ⚡ Control Maestro de Encendido / Apagado (`🛑 Detener Bot WA` / `▶️ Iniciar Bot WA`)
 * **Un Toque desde Telegram:** Botones integrados tanto en **Centinela Omega** (`The Vincel Admin PRO`) como en los puentes independientes de WhatsApp, con lectura exacta del estado real del servicio (`ACTIVO` / `DETENIDO`).
+
+---
+
+## 🛒 Novedades Versión `v19.4` — Tienda Blindada HTTP/1.1 & Separación de Roles Admin/Cliente
+
+### 1. 🔒 Visibilidad Exclusiva por Rol en `The Vincel Store Oficial` (`shop_bot.py`)
+* **Menú Limpio para Clientes:** Los botones administrativos **`🔄 Renovar Licencia`** y **`🚫 Revocar Licencia`** ahora se muestran **únicamente** al administrador (`ADMIN_ID`), presentando a los clientes una interfaz limpia de compra, consulta y **Panel Reseller** (`$0.00 USD` por defecto).
+
+### 2. ⚡ Transporte Blindado con `cURL HTTP/1.1` + Reintentos Automáticos (`ventas_bot.py`)
+* **Cero Cortes TLS (`ECONNRESET`):** Reemplazo del cliente HTTP heredado por `curl --http1.1 --retry 2` con `allowed_updates` en JSON estricto (`["message","callback_query"]`), garantizando respuestas instantáneas en cada paso de compra y verificación.
