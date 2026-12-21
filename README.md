@@ -568,3 +568,8 @@ bash <(curl -sL https://raw.githubusercontent.com/thevincel01/TheVincel-Panel/ma
 
 #### 🚀 Instalador Hyper-Turbo v19.2 (`Opción 4: 100% Clean Infalible` + Auto-Auditoría)
 ![Instalador Hyper-Turbo v19.2](assets/v192_installer_4modes.png)
+
+### 💬 Puente Bidireccional Telegram ↔ WhatsApp + Agenda & Anti-Eliminación (`v19.2`)
+* **Chat Directo sin Comandos (`tg_wa_bridge.py`):** Envía mensajes de texto, notas de voz (`PTT`), fotos, videos, stickers y documentos desde Telegram hacia WhatsApp escribiendo directo el número + mensaje o respondiendo (`Reply`) a cualquier mensaje recibido.
+* **Agenda de Contactos Sincronizada (`/contactos`, `/buscar`, `/guardar`):** Lista alfabética interactiva con paginación y selección de chat activo en un toque.
+* **Rescate Anti-Eliminación (`🗑️`):** Recupera al instante cualquier mensaje o archivo multimedia borrado *"Para todos"* y lo envía a tu chat privado de Telegram.
