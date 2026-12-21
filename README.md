@@ -618,3 +618,13 @@ bash <(curl -sL https://raw.githubusercontent.com/thevincel01/TheVincel-Panel/ma
 
 ### 2. ⚡ Transporte Blindado con `cURL HTTP/1.1` + Reintentos Automáticos (`ventas_bot.py`)
 * **Cero Cortes TLS (`ECONNRESET`):** Reemplazo del cliente HTTP heredado por `curl --http1.1 --retry 2` con `allowed_updates` en JSON estricto (`["message","callback_query"]`), garantizando respuestas instantáneas en cada paso de compra y verificación.
+
+---
+
+## 📡 Novedades Versión `v19.5` — Telemetría en Tiempo Real & Directorio de Clientes Activos
+
+### 1. 🟢 Menú `Clientes Activos` (`lic_live_telemetry.py`)
+* **Monitoreo Visual en Vivo:** Nuevo botón **`🟢 Clientes Activos`** dentro de **`The Vincel Admin PRO`** que filtra exclusivamente las licencias vigentes, mostrando cliente, key, IP de la VPS, fecha de vencimiento e indicador **`🔥 EN USO AHORA`** (actividad en los últimos 15 minutos) o última conexión registrada.
+
+### 2. 🔔 Notificaciones Instantáneas de Uso del Script (`lic_guard_server.py`)
+* **Alertas en Tiempo Real:** Envía una notificación automática a Telegram (`🔔 SCRIPT EN USO EN TIEMPO REAL`) cada vez que un cliente abre el panel `vincel` o valida su licencia, con control anti-spam inteligente de 10 minutos por clave.
