@@ -630,3 +630,14 @@ bash <(curl -sL https://raw.githubusercontent.com/thevincel01/TheVincel-Panel/ma
 
 ### 2. 🔔 Notificaciones Instantáneas de Uso del Script (`lic_guard_server.py`)
 * **Alertas en Tiempo Real:** Envía una notificación automática a Telegram (`🔔 SCRIPT EN USO EN TIEMPO REAL`) cada vez que un cliente abre el panel `vincel` o valida su licencia, con control anti-spam inteligente de 10 minutos por clave.
+
+---
+
+## 🔐 Novedades Versión `v19.6` — Escudo Maestro SHA-256 Global & Actualizaciones OTA Sin Caché
+
+### 1. 🛡️ Blindaje Criptográfico SHA-256 en Todos los Servicios (`vincel_auth_shield.py`)
+* **Autenticación Obligatoria de 3 Intentos:** Protección con contraseña maestra validada por hash **SHA-256** en **`vincel-rescue`** (*Vincel Rescue Engine*), **`vincel-migrar-tg`** (*Asistente de Migración*), **`vincel-ota-push`**, **`centinela-log`** y **`centinela-test`**.
+* **Endurecimiento de Archivos Críticos (`chmod 600`):** Permisos estrictos exclusivos para `root` en tokens, llaves maestras, base de licencias y bots administrativos.
+
+### 2. ⚡ Publicador Instantáneo OTA Sin Caché CDN (`vincel-ota-push`)
+* **Despliegue en Segundos (`https://github.com`):** El **Botón `25`** descarga directamente desde la API de GitHub con limpieza automática de caché `.pyc`, eliminando por completo la espera de 5 minutos de CDN.
