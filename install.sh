@@ -7,7 +7,7 @@ bar() {
 
 clear
 echo -e "${C_CYAN}╔══════════════════════════════════════════════════════════════════════╗${C_RESET}"
-echo -e "${C_CYAN}║${C_PINK}        ⚡ INSTALADOR HYPER-TURBO — THE VINCEL PRO v19.6              ${C_CYAN}║${C_RESET}"
+echo -e "${C_CYAN}║${C_PINK}        ⚡ INSTALADOR HYPER-TURBO — THE VINCEL PRO v19.7              ${C_CYAN}║${C_RESET}"
 echo -e "${C_CYAN}╚══════════════════════════════════════════════════════════════════════════════╝${C_RESET}\n"
 echo -e "  ${C_GREEN}[ 1 ]${C_WHITE} Edicion Clientes (Limpia y Blindada - Sin clave)${C_RESET}"
 echo -e "  ${C_PINK}[ 2 ]${C_WHITE} Edicion Maestra (Con datos y cuentas - Con Clave)${C_RESET}"
@@ -115,7 +115,7 @@ if [[ "$OPT" == "4" ]]; then
     fi
     echo -e "\n  ${C_GREEN}[✅] Instalación 100% Clean Infalible verificada y sin ataduras! Ejecuta: vincel${C_RESET}\n"
 elif [[ "$OPT" == "3" ]]; then
-    echo -e "  ${C_GREEN}[✅] Vincel Rescue Engine v19.6 verificado! Ejecuta: vincel-rescue${C_RESET}\n"
+    echo -e "  ${C_GREEN}[✅] Vincel Rescue Engine v19.7 verificado! Ejecuta: vincel-rescue${C_RESET}\n"
 else
-    echo -e "  ${C_GREEN}[✅] The Vincel Panel Pro v19.6 verificado al 100%! Ejecuta: vincel${C_RESET}\n"
+    echo -e "  ${C_GREEN}[✅] The Vincel Panel Pro v19.7 verificado al 100%! Ejecuta: vincel${C_RESET}\n"
 fi
