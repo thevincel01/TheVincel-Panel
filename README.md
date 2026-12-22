@@ -244,3 +244,13 @@ El panel integra en un solo lugar las tecnologías más demandadas del mercado:
 
 ### 2. 🌐 Monitor en Vivo de Tráfico & Sesiones (`📊 Tráfico & Conexiones`)
 * **Telemetría Instantánea:** Conteo de conexiones TCP establecidas, ranking de IPs conectadas actualmente y procesos con mayor consumo de CPU y RAM.
+
+---
+
+## 🧹 Novedades Versión `v21.2` — Optimización RAM/Disco & Programador Cron desde Telegram
+
+### 1. 🧠 Limpieza Profunda en 1 Toque (`🧹 Limpiar RAM & Disco`)
+* **Recuperación Instantánea (`vincel_cleaner_cron.py`):** Libera caché del kernel, purga logs antiguos de `journalctl` y limpia temporales huérfanos mostrando los MB recuperados al instante.
+
+### 2. ⏰ Programador Visual de Tareas (`⏰ Tareas Programadas`)
+* **Automatización Sin Consola:** Activación y desactivación con un toque en Telegram de rutinas nocturnas de limpieza, envío diario de respaldos a Telegram y reinicios preventivos semanales.
