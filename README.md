@@ -199,3 +199,13 @@ El panel integra en un solo lugar las tecnologías más demandadas del mercado:
 
 ### 2. 🔌 Gestor Visual de Puertos Firewall (`🔌 Puertos VPS`)
 * **Control Dinámico de Red:** Visualización de puertos activos en escucha (`ss -tulpn`) y apertura/cierre instantáneo de reglas TCP/UDP (`ABRIR|PUERTO` / `CERRAR|PUERTO`) desde Telegram.
+
+---
+
+## 📡 Novedades Versión `v20.7` — Test de Latencia Global & Puente WhatsApp desde Telegram
+
+### 1. ⚡ Diagnóstico de Red en Tiempo Real (`📡 Ping & Red`)
+* **Latencia & Tráfico VPS (`vincel_net_wa.py`):** Medición instantánea en milisegundos hacia **GitHub API**, **Telegram API** y **Cloudflare DNS (`1.1.1.1`)**, junto con métricas acumuladas de descarga y subida del servidor.
+
+### 2. 💬 Envío Directo a WhatsApp (`💬 Enviar WhatsApp`)
+* **Mensajería Integrada:** Encolado directo de notificaciones a cualquier número de WhatsApp (`NUMERO|MENSAJE`) desde **`The Vincel Admin PRO`**.
