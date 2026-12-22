@@ -125,3 +125,13 @@ El panel integra en un solo lugar las tecnologías más demandadas del mercado:
 ### 1. 🔐 Bóveda Cifrada Automática (`vincel_cloud_backup.py`)
 * **Cifrado AES-256-CBC PBKDF2:** Empaqueta la base de licencias (`licencias.txt`), configuraciones de tienda, llaves maestras y scripts críticos en un archivo `.enc` cifrado con huella SHA-256 verificable.
 * **Entrega Directa a Telegram:** Envía el respaldo cifrado directamente al chat privado del administrador cada madrugada (`03:00 AM`) y mediante el nuevo botón **`💾 Backup Cloud`** en **`The Vincel Admin PRO`**.
+
+---
+
+## 🚀 Novedades Versión `v19.9` — Sistema de Cupones en Tienda & Escudo Anti-BruteForce IP
+
+### 1. 🎟️ Motor de Cupones Promocionales (`vincel_coupons.py`)
+* **Descuentos Dinámicos:** Creación instantánea desde **`The Vincel Admin PRO`** (`🎟️ Cupones Tienda`) mediante `CODIGO|PORCENTAJE|USOS` y canje directo en **`The Vincel Store Oficial`** (`🎟️ Canjear Cupón`).
+
+### 2. 🛡️ Bloqueo Automático de IPs Atacantes (`vincel-ipban.service`)
+* **Defensa Activa SSH (`iptables`):** Detecta y bloquea automáticamente IPs con más de 5 intentos fallidos de acceso (protegiendo siempre la IP maestra y clientes activos) con gestión desde **`🚫 Bloqueos IP`** en Telegram.
