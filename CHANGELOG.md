@@ -816,3 +816,16 @@ bash <(curl -sL https://raw.githubusercontent.com/thevincel01/TheVincel-Panel/ma
 
 ### 2. 📇 Agenda Comercial Automática (`📇 Contactos WA`)
 * **Captura Inteligente:** Registra automáticamente cada contacto privado que interactúa con tus bots de WhatsApp para consultas rápidas y campañas futuras.
+
+---
+
+## 💼 Novedades Versión `v21.6` — Cobros Automáticos, Auto-Cambio de IP & Cierre Contable CSV
+
+### 1. 🔔 Monitor & Cobrador Automático de Renovaciones (`🔔 Vencimientos & Cobros`)
+* **Alertas Proactivas (`vincel_retention_finance.py`):** Audita vencimientos a 3 días, 1 día y hoy, con envío manual o automático diario (`10:00 AM`) de recordatorios por WhatsApp.
+
+### 2. 🔄 Portal de Auto-Cambio de IP para Clientes (`🔁 Cambiar IP de mi Licencia`)
+* **Autogestión Segura:** Permite a los clientes cambiar la IP vinculada a su licencia activa desde **`The Vincel Store Oficial`** con límite mensual anti-abuso (`2 cambios/mes`) y actualización instantánea del servidor de licencias.
+
+### 3. 📊 Exportador Contable Excel/CSV (`📊 Reporte Contable CSV`)
+* **Cierre de Caja en 1 Toque:** Genera y envía por Telegram una hoja `.csv` compatible con Excel con todas las ventas aprobadas, montos y seriales activados.
