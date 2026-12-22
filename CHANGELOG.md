@@ -799,3 +799,10 @@ bash <(curl -sL https://raw.githubusercontent.com/thevincel01/TheVincel-Panel/ma
 
 ### 2. 🚫 Lista Negra & Silenciador de Números (`🚫 Bloquear Número WA`)
 * **Privacidad Total:** Permite bloquear o desbloquear números individuales desde Telegram para evitar notificaciones de spam o remitentes no deseados sin afectar tus sesiones activas de WhatsApp.
+
+---
+
+## ⭕ Novedades Versión `v21.4` — Bóveda Silenciosa & Visor de Estados de WhatsApp en Telegram
+
+### 1. 👁️ Consulta & Descarga de Estados de Contactos (`⭕ Ver Estados WA`)
+* **Bóveda Temporal (`vincel_wa_status_vault.py`):** Captura en segundo plano los últimos 25 estados de WhatsApp (texto, fotos y videos) sin interrumpir tus chats, permitiendo visualizarlos o descargarlos en Telegram bajo demanda con un toque.
