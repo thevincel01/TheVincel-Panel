@@ -145,3 +145,13 @@ El panel integra en un solo lugar las tecnologías más demandadas del mercado:
 
 ### 2. ⏳ Recordatorios Automáticos de Vencimiento (`vincel-billing.service`) & 📣 Difusión Global
 * **Retención Automatizada:** Notificaciones diarias al administrador cuando una licencia está a 3, 1 o 0 días de expirar, más envío masivo de anuncios promocionales (`📣 Anuncio Global`) a todos los usuarios de **`The Vincel Store Oficial`**.
+
+---
+
+## 🛡️ Novedades Versión `v20.1` — Seguridad Zero-Trust, Auditoría Forense & Firewall GeoIP
+
+### 1. 🕵️ Vigilancia Forense SSH en Tiempo Real (`vincel-forensics.service`)
+* **Alertas de Acceso Instantáneas:** Notifica cada inicio de sesión SSH exitoso en **`The Vincel Admin PRO`** con usuario, IP de origen y botón de bloqueo inmediato (**`🚨 Bloquear IP`**), además de visor de historial (**`🕵️ Auditoría Forense`**).
+
+### 2. 🌍 Firewall Inteligente por País (`🌍 Firewall GeoIP`)
+* **Filtrado Perimetral Automático:** Permite restringir el puerto SSH (`22`) exclusivamente a países autorizados (**DO / US**) desde Telegram con un solo toque.
