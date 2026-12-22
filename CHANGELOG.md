@@ -670,3 +670,13 @@ bash <(curl -sL https://raw.githubusercontent.com/thevincel01/TheVincel-Panel/ma
 
 ### 2. 🛡️ Bloqueo Automático de IPs Atacantes (`vincel-ipban.service`)
 * **Defensa Activa SSH (`iptables`):** Detecta y bloquea automáticamente IPs con más de 5 intentos fallidos de acceso (protegiendo siempre la IP maestra y clientes activos) con gestión desde **`🚫 Bloqueos IP`** en Telegram.
+
+---
+
+## 🏆 Novedades Versión `v20.0` — Edición Enterprise: Finanzas, Recordatorios & Difusión Global
+
+### 1. 📊 Reporte Ejecutivo Financiero (`📊 Finanzas & Ventas`)
+* **Métricas Comerciales en Vivo:** Conteo en tiempo real de licencias activas vs. vencidas, desglose VIP/Estándar, usuarios de tienda, cupones canjeados y alertas de vencimientos próximos (≤ 3 días).
+
+### 2. ⏳ Recordatorios Automáticos de Vencimiento (`vincel-billing.service`) & 📣 Difusión Global
+* **Retención Automatizada:** Notificaciones diarias al administrador cuando una licencia está a 3, 1 o 0 días de expirar, más envío masivo de anuncios promocionales (`📣 Anuncio Global`) a todos los usuarios de **`The Vincel Store Oficial`**.
