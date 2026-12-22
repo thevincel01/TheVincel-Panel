@@ -179,3 +179,13 @@ El panel integra en un solo lugar las tecnologías más demandadas del mercado:
 ### 1. 🔍 Diagnóstico en Tiempo Real (`vincel_logs_ctl.py`)
 * **Logs por Servicio en Telegram (`📜 Logs & Servicios`):** Inspección instantánea de las últimas líneas de `journalctl` y reinicio individual de cada demonio desde **`The Vincel Admin PRO`**.
 * **Control Individual en Dashboard Web:** Botón **`🔄 Reiniciar`** integrado por servicio dentro del **Panel Web Dashboard PRO**.
+
+---
+
+## 🤝 Novedades Versión `v20.5` — Sistema Multi-Reseller & Instalador en 1 Clic
+
+### 1. 💳 Gestión de Revendedores con Créditos (`vincel_resellers_pro.py`)
+* **Emisión Descentralizada:** Registro y recarga de revendedores (`TELEGRAM_ID|NOMBRE|CREDITOS`) desde **`🤝 Resellers PRO`** en **`The Vincel Admin PRO`**, con panel propio (**`🤝 Panel Reseller`**) en **`The Vincel Store Oficial`**.
+
+### 2. ⚡ Instalador Pre-Activado en 1 Clic (`⚡ Instalador 1-Clic`)
+* **Despliegue Rápido:** Genera al instante el comando de instalación directa con la licencia pre-vinculada para cualquier cliente nuevo.
