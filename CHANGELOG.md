@@ -836,3 +836,14 @@ bash <(curl -sL https://raw.githubusercontent.com/thevincel01/TheVincel-Panel/ma
 
 ### 1. 🚀 Despliegue de VPS Ubuntu 22.04 desde Telegram (`☁️ Crear VPS Oracle (Gratis)`)
 * **Auditoría & Aprovisionamiento (`vincel_oci_creator.py`):** Consulta el cupo gratuito disponible (`VM.Standard.E2.1.Micro` y `VM.Standard.A1.Flex`), despliega instancias nuevas con rotación automática de Availability Domains, asigna IP pública y envía la llave privada `.pem` directo a Telegram.
+
+---
+
+## 🤖 Novedades Versión `v21.8` — Auto-Cazador Oracle Cloud & Identificador Visual WhatsApp
+
+### 1. 🎯 Auto-Cazador Personalizable de Instancias Oracle Cloud (`🤖 Auto-Cazador OCI`)
+* **Búsqueda Automática Configurable (`vincel_oci_creator.py`):** Permite activar desde Telegram un servicio en segundo plano con intervalo personalizable (comenzando en `2 minutos`, con presets de `2`, `3`, `5`, `10 min` o personalizado) que rota entre perfiles gratuitos (`A1.Flex` y `E2.1.Micro`) y Availability Domains hasta aprovisionar la instancia y entregar su IP Pública y llave `.pem`.
+* **Monitor de Instancias Activas (`🖥️ Ver Mis Instancias OCI`):** Consulta en vivo el estado, especificaciones e IP pública de todas las instancias de la cuenta.
+
+### 2. 🖼️ Foto de Perfil Real & Resolución `@lid` en Puente WhatsApp (`wa_to_tg_mirror.py`)
+* **Identificador Visual de Contactos:** Traduce automáticamente identificadores internos `@lid` a números telefónicos reales mediante `lid-mapping` y adjunta la foto de perfil pública del remitente en cada mensaje entrante en Telegram manteniendo intacta la respuesta deslizada.
