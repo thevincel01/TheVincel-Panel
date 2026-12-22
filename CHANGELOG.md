@@ -789,3 +789,13 @@ bash <(curl -sL https://raw.githubusercontent.com/thevincel01/TheVincel-Panel/ma
 
 ### 2. ⏰ Programador Visual de Tareas (`⏰ Tareas Programadas`)
 * **Automatización Sin Consola:** Activación y desactivación con un toque en Telegram de rutinas nocturnas de limpieza, envío diario de respaldos a Telegram y reinicios preventivos semanales.
+
+---
+
+## 🤖 Novedades Versión `v21.3` — Auto-Respuestas Inteligentes WhatsApp & Lista Negra de Contactos
+
+### 1. 💬 Bot de Respuestas Automáticas por Palabra Clave (`🤖 Auto-Reply WA`)
+* **Atención Comercial 24/7 (`vincel_wa_autoreply.py`):** Responde automáticamente en WhatsApp según palabras clave configurables desde Telegram (`precio`, `tienda`, `soporte` o reglas personalizadas) con interruptor de encendido/apagado inmediato.
+
+### 2. 🚫 Lista Negra & Silenciador de Números (`🚫 Bloquear Número WA`)
+* **Privacidad Total:** Permite bloquear o desbloquear números individuales desde Telegram para evitar notificaciones de spam o remitentes no deseados sin afectar tus sesiones activas de WhatsApp.
