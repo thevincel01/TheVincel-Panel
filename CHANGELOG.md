@@ -706,3 +706,11 @@ bash <(curl -sL https://raw.githubusercontent.com/thevincel01/TheVincel-Panel/ma
 ### 1. 🌐 Interfaz Web de Monitoreo y Control (`vincel-web.service`)
 * **Acceso Protegido SHA-256:** Dashboard responsivo en puerto `8899` con autenticación vinculada a la contraseña maestra y sesión `HttpOnly`.
 * **Telemetría y Acciones en Vivo:** Visualización en tiempo real de *uptime*, RAM, disco, licencias activas (`🔥 EN USO`), estado de demonios `systemd` y botones directos para **`💾 Backup AES-256`** y **`🧹 Liberar RAM`**, controlable desde **`🖥️ Panel Web`** en Telegram.
+
+---
+
+## 📜 Novedades Versión `v20.4` — Visor de Logs en Vivo & Reinicio Selectivo de Servicios
+
+### 1. 🔍 Diagnóstico en Tiempo Real (`vincel_logs_ctl.py`)
+* **Logs por Servicio en Telegram (`📜 Logs & Servicios`):** Inspección instantánea de las últimas líneas de `journalctl` y reinicio individual de cada demonio desde **`The Vincel Admin PRO`**.
+* **Control Individual en Dashboard Web:** Botón **`🔄 Reiniciar`** integrado por servicio dentro del **Panel Web Dashboard PRO**.
