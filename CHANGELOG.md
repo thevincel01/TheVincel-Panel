@@ -761,3 +761,11 @@ bash <(curl -sL https://raw.githubusercontent.com/thevincel01/TheVincel-Panel/ma
 
 ### 1. 🤖 Entrega Automática de Comprobantes Oficiales (`shop_bot.py`)
 * **Recibo Instantáneo al Comprador:** Cada vez que se aprueba un pago directo o una emisión de reseller en **`The Vincel Store Oficial`**, el bot envía automáticamente al cliente su **Comprobante Oficial de Pago** numerado (`VP-YYYYMMDD-XXXX`) con sello criptográfico SHA-256 y respaldo contable en `issued_receipts.log`.
+
+---
+
+## 🔐 Novedades Versión `v21.0` — Escudo SSH Inteligente & Guardia Anti-Lockout
+
+### 1. 🛡️ Protección Continua de Puertos SSH (`vincel_ssh_shield.py`)
+* **Auto-Reparación 24/7 (`vincel-ssh-guard.service`):** Vigila cada 30 segundos que `sshd` permanezca activo en los puertos configurados (`22` y `586`) restaurándolos automáticamente ante cualquier interrupción.
+* **Desbloqueo de Emergencia en 1 Toque (`🔐 Escudo SSH`):** Panel dedicado en **`The Vincel Admin PRO`** para auditar sesiones conectadas, intentos fallidos y activar acceso SSH de emergencia desde Telegram sin depender de consolas externas.
