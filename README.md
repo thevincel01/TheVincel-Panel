@@ -163,3 +163,11 @@ El panel integra en un solo lugar las tecnologías más demandadas del mercado:
 ### 1. 🖥️ Orquestación Multi-VPS desde Telegram (`vincel_multinode.py`)
 * **Bóveda Cifrada de Servidores (`🌐 Nodos Remotos`):** Permite registrar múltiples VPS clientes (`NOMBRE|IP|PUERTO|USUARIO|CLAVE`) y monitorear en tiempo real su estado (`🟢 ONLINE` / `🔴 OFFLINE`), *uptime* y consumo de RAM.
 * **Despliegue OTA Global en Un Toque (`🚀 Actualizar Todos (OTA)`):** Actualiza simultáneamente todos los nodos registrados directamente desde la API de GitHub sin necesidad de conexión manual por terminal.
+
+---
+
+## 🖥️ Novedades Versión `v20.3` — Panel Web Dashboard PRO (Dark Glassmorphism)
+
+### 1. 🌐 Interfaz Web de Monitoreo y Control (`vincel-web.service`)
+* **Acceso Protegido SHA-256:** Dashboard responsivo en puerto `8899` con autenticación vinculada a la contraseña maestra y sesión `HttpOnly`.
+* **Telemetría y Acciones en Vivo:** Visualización en tiempo real de *uptime*, RAM, disco, licencias activas (`🔥 EN USO`), estado de demonios `systemd` y botones directos para **`💾 Backup AES-256`** y **`🧹 Liberar RAM`**, controlable desde **`🖥️ Panel Web`** en Telegram.
