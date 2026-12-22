@@ -219,3 +219,10 @@ El panel integra en un solo lugar las tecnologías más demandadas del mercado:
 
 ### 2. 🧬 Monitor de Integridad de Archivos (`🧬 Integridad Archivos`)
 * **Protección Anti-Alteración:** Verificación de huellas **SHA-256** sobre los scripts y demonios críticos del sistema con sellado de línea base en un toque.
+
+---
+
+## 🧾 Novedades Versión `v20.9` — Facturación Automática Post-Pago en Tienda
+
+### 1. 🤖 Entrega Automática de Comprobantes Oficiales (`shop_bot.py`)
+* **Recibo Instantáneo al Comprador:** Cada vez que se aprueba un pago directo o una emisión de reseller en **`The Vincel Store Oficial`**, el bot envía automáticamente al cliente su **Comprobante Oficial de Pago** numerado (`VP-YYYYMMDD-XXXX`) con sello criptográfico SHA-256 y respaldo contable en `issued_receipts.log`.
