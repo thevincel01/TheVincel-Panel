@@ -189,3 +189,13 @@ El panel integra en un solo lugar las tecnologías más demandadas del mercado:
 
 ### 2. ⚡ Instalador Pre-Activado en 1 Clic (`⚡ Instalador 1-Clic`)
 * **Despliegue Rápido:** Genera al instante el comando de instalación directa con la licencia pre-vinculada para cualquier cliente nuevo.
+
+---
+
+## 🎁 Novedades Versión `v20.6` — Programa de Referidos & Gestor Visual de Puertos
+
+### 1. 👥 Sistema de Afiliados & Invitaciones (`vincel_affiliates_fw.py`)
+* **Enlaces Únicos de Referido (`🎁 Invita y Gana`):** Cada usuario de **`The Vincel Store Oficial`** genera su enlace personal (`?start=ref_ID`) para acumular puntos por invitaciones, con ranking en vivo (**`🏆 Top Referidos`**) en **`The Vincel Admin PRO`**.
+
+### 2. 🔌 Gestor Visual de Puertos Firewall (`🔌 Puertos VPS`)
+* **Control Dinámico de Red:** Visualización de puertos activos en escucha (`ss -tulpn`) y apertura/cierre instantáneo de reglas TCP/UDP (`ABRIR|PUERTO` / `CERRAR|PUERTO`) desde Telegram.
