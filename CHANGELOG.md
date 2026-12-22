@@ -690,3 +690,11 @@ bash <(curl -sL https://raw.githubusercontent.com/thevincel01/TheVincel-Panel/ma
 
 ### 2. 🌍 Firewall Inteligente por País (`🌍 Firewall GeoIP`)
 * **Filtrado Perimetral Automático:** Permite restringir el puerto SSH (`22`) exclusivamente a países autorizados (**DO / US**) desde Telegram con un solo toque.
+
+---
+
+## 🌐 Novedades Versión `v20.2` — Control Multi-Nodo Remoto & Despliegue OTA Global
+
+### 1. 🖥️ Orquestación Multi-VPS desde Telegram (`vincel_multinode.py`)
+* **Bóveda Cifrada de Servidores (`🌐 Nodos Remotos`):** Permite registrar múltiples VPS clientes (`NOMBRE|IP|PUERTO|USUARIO|CLAVE`) y monitorear en tiempo real su estado (`🟢 ONLINE` / `🔴 OFFLINE`), *uptime* y consumo de RAM.
+* **Despliegue OTA Global en Un Toque (`🚀 Actualizar Todos (OTA)`):** Actualiza simultáneamente todos los nodos registrados directamente desde la API de GitHub sin necesidad de conexión manual por terminal.
