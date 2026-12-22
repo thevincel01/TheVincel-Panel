@@ -829,3 +829,10 @@ bash <(curl -sL https://raw.githubusercontent.com/thevincel01/TheVincel-Panel/ma
 
 ### 3. 📊 Exportador Contable Excel/CSV (`📊 Reporte Contable CSV`)
 * **Cierre de Caja en 1 Toque:** Genera y envía por Telegram una hoja `.csv` compatible con Excel con todas las ventas aprobadas, montos y seriales activados.
+
+---
+
+## ☁️ Novedades Versión `v21.7` — Creador Automático de Instancias Oracle Cloud (Always Free)
+
+### 1. 🚀 Despliegue de VPS Ubuntu 22.04 desde Telegram (`☁️ Crear VPS Oracle (Gratis)`)
+* **Auditoría & Aprovisionamiento (`vincel_oci_creator.py`):** Consulta el cupo gratuito disponible (`VM.Standard.E2.1.Micro` y `VM.Standard.A1.Flex`), despliega instancias nuevas con rotación automática de Availability Domains, asigna IP pública y envía la llave privada `.pem` directo a Telegram.
