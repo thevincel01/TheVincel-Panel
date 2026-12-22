@@ -769,3 +769,13 @@ bash <(curl -sL https://raw.githubusercontent.com/thevincel01/TheVincel-Panel/ma
 ### 1. 🛡️ Protección Continua de Puertos SSH (`vincel_ssh_shield.py`)
 * **Auto-Reparación 24/7 (`vincel-ssh-guard.service`):** Vigila cada 30 segundos que `sshd` permanezca activo en los puertos configurados (`22` y `586`) restaurándolos automáticamente ante cualquier interrupción.
 * **Desbloqueo de Emergencia en 1 Toque (`🔐 Escudo SSH`):** Panel dedicado en **`The Vincel Admin PRO`** para auditar sesiones conectadas, intentos fallidos y activar acceso SSH de emergencia desde Telegram sin depender de consolas externas.
+
+---
+
+## 📊 Novedades Versión `v21.1` — Limpieza de Puertos OCI & Monitor de Conexiones Activas
+
+### 1. 🗑️ Cierre y Limpieza Sincronizada de Puertos (`vincel_port_cleaner_traffic.py`)
+* **Eliminación en Oracle Cloud + VPS (`🗑️ Cerrar Puerto (OCI + VPS)`):** Remueve reglas TCP/UDP tanto en la **Security List de Oracle Cloud** como en `iptables` y `sshd_config` en un toque desde Telegram.
+
+### 2. 🌐 Monitor en Vivo de Tráfico & Sesiones (`📊 Tráfico & Conexiones`)
+* **Telemetría Instantánea:** Conteo de conexiones TCP establecidas, ranking de IPs conectadas actualmente y procesos con mayor consumo de CPU y RAM.
