@@ -806,3 +806,13 @@ bash <(curl -sL https://raw.githubusercontent.com/thevincel01/TheVincel-Panel/ma
 
 ### 1. 👁️ Consulta & Descarga de Estados de Contactos (`⭕ Ver Estados WA`)
 * **Bóveda Temporal (`vincel_wa_status_vault.py`):** Captura en segundo plano los últimos 25 estados de WhatsApp (texto, fotos y videos) sin interrumpir tus chats, permitiendo visualizarlos o descargarlos en Telegram bajo demanda con un toque.
+
+---
+
+## 📢 Novedades Versión `v21.5` — Difusión Masiva WhatsApp & Directorio Automático de Contactos
+
+### 1. 🚀 Campañas de Difusión con Pausa Anti-Ban (`📢 Difusión Masiva WA`)
+* **Envío Masivo Controlado (`vincel_wa_broadcast.py`):** Permite enviar comunicados o promociones a toda la agenda guardada o a listas personalizadas desde Telegram con pausas de seguridad de `2.2s` por destinatario y reporte de entrega.
+
+### 2. 📇 Agenda Comercial Automática (`📇 Contactos WA`)
+* **Captura Inteligente:** Registra automáticamente cada contacto privado que interactúa con tus bots de WhatsApp para consultas rápidas y campañas futuras.
