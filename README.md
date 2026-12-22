@@ -117,3 +117,11 @@ El panel integra en un solo lugar las tecnologías más demandadas del mercado:
 
 ### 2. 📊 Botón `🩺 Salud VPS` en `The Vincel Admin PRO`
 * **Diagnóstico en Un Toque:** Consulta en tiempo real *uptime*, carga de CPU, RAM, Disco, estado de cada servicio y botón **`🧹 Liberar RAM / Caché`** desde Telegram.
+
+---
+
+## 💾 Novedades Versión `v19.8` — Backups Encriptados AES-256 en la Nube
+
+### 1. 🔐 Bóveda Cifrada Automática (`vincel_cloud_backup.py`)
+* **Cifrado AES-256-CBC PBKDF2:** Empaqueta la base de licencias (`licencias.txt`), configuraciones de tienda, llaves maestras y scripts críticos en un archivo `.enc` cifrado con huella SHA-256 verificable.
+* **Entrega Directa a Telegram:** Envía el respaldo cifrado directamente al chat privado del administrador cada madrugada (`03:00 AM`) y mediante el nuevo botón **`💾 Backup Cloud`** en **`The Vincel Admin PRO`**.
