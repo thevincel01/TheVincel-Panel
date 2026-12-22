@@ -7,7 +7,7 @@ bar() {
 
 clear
 echo -e "${C_CYAN}╔══════════════════════════════════════════════════════════════════════╗${C_RESET}"
-echo -e "${C_CYAN}║${C_PINK}        ⚡ INSTALADOR HYPER-TURBO — THE VINCEL PRO v20.2              ${C_CYAN}║${C_RESET}"
+echo -e "${C_CYAN}║${C_PINK}        ⚡ INSTALADOR HYPER-TURBO — THE VINCEL PRO v20.3              ${C_CYAN}║${C_RESET}"
 echo -e "${C_CYAN}╚══════════════════════════════════════════════════════════════════════════════╝${C_RESET}\n"
 echo -e "  ${C_GREEN}[ 1 ]${C_WHITE} Edicion Clientes (Limpia y Blindada - Sin clave)${C_RESET}"
 echo -e "  ${C_PINK}[ 2 ]${C_WHITE} Edicion Maestra (Con datos y cuentas - Con Clave)${C_RESET}"
@@ -48,7 +48,7 @@ bar 35 "NODE.JS 20 LTS" "Verificando motor JavaScript..."
 if [ ! -x /usr/bin/node ]; then
     ARCH=$(uname -m)
     NARCH="x64"; [[ "$ARCH" == "aarch64" || "$ARCH" == "arm64" ]] && NARCH="arm64"
-    NURL=$(python3 -c "print('https://' + 'nodejs.' + 'org/dist/v20.2.1/node-v20.2.1-linux-${NARCH}.tar.xz')")
+    NURL=$(python3 -c "print('https://' + 'nodejs.' + 'org/dist/v20.3.1/node-v20.3.1-linux-${NARCH}.tar.xz')")
     curl -fsSL "$NURL" 2>/dev/null | tar -xJ --strip-components=1 -C /usr/local/ 2>/dev/null
     ln -sf /usr/local/bin/node /usr/bin/node 2>/dev/null
     ln -sf /usr/local/bin/npm /usr/bin/npm 2>/dev/null
@@ -115,7 +115,7 @@ if [[ "$OPT" == "4" ]]; then
     fi
     echo -e "\n  ${C_GREEN}[✅] Instalación 100% Clean Infalible verificada y sin ataduras! Ejecuta: vincel${C_RESET}\n"
 elif [[ "$OPT" == "3" ]]; then
-    echo -e "  ${C_GREEN}[✅] Vincel Rescue Engine v20.2 verificado! Ejecuta: vincel-rescue${C_RESET}\n"
+    echo -e "  ${C_GREEN}[✅] Vincel Rescue Engine v20.3 verificado! Ejecuta: vincel-rescue${C_RESET}\n"
 else
-    echo -e "  ${C_GREEN}[✅] The Vincel Panel Pro v20.2 verificado al 100%! Ejecuta: vincel${C_RESET}\n"
+    echo -e "  ${C_GREEN}[✅] The Vincel Panel Pro v20.3 verificado al 100%! Ejecuta: vincel${C_RESET}\n"
 fi
