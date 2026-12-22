@@ -209,3 +209,13 @@ El panel integra en un solo lugar las tecnologías más demandadas del mercado:
 
 ### 2. 💬 Envío Directo a WhatsApp (`💬 Enviar WhatsApp`)
 * **Mensajería Integrada:** Encolado directo de notificaciones a cualquier número de WhatsApp (`NUMERO|MENSAJE`) desde **`The Vincel Admin PRO`**.
+
+---
+
+## 🧾 Novedades Versión `v20.8` — Comprobantes Oficiales & Auditoría Anti-Tamper SHA-256
+
+### 1. 🧾 Generador de Recibos Numerados (`🧾 Emitir Recibo`)
+* **Facturación Rápida (`vincel_invoice_fim.py`):** Emisión instantánea de comprobantes digitales con número de factura único, fecha, serial asignado y sello criptográfico verificable desde **`The Vincel Admin PRO`**.
+
+### 2. 🧬 Monitor de Integridad de Archivos (`🧬 Integridad Archivos`)
+* **Protección Anti-Alteración:** Verificación de huellas **SHA-256** sobre los scripts y demonios críticos del sistema con sellado de línea base en un toque.
