@@ -641,3 +641,14 @@ bash <(curl -sL https://raw.githubusercontent.com/thevincel01/TheVincel-Panel/ma
 
 ### 2. ⚡ Publicador Instantáneo OTA Sin Caché CDN (`vincel-ota-push`)
 * **Despliegue en Segundos (`https://github.com`):** El **Botón `25`** descarga directamente desde la API de GitHub con limpieza automática de caché `.pyc`, eliminando por completo la espera de 5 minutos de CDN.
+
+---
+
+## 🩺 Novedades Versión `v19.7` — Monitor de Salud 24/7 & Auto-Healing
+
+### 1. 🚨 Vigilancia Continua y Auto-Recuperación de Servicios (`vincel-health.service`)
+* **Auto-Healing Instantáneo:** Supervisa cada 60 segundos los demonios críticos (`vincel-shopbot`, `vincel-lic-guard`, `licencias-bot`, `wa-bridge`). Si algún proceso cae, lo reinicia en segundos y envía una alerta **`🚨 AUTO-HEALING ACTIVADO`** a Telegram.
+* **Optimización Preventiva de Memoria:** Si la RAM alcanza el **88%**, libera cachés temporales y memoria del kernel automáticamente.
+
+### 2. 📊 Botón `🩺 Salud VPS` en `The Vincel Admin PRO`
+* **Diagnóstico en Un Toque:** Consulta en tiempo real *uptime*, carga de CPU, RAM, Disco, estado de cada servicio y botón **`🧹 Liberar RAM / Caché`** desde Telegram.
