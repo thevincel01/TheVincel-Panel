@@ -312,3 +312,12 @@ El panel integra en un solo lugar las tecnologías más demandadas del mercado:
 
 ### 2. 🖼️ Foto de Perfil Real & Resolución `@lid` en Puente WhatsApp (`wa_to_tg_mirror.py`)
 * **Identificador Visual de Contactos:** Traduce automáticamente identificadores internos `@lid` a números telefónicos reales mediante `lid-mapping` y adjunta la foto de perfil pública del remitente en cada mensaje entrante en Telegram manteniendo intacta la respuesta deslizada.
+
+
+---
+
+### 🚀 Novedades v22.0 — Agenda Inteligente WhatsApp, Suite PRO Oracle Cloud y Control Módem / LinkZone 2
+
+* **📇 Agenda Inteligente WhatsApp con Contactos Fijados:** Interfaz visual inline en Telegram con sección de **Contactos Fijados (`⭐`)**, asistente rápido en 2 pasos (`➕ Agregar Contacto`), selección de chat activo en 1 toque, normalización automática `+1` RD (`809`/`829`/`849`) y resolución nativa de `@lid` a teléfono real junto con fotos de perfil.
+* **⚡ Suite Remota PRO para Oracle Cloud (Multi-Cuenta):** Control completo por instancia desde Telegram para **Reiniciar (`RESET`)**, **Encender (`START`)**, **Detener (`STOP`)**, **Abrir Puertos (`0.0.0.0/0`)**, **Rotar IP Pública**, **Renombrar Instancia**, **Consultar Specs** y abrir la **Consola Web OCI** directa en su región.
+* **📡 Módulo Control Módem / Router & Alcatel LinkZone 2:** Gestión remota sin abrir puertos mediante Agente Local o SSH directo, con soporte JSON-RPC nativo para **Alcatel LinkZone 2** (batería, señal 4G LTE, dispositivos conectados y reinicio).
