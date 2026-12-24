@@ -1,22 +1,18 @@
 #!/usr/bin/env bash
 set -e
 
-echo "🚀 Instalando TheVincel Bóveda GitHub PRO..."
-
-# 1. Liberar atributos inmutables si existen
+echo "🚀 Instalando TheVincel Bóveda GitHub PRO (Multi-VPS hasta 10 servidores)..."
 chattr -i /root/licencias_api/bot.py /etc/thevincel/tg_lic_bot.py /etc/thevincel/vincel_gh_vault.py 2>/dev/null || true
 mkdir -p /etc/thevincel
 
-# 2. Crear el motor /etc/thevincel/vincel_gh_vault.py
-cat << 'EOF_PY_VAULT' > /etc/thevincel/vincel_gh_vault.py
+cat << 'EOF_PY_10VPS' > /etc/thevincel/vincel_gh_vault.py
 #!/usr/bin/env python3
 import os, re, sys, json, time, base64, tarfile, urllib.request, urllib.parse, subprocess, threading
 from datetime import datetime
 
 REPO = "thevincel01/TheVincel-Panel"
 ENV_FILE = "/etc/thevincel/tg_bot.env"
-VPS2_CFG = "/etc/thevincel/vps2_ssh_target.json"
-META_FILE = "/etc/thevincel/gh_vault_meta.json"
+VPS_LIST_CFG = "/etc/thevincel/vps_vault_nodes.json"
 _BOT_TOK_VAL = ""
 
 def bind_token(t):
@@ -56,50 +52,106 @@ def _tg(method, payload):
 def _gh(filename, method="GET", payload=None):
     tok = _env().get("GH_TOKEN", "")
     url = "https://api." + "github" + f".com/repos/{REPO}/contents/{filename}"
-    h = {"Authorization": f"token {tok}", "Accept": "application/vnd.github.v3+json", "User-Agent": "TheVincel-Vault"}
+    h = {"Authorization": f"token {tok}", "Accept": "application/vnd.github.v3+json", "User-Agent": "TheVincel-Vault10"}
     data = json.dumps(payload).encode("utf-8") if payload else None
     if data:
         h["Content-Type"] = "application/json"
     with urllib.request.urlopen(urllib.request.Request(url, data=data, headers=h, method=method), timeout=45) as r:
         return json.loads(r.read().decode("utf-8"))
 
-def save_vps2(ip, pw=""):
-    open(VPS2_CFG, "w", encoding="utf-8").write(json.dumps({"ip": ip.strip(), "user": "root", "pass": pw.strip()}, indent=2))
-    os.chmod(VPS2_CFG, 0o600)
+def load_nodes():
+    if os.path.exists(VPS_LIST_CFG):
+        try:
+            d = json.load(open(VPS_LIST_CFG, encoding="utf-8"))
+            if isinstance(d, dict):
+                return d
+        except Exception:
+            pass
+    # VPS 1 es siempre la VPS Principal local por defecto
+    nodes = {"1": {"name": "VPS Principal (Local)", "ip": "LOCAL", "pass": "", "last": "Sin copias"}}
+    if os.path.exists("/etc/thevincel/vps2_ssh_target.json"):
+        v2 = json.load(open("/etc/thevincel/vps2_ssh_target.json"))
+        nodes["2"] = {"name": "VPS 2 (Capizzz)", "ip": v2.get("ip", ""), "pass": v2.get("pass", ""), "last": "Sin copias"}
+    save_nodes(nodes)
+    return nodes
+
+def save_nodes(d):
+    open(VPS_LIST_CFG, "w", encoding="utf-8").write(json.dumps(d, indent=2, ensure_ascii=False))
+    os.chmod(VPS_LIST_CFG, 0o600)
+
+def save_vps_slot(slot, ip, pw="", name=""):
+    slot = str(slot)
+    nodes = load_nodes()
+    label = name.strip() or (f"VPS {slot}" if slot != "1" else "VPS Principal (Local)")
+    nodes[slot] = {"name": label, "ip": ip.strip(), "pass": pw.strip(), "last": nodes.get(slot, {}).get("last", "Sin copias")}
+    save_nodes(nodes)
     if pw.strip():
         subprocess.run("which sshpass >/dev/null 2>&1 || (apt-get update -qq && apt-get install -y -qq sshpass)", shell=True, check=False)
 
+def delete_vps_slot(slot):
+    slot = str(slot)
+    if slot == "1":
+        return
+    nodes = load_nodes()
+    nodes.pop(slot, None)
+    save_nodes(nodes)
+
 def get_vault_menu():
-    v2 = json.load(open(VPS2_CFG)).get("ip", "Sin configurar") if os.path.exists(VPS2_CFG) else "Sin configurar"
-    meta = json.load(open(META_FILE)) if os.path.exists(META_FILE) else {}
-    last_m = meta.get("main_last", "Sin copias aún")
-    last_2 = meta.get("vps2_last", "Sin copias aún")
+    nodes = load_nodes()
     txt = (
-        "🛡️ <b>BÓVEDA DE RESPALDOS Y RESTAURACIÓN GITHUB</b>\n\n"
+        "🛡️ <b>BÓVEDA MULTI-VPS GITHUB (CAPACIDAD: 10 VPS)</b>\n\n"
         f"📦 <b>Repositorio:</b> <code>{REPO}</code>\n"
-        f"🖥️ <b>VPS Secundaria:</b> <code>{v2}</code>\n"
-        f"🕒 <b>Último Backup Principal:</b> <code>{last_m}</code>\n"
-        f"🕒 <b>Último Backup VPS2:</b> <code>{last_2}</code>\n\n"
-        "Selecciona una operación:"
+        f"🖥️ <b>Servidores activos:</b> <code>{len(nodes)} / 10</code>\n\n"
+        "Selecciona una VPS para respaldar, restaurar o configurar:"
     )
-    kb = [
-        [{"text": "📤 Copiar VPS Principal", "callback_data": "ghv_bkp_main"}, {"text": "📥 Restaurar Principal", "callback_data": "ghv_rst_main"}],
-        [{"text": "📤 Copiar VPS Secundaria", "callback_data": "ghv_bkp_vps2"}, {"text": "📥 Restaurar Secundaria", "callback_data": "ghv_rst_vps2"}],
-        [{"text": "⚙️ Configurar IP/SSH VPS2", "callback_data": "ghv_cfg2"}, {"text": "🩺 Probar SSH VPS2", "callback_data": "ghv_ping2"}],
-        [{"text": "🔙 Menú Principal", "callback_data": "lic_menu"}]
-    ]
+    kb = []
+    for i in range(1, 11):
+        s = str(i)
+        if s in nodes:
+            n = nodes[s]
+            lbl = f"🖥️ {i}. {n['name']} ({n['ip']})"
+            kb.append([{"text": lbl[:36], "callback_data": f"ghv_node:{i}"}])
+        else:
+            kb.append([{"text": f"➕ Agregar VPS #{i}", "callback_data": f"ghv_cfg:{i}"}])
+    kb.append([{"text": "🔙 Menú Principal", "callback_data": "lic_menu"}])
     return txt, kb
 
-def ping_vps2():
-    if not os.path.exists(VPS2_CFG):
-        return "⚠️ Primero configura la IP y clave de la Segunda VPS."
-    d = json.load(open(VPS2_CFG))
-    ip2, pw2 = d.get("ip", ""), d.get("pass", "")
-    cmd = (["sshpass", "-p", pw2, "ssh", "-o", "StrictHostKeyChecking=no", "-o", "ConnectTimeout=8", f"root@{ip2}", "uptime -p"] if pw2 else ["ssh", "-o", "StrictHostKeyChecking=no", "-o", "ConnectTimeout=8", f"root@{ip2}", "uptime -p"])
+def get_node_detail(slot):
+    slot = str(slot)
+    nodes = load_nodes()
+    n = nodes.get(slot)
+    if not n:
+        return get_vault_menu()
+    txt = (
+        f"🖥️ <b>PANEL DE RESPALDO — {n['name']}</b>\n\n"
+        f"🔢 <b>Slot:</b> <code>#{slot} de 10</code>\n"
+        f"🌐 <b>IP / Destino:</b> <code>{n['ip']}</code>\n"
+        f"🕒 <b>Último Backup:</b> <code>{n.get('last', 'Sin copias')}</code>\n"
+        f"📦 <b>Archivo GitHub:</b> <code>sync_vps{slot}.tar.gz</code>\n\n"
+        "Elige una acción:"
+    )
+    kb = [
+        [{"text": "📤 Copiar a GitHub", "callback_data": f"ghv_bkp:{slot}"}, {"text": "📥 Restaurar desde GH", "callback_data": f"ghv_rst:{slot}"}],
+    ]
+    if slot != "1":
+        kb.append([{"text": "🩺 Probar SSH", "callback_data": f"ghv_ping:{slot}"}, {"text": "⚙️ Editar IP/Clave", "callback_data": f"ghv_cfg:{slot}"}])
+        kb.append([{"text": "🗑️ Eliminar VPS", "callback_data": f"ghv_del:{slot}"}])
+    kb.append([{"text": "🔙 Lista de 10 VPS", "callback_data": "ghv_menu"}])
+    return txt, kb
+EOF_PY_10VPS
+
+cat << 'EOF_PY_10VPS_B' >> /etc/thevincel/vincel_gh_vault.py
+
+def ping_node(slot):
+    n = load_nodes().get(str(slot), {})
+    ip, pw = n.get("ip", ""), n.get("pass", "")
+    if not ip or ip == "LOCAL":
+        return "✅ <b>VPS Principal (Local) operativa.</b>"
+    cmd = (["sshpass", "-p", pw, "ssh", "-o", "StrictHostKeyChecking=no", "-o", "ConnectTimeout=8", f"root@{ip}", "uptime -p"] if pw else ["ssh", "-o", "StrictHostKeyChecking=no", "-o", "ConnectTimeout=8", f"root@{ip}", "uptime -p"])
     r = subprocess.run(cmd, capture_output=True, text=True, timeout=15)
     if r.returncode == 0:
-        return f"✅ <b>Conexión SSH Exitosa con {ip2}</b>\n⏱️ <b>Tiempo activo:</b> <code>{r.stdout.strip()}</code>"
-    return f"❌ <b>No se pudo conectar a {ip2}:</b>\n<code>{(r.stderr or r.stdout)[:250]}</code>"
+        return f"✅ <b>Conexión SSH Exitosa con {n.get('name')} ({ip})</b>\n⏱️ <b>Uptime:</b> <code>{r.stdout.strip()}</code>"
+    return f"❌ <b>Fallo SSH con {ip}:</b>\n<code>{(r.stderr or r.stdout)[:250]}</code>"
 
 def _draw_progress(cid, mid, title, pct, step, logs, kb=None):
     filled = int(round(pct / 10))
@@ -111,11 +163,17 @@ def _draw_progress(cid, mid, title, pct, step, logs, kb=None):
         pl["reply_markup"] = json.dumps(kb)
     _tg("editMessageText", pl)
 
-def run_vault_job(cid, action, target):
+def run_vault_job(cid, action, slot):
+    slot = str(slot)
+    nodes = load_nodes()
+    n = nodes.get(slot, {})
+    ip, pw, vname = n.get("ip", ""), n.get("pass", ""), n.get("name", f"VPS {slot}")
+    gh_file = "sync_v218.tar.gz" if slot == "1" else f"sync_vps{slot}.tar.gz"
+
     ts0 = datetime.now().strftime("%H:%M:%S")
     res = _tg("sendMessage", {
         "chat_id": cid,
-        "text": f"⏳ <b>INICIANDO BÓVEDA GITHUB...</b>\n\n📊 <b>Progreso:</b> <code>[░░░░░░░░░░] 0%</code>\n⚡ <b>Fase:</b> <code>Preparando entorno...</code>\n\n📋 <b>Registro:</b>\n<code>[{ts0}]</code> Conectando con GitHub API...",
+        "text": f"⏳ <b>INICIANDO BÓVEDA — {vname}</b>\n\n📊 <b>Progreso:</b> <code>[░░░░░░░░░░] 0%</code>\n⚡ <b>Fase:</b> <code>Inicializando...</code>\n\n📋 <b>Registro:</b>\n<code>[{ts0}]</code> Preparando operación...",
         "parse_mode": "HTML"
     })
     mid = res.get("result", {}).get("message_id")
@@ -124,113 +182,101 @@ def run_vault_job(cid, action, target):
 
     def worker():
         logs = []
-        bkb = {"inline_keyboard": [[{"text": "🔙 Volver a Bóveda GitHub", "callback_data": "ghv_menu"}]]}
+        bkb = {"inline_keyboard": [[{"text": f"🔙 Volver a {vname}", "callback_data": f"ghv_node:{slot}"}]]}
         def log(m):
             logs.append(f"<code>[{datetime.now().strftime('%H:%M:%S')}]</code> {m}")
 
         try:
-            if action == "backup" and target == "main":
-                files = [
-                    "/etc/thevincel/wa_contacts_ui.py", "/etc/thevincel/wa_topics_engine.py",
-                    "/etc/thevincel/wa_live_status.py", "/etc/thevincel/tg_wa_bridge.py",
-                    "/etc/thevincel/wa_to_tg_mirror.py", "/etc/thevincel/whatsapp_bot/index.js",
-                    "/etc/thevincel/vincel_oci_creator.py", "/etc/thevincel/vincel_modem_ctrl.py",
-                    "/etc/thevincel/vincel_ai_doctor.py", "/etc/thevincel/vincel_gh_vault.py",
-                    "/root/licencias_api/bot.py", "/root/install_boveda_github.sh"
-                ]
+            files = [
+                "/etc/thevincel/wa_contacts_ui.py", "/etc/thevincel/wa_topics_engine.py",
+                "/etc/thevincel/wa_live_status.py", "/etc/thevincel/tg_wa_bridge.py",
+                "/etc/thevincel/wa_to_tg_mirror.py", "/etc/thevincel/whatsapp_bot/index.js",
+                "/etc/thevincel/vincel_oci_creator.py", "/etc/thevincel/vincel_modem_ctrl.py",
+                "/etc/thevincel/vincel_ai_doctor.py", "/etc/thevincel/vincel_gh_vault.py",
+                "/root/licencias_api/bot.py", "/root/install_boveda_github.sh"
+            ]
+            if action == "backup" and (slot == "1" or ip == "LOCAL"):
                 ex = [f for f in files if os.path.exists(f)]
-                log(f"Auditados {len(ex)} archivos críticos en VPS Principal.")
-                pkg = "/tmp/vault_main.tgz"
-                total_kb = 0.0
+                log(f"Auditados {len(ex)} módulos en {vname}.")
+                pkg = "/tmp/vault_slot1.tgz"
                 with tarfile.open(pkg, "w:gz") as t:
                     for i, f in enumerate(ex, 1):
                         kb_sz = round(os.path.getsize(f) / 1024, 1)
-                        total_kb += kb_sz
                         pct = 5 + int((i / (len(ex) + 3)) * 75)
-                        log(f"✅ <code>{f}</code> ({kb_sz} KB)")
-                        _draw_progress(cid, mid, "📤 RESPALDANDO VPS PRINCIPAL", pct, f"Empaquetando {os.path.basename(f)}...", logs)
+                        log(f"✅ <code>{os.path.basename(f)}</code> ({kb_sz} KB)")
+                        _draw_progress(cid, mid, f"📤 RESPALDANDO {vname.upper()}", pct, f"Empaquetando {os.path.basename(f)}...", logs)
                         t.add(f)
-                        time.sleep(0.15)
-                pkg_kb = round(os.path.getsize(pkg) / 1024, 1)
-                log(f"📦 Paquete comprimido: <code>{pkg_kb} KB</code> (Original: {round(total_kb, 1)} KB).")
+                        time.sleep(0.12)
                 b64 = base64.b64encode(open(pkg, "rb").read()).decode()
                 os.remove(pkg)
-                _draw_progress(cid, mid, "📤 RESPALDANDO VPS PRINCIPAL", 90, "Consultando SHA previo en GitHub...", logs)
+                _draw_progress(cid, mid, f"📤 RESPALDANDO {vname.upper()}", 92, f"Subiendo {gh_file}...", logs)
                 sha = ""
                 try:
-                    sha = _gh("sync_v218.tar.gz").get("sha", "")
+                    sha = _gh(gh_file).get("sha", "")
                 except Exception:
                     pass
-                _draw_progress(cid, mid, "📤 RESPALDANDO VPS PRINCIPAL", 96, "Subiendo sync_v218.tar.gz...", logs)
-                pl = {"message": f"Respaldo Bóveda VPS Principal ({len(ex)} archivos)", "content": b64}
+                pl = {"message": f"Respaldo {vname} ({len(ex)} archivos)", "content": b64}
                 if sha:
                     pl["sha"] = sha
-                r_gh = _gh("sync_v218.tar.gz", "PUT", pl)
+                r_gh = _gh(gh_file, "PUT", pl)
                 c_sha = r_gh.get("content", {}).get("sha", "")[:10]
-                meta = json.load(open(META_FILE)) if os.path.exists(META_FILE) else {}
-                meta["main_last"] = f"{datetime.now().strftime('%d/%m %H:%M')} ({c_sha})"
-                open(META_FILE, "w").write(json.dumps(meta))
-                log(f"🚀 Publicado en <code>{REPO}</code> (SHA: <code>{c_sha}</code>).")
-                _draw_progress(cid, mid, "✅ RESPALDO VPS PRINCIPAL COMPLETADO", 100, "Copia verificada en GitHub", logs, bkb)
+                nodes[slot]["last"] = f"{datetime.now().strftime('%d/%m %H:%M')} ({c_sha})"
+                save_nodes(nodes)
+                log(f"🚀 Commit SHA: <code>{c_sha}</code>")
+                _draw_progress(cid, mid, f"✅ {vname.upper()} RESPALDADA", 100, "Copia verificada en GitHub", logs, bkb)
 
-            elif action == "backup" and target == "vps2":
-                d = json.load(open(VPS2_CFG))
-                ip2, pw2, tok = d.get("ip", ""), d.get("pass", ""), _env().get("GH_TOKEN", "")
-                log(f"🔌 Conectando por SSH a <code>root@{ip2}</code>...")
-                _draw_progress(cid, mid, f"📤 RESPALDANDO VPS2 ({ip2})", 30, "Empaquetando módulos en VPS Secundaria...", logs)
-                v2f = ["/etc/thevincel/wa_contacts_ui.py", "/etc/thevincel/wa_topics_engine.py", "/etc/thevincel/wa_live_status.py", "/etc/thevincel/tg_wa_bridge.py", "/etc/thevincel/wa_to_tg_mirror.py", "/etc/thevincel/whatsapp_bot/index.js"]
-                gh_u = "https://api." + "github" + f".com/repos/{REPO}/contents/sync_vps2_capizzz.tar.gz"
-                rpy = f"python3 -c 'import os,json,base64,tarfile,urllib.request; p=\"/tmp/b2.tgz\"; fs={json.dumps(v2f)}; t=tarfile.open(p,\"w:gz\"); [t.add(f) for f in fs if os.path.exists(f)]; t.close(); b=base64.b64encode(open(p,\"rb\").read()).decode(); os.remove(p); u=\"{gh_u}\"; h={{\"Authorization\":\"token {tok}\",\"User-Agent\":\"V2\",\"Content-Type\":\"application/json\"}}; s=\"\"; \ntry: s=json.loads(urllib.request.urlopen(urllib.request.Request(u,headers=h),timeout=20).read()).get(\"sha\",\"\")\nexcept Exception: pass\npl={{\"message\":\"Respaldo Bóveda VPS2 Capizzz\",\"content\":b}}; \nif s: pl[\"sha\"]=s\nurllib.request.urlopen(urllib.request.Request(u,data=json.dumps(pl).encode(),headers=h,method=\"PUT\"),timeout=35)'"
-                _draw_progress(cid, mid, f"📤 RESPALDANDO VPS2 ({ip2})", 75, "Subiendo sync_vps2_capizzz.tar.gz...", logs)
-                cmd = (["sshpass", "-p", pw2, "ssh", "-o", "StrictHostKeyChecking=no", "-o", "ConnectTimeout=15", f"root@{ip2}", rpy] if pw2 else ["ssh", "-o", "StrictHostKeyChecking=no", "-o", "ConnectTimeout=15", f"root@{ip2}", rpy])
+            elif action == "backup":
+                tok = _env().get("GH_TOKEN", "")
+                log(f"🔌 Túnel SSH hacia <code>root@{ip}</code>...")
+                _draw_progress(cid, mid, f"📤 RESPALDANDO {vname.upper()} ({ip})", 45, "Empaquetando y subiendo desde nodo remoto...", logs)
+                gh_u = "https://api." + "github" + f".com/repos/{REPO}/contents/{gh_file}"
+                rpy = f"python3 -c 'import os,json,base64,tarfile,urllib.request; p=\"/tmp/bs.tgz\"; fs={json.dumps(files[:6])}; t=tarfile.open(p,\"w:gz\"); [t.add(f) for f in fs if os.path.exists(f)]; t.close(); b=base64.b64encode(open(p,\"rb\").read()).decode(); os.remove(p); u=\"{gh_u}\"; h={{\"Authorization\":\"token {tok}\",\"User-Agent\":\"V10\",\"Content-Type\":\"application/json\"}}; s=\"\"; \ntry: s=json.loads(urllib.request.urlopen(urllib.request.Request(u,headers=h),timeout=20).read()).get(\"sha\",\"\")\nexcept Exception: pass\npl={{\"message\":\"Respaldo {vname}\",\"content\":b}}; \nif s: pl[\"sha\"]=s\nurllib.request.urlopen(urllib.request.Request(u,data=json.dumps(pl).encode(),headers=h,method=\"PUT\"),timeout=35)'"
+                cmd = (["sshpass", "-p", pw, "ssh", "-o", "StrictHostKeyChecking=no", "-o", "ConnectTimeout=15", f"root@{ip}", rpy] if pw else ["ssh", "-o", "StrictHostKeyChecking=no", "-o", "ConnectTimeout=15", f"root@{ip}", rpy])
                 r = subprocess.run(cmd, capture_output=True, text=True, timeout=60)
                 if r.returncode == 0:
-                    meta = json.load(open(META_FILE)) if os.path.exists(META_FILE) else {}
-                    meta["vps2_last"] = datetime.now().strftime("%d/%m %H:%M")
-                    open(META_FILE, "w").write(json.dumps(meta))
-                    log("🚀 <code>sync_vps2_capizzz.tar.gz</code> subido con éxito a GitHub.")
-                    _draw_progress(cid, mid, f"✅ RESPALDO VPS2 ({ip2}) COMPLETADO", 100, "Copia remota verificada", logs, bkb)
+                    nodes[slot]["last"] = datetime.now().strftime("%d/%m %H:%M")
+                    save_nodes(nodes)
+                    log(f"🚀 <code>{gh_file}</code> publicado en GitHub.")
+                    _draw_progress(cid, mid, f"✅ {vname.upper()} RESPALDADA", 100, "Copia remota verificada", logs, bkb)
                 else:
                     log(f"❌ Error SSH: <code>{(r.stderr or r.stdout)[:250]}</code>")
-                    _draw_progress(cid, mid, f"❌ FALLO EN RESPALDO VPS2 ({ip2})", 100, "Error de conexión", logs, bkb)
+                    _draw_progress(cid, mid, f"❌ FALLO EN {vname.upper()}", 100, "Error de conexión SSH", logs, bkb)
 
-            elif action == "restore" and target == "main":
-                log("📥 Descargando <code>sync_v218.tar.gz</code> desde GitHub...")
-                _draw_progress(cid, mid, "📥 RESTAURANDO VPS PRINCIPAL", 20, "Descargando paquete...", logs)
-                data = _gh("sync_v218.tar.gz")
-                pkg = "/tmp/vault_rst_m.tgz"
+            elif action == "restore" and (slot == "1" or ip == "LOCAL"):
+                log(f"📥 Descargando <code>{gh_file}</code>...")
+                _draw_progress(cid, mid, f"📥 RESTAURANDO {vname.upper()}", 25, "Descargando paquete...", logs)
+                data = _gh(gh_file)
+                pkg = "/tmp/vault_rst_s1.tgz"
                 open(pkg, "wb").write(base64.b64decode(data["content"]))
                 subprocess.run("chattr -i /root/licencias_api/bot.py /etc/thevincel/tg_lic_bot.py /etc/thevincel/vincel_gh_vault.py 2>/dev/null || true", shell=True)
                 with tarfile.open(pkg, "r:gz") as t:
                     ms = [m for m in t.getmembers() if m.isfile() and not m.name.endswith((".env", "licencias.txt")) and "auth_info" not in m.name]
-                    log("🛡️ Protegiendo credenciales (.env) y sesiones WhatsApp.")
                     for i, m in enumerate(ms, 1):
-                        pct = 25 + int((i / max(len(ms), 1)) * 65)
+                        pct = 30 + int((i / max(len(ms), 1)) * 60)
                         log(f"🔄 <code>/{m.name}</code> ({round(m.size/1024, 1)} KB)")
-                        _draw_progress(cid, mid, "📥 RESTAURANDO VPS PRINCIPAL", pct, f"Extrayendo {os.path.basename(m.name)}...", logs)
+                        _draw_progress(cid, mid, f"📥 RESTAURANDO {vname.upper()}", pct, f"Extrayendo {os.path.basename(m.name)}...", logs)
                         t.extract(m, "/")
-                        time.sleep(0.15)
+                        time.sleep(0.12)
                 os.remove(pkg)
                 subprocess.run("chattr +i /root/licencias_api/bot.py /etc/thevincel/tg_lic_bot.py /etc/thevincel/vincel_gh_vault.py 2>/dev/null || true", shell=True)
-                log("🔒 Blindaje inmutable reactivado y servicios reiniciados.")
-                _draw_progress(cid, mid, "✅ VPS PRINCIPAL RESTAURADA", 100, "Sistema restaurado y blindado", logs, bkb)
+                log("🔒 Blindaje reactivado y servicios reiniciados.")
+                _draw_progress(cid, mid, f"✅ {vname.upper()} RESTAURADA", 100, "Restauración completada", logs, bkb)
                 subprocess.Popen(["bash", "-c", "sleep 2 && systemctl daemon-reload && systemctl restart vincel-tg-wabridge.service vincel-whatsapp.service licencias-bot.service"])
 
-            elif action == "restore" and target == "vps2":
-                d = json.load(open(VPS2_CFG))
-                ip2, pw2, tok = d.get("ip", ""), d.get("pass", ""), _env().get("GH_TOKEN", "")
-                log(f"🔌 Conectando por SSH a <code>root@{ip2}</code>...")
-                _draw_progress(cid, mid, f"📥 RESTAURANDO VPS2 ({ip2})", 40, "Aplicando archivos en VPS Secundaria...", logs)
-                gh_u = "https://api." + "github" + f".com/repos/{REPO}/contents/sync_vps2_capizzz.tar.gz"
-                rpy = f"python3 -c 'import urllib.request,json,base64,tarfile,os,subprocess; req=urllib.request.Request(\"{gh_u}\",headers={{\"Authorization\":\"token {tok}\",\"User-Agent\":\"V2\"}}); d=json.loads(urllib.request.urlopen(req,timeout=25).read()); open(\"/tmp/r2.tgz\",\"wb\").write(base64.b64decode(d[\"content\"])); t=tarfile.open(\"/tmp/r2.tgz\"); ms=[m for m in t.getmembers() if not m.name.endswith(\".env\") and \"auth_info\" not in m.name]; t.extractall(\"/\", members=ms); t.close(); os.remove(\"/tmp/r2.tgz\"); subprocess.run(\"systemctl restart vincel-tg-wabridge.service vincel-whatsapp.service\",shell=True)'"
-                cmd = (["sshpass", "-p", pw2, "ssh", "-o", "StrictHostKeyChecking=no", "-o", "ConnectTimeout=15", f"root@{ip2}", rpy] if pw2 else ["ssh", "-o", "StrictHostKeyChecking=no", "-o", "ConnectTimeout=15", f"root@{ip2}", rpy])
+            elif action == "restore":
+                tok = _env().get("GH_TOKEN", "")
+                log(f"🔌 Conectando por SSH a <code>root@{ip}</code>...")
+                _draw_progress(cid, mid, f"📥 RESTAURANDO {vname.upper()} ({ip})", 45, "Aplicando archivos remotos...", logs)
+                gh_u = "https://api." + "github" + f".com/repos/{REPO}/contents/{gh_file}"
+                rpy = f"python3 -c 'import urllib.request,json,base64,tarfile,os,subprocess; req=urllib.request.Request(\"{gh_u}\",headers={{\"Authorization\":\"token {tok}\",\"User-Agent\":\"V10\"}}); d=json.loads(urllib.request.urlopen(req,timeout=25).read()); open(\"/tmp/rs.tgz\",\"wb\").write(base64.b64decode(d[\"content\"])); t=tarfile.open(\"/tmp/rs.tgz\"); ms=[m for m in t.getmembers() if not m.name.endswith(\".env\") and \"auth_info\" not in m.name]; t.extractall(\"/\", members=ms); t.close(); os.remove(\"/tmp/rs.tgz\"); subprocess.run(\"systemctl restart vincel-tg-wabridge.service vincel-whatsapp.service\",shell=True)'"
+                cmd = (["sshpass", "-p", pw, "ssh", "-o", "StrictHostKeyChecking=no", "-o", "ConnectTimeout=15", f"root@{ip}", rpy] if pw else ["ssh", "-o", "StrictHostKeyChecking=no", "-o", "ConnectTimeout=15", f"root@{ip}", rpy])
                 r = subprocess.run(cmd, capture_output=True, text=True, timeout=60)
                 if r.returncode == 0:
-                    log("✅ Archivos restaurados y servicios reiniciados en VPS2.")
-                    _draw_progress(cid, mid, f"✅ VPS2 ({ip2}) RESTAURADA", 100, "Restauración remota completada", logs, bkb)
+                    log(f"✅ Archivos restaurados y servicios reiniciados en {vname}.")
+                    _draw_progress(cid, mid, f"✅ {vname.upper()} RESTAURADA", 100, "Restauración remota completada", logs, bkb)
                 else:
                     log(f"❌ Error SSH: <code>{(r.stderr or r.stdout)[:250]}</code>")
-                    _draw_progress(cid, mid, f"❌ FALLO EN RESTAURACIÓN VPS2 ({ip2})", 100, "Error de conexión", logs, bkb)
+                    _draw_progress(cid, mid, f"❌ FALLO EN {vname.upper()}", 100, "Error de conexión SSH", logs, bkb)
         except Exception as e:
             log(f"❌ Excepción: <code>{e}</code>")
             _draw_progress(cid, mid, "❌ ERROR EN BÓVEDA", 100, "Operación interrumpida", logs, bkb)
@@ -239,29 +285,29 @@ def run_vault_job(cid, action, target):
 
 if __name__ == "__main__":
     print(re.sub(r"<[^>]+>", "", get_vault_menu()[0]))
-EOF_PY_VAULT
+EOF_PY_10VPS_B
+
 chmod +x /etc/thevincel/vincel_gh_vault.py
 ln -sf /etc/thevincel/vincel_gh_vault.py /usr/local/bin/vincel-vault
 
-python3 - << 'EOF_INTEGRATE_BOT'
-import os, shutil, subprocess
+python3 - << 'EOF_INTEGRATE_10VPS_BOT'
+import os, sys, shutil, subprocess
 
 p_bot = "/root/licencias_api/bot.py"
 if not os.path.exists(p_bot):
     sys.exit(0)
 
 bt = open(p_bot, encoding="utf-8").read()
-
 lines = [l for l in bt.splitlines(True) if '"ghv_menu"' not in l or "if data ==" in l]
 out, placed = [], False
 for l in lines:
     if '"aidoc_menu"' in l and not placed:
         ind = l[:len(l) - len(l.lstrip())]
-        out.append(f'{ind}[{{"text": "🛡️ Bóveda GitHub", "callback_data": "ghv_menu"}}, {{"text": "🧠 AI Doctor (Offline)", "callback_data": "aidoc_menu"}}],\n')
+        out.append(f'{ind}[{{"text": "🛡️ Bóveda 10 VPS", "callback_data": "ghv_menu"}}, {{"text": "🧠 AI Doctor (Offline)", "callback_data": "aidoc_menu"}}],\n')
         placed = True
     elif '"lic_gh"' in l and "Sincronizar GitHub" in l and not placed:
         ind = l[:len(l) - len(l.lstrip())]
-        out.append(f'{ind}[{{"text": "☁️ Sincronizar GitHub", "callback_data": "lic_gh"}}, {{"text": "🛡️ Bóveda GitHub", "callback_data": "ghv_menu"}}],\n')
+        out.append(f'{ind}[{{"text": "☁️ Sincronizar GitHub", "callback_data": "lic_gh"}}, {{"text": "🛡️ Bóveda 10 VPS", "callback_data": "ghv_menu"}}],\n')
         placed = True
     else:
         out.append(l)
@@ -276,27 +322,38 @@ if 'data == "ghv_menu"' not in bt:
         '        t_v, kb_v = _vgv.get_vault_menu()\n'
         '        send_msg(ADMIN_ID, t_v, {"inline_keyboard": kb_v})\n'
         '        return\n'
-        '    if data == "ghv_ping2":\n'
+        '    if data.startswith("ghv_node:"):\n'
         '        sys.path.insert(0, "/etc/thevincel") if "/etc/thevincel" not in sys.path else None\n'
         '        import vincel_gh_vault as _vgv\n'
         '        _vgv.bind_token(BOT_TOKEN)\n'
-        '        send_msg(ADMIN_ID, _vgv.ping_vps2(), {"inline_keyboard": [[{"text": "🔙 Volver a Bóveda", "callback_data": "ghv_menu"}]]})\n'
+        '        t_v, kb_v = _vgv.get_node_detail(data.split(":", 1)[1])\n'
+        '        send_msg(ADMIN_ID, t_v, {"inline_keyboard": kb_v})\n'
         '        return\n'
-        '    if data == "ghv_cfg2":\n'
-        '        set_state("WAIT_GHV_VPS2")\n'
-        '        send_msg(ADMIN_ID, "⚙️ <b>CONFIGURAR SEGUNDA VPS (CAPIZZZ)</b>\\n\\nEnvía en una línea:\\n<code>IP_PUBLICA CONTRASEÑA_ROOT</code>", {"inline_keyboard": [[{"text": "❌ Cancelar", "callback_data": "ghv_menu"}]]})\n'
-        '        return\n'
-        '    if data in ("ghv_bkp_main", "ghv_bkp_vps2"):\n'
+        '    if data.startswith("ghv_ping:"):\n'
         '        sys.path.insert(0, "/etc/thevincel") if "/etc/thevincel" not in sys.path else None\n'
         '        import vincel_gh_vault as _vgv\n'
         '        _vgv.bind_token(BOT_TOKEN)\n'
-        '        _vgv.run_vault_job(ADMIN_ID, "backup", "main" if data == "ghv_bkp_main" else "vps2")\n'
+        '        s_id = data.split(":", 1)[1]\n'
+        '        send_msg(ADMIN_ID, _vgv.ping_node(s_id), {"inline_keyboard": [[{"text": "🔙 Volver a VPS", "callback_data": f"ghv_node:{s_id}"}]]})\n'
         '        return\n'
-        '    if data in ("ghv_rst_main", "ghv_rst_vps2"):\n'
+        '    if data.startswith("ghv_del:"):\n'
+        '        sys.path.insert(0, "/etc/thevincel") if "/etc/thevincel" not in sys.path else None\n'
+        '        import vincel_gh_vault as _vgv\n'
+        '        _vgv.delete_vps_slot(data.split(":", 1)[1])\n'
+        '        t_v, kb_v = _vgv.get_vault_menu()\n'
+        '        send_msg(ADMIN_ID, "🗑️ VPS eliminada.\\n\\n" + t_v, {"inline_keyboard": kb_v})\n'
+        '        return\n'
+        '    if data.startswith("ghv_cfg:"):\n'
+        '        s_id = data.split(":", 1)[1]\n'
+        '        set_state(f"WAIT_GHV_SLOT:{s_id}")\n'
+        '        send_msg(ADMIN_ID, f"⚙️ <b>CONFIGURAR VPS #{s_id}</b>\\n\\nEnvía en una línea:\\n<code>IP_PUBLICA CLAVE_ROOT NombreOpcional</code>", {"inline_keyboard": [[{"text": "❌ Cancelar", "callback_data": "ghv_menu"}]]})\n'
+        '        return\n'
+        '    if data.startswith(("ghv_bkp:", "ghv_rst:")):\n'
         '        sys.path.insert(0, "/etc/thevincel") if "/etc/thevincel" not in sys.path else None\n'
         '        import vincel_gh_vault as _vgv\n'
         '        _vgv.bind_token(BOT_TOKEN)\n'
-        '        _vgv.run_vault_job(ADMIN_ID, "restore", "main" if data == "ghv_rst_main" else "vps2")\n'
+        '        act, s_id = data.split(":", 1)\n'
+        '        _vgv.run_vault_job(ADMIN_ID, "backup" if act == "ghv_bkp" else "restore", s_id)\n'
         '        return\n'
     )
     bt = bt.replace('    set_state("")\n', '    set_state("")\n' + cbs, 1)
@@ -310,19 +367,22 @@ if '"/boveda"' not in bt:
         '        t_v, kb_v = _vgv.get_vault_menu()\n'
         '        send_msg(cid, t_v, {"inline_keyboard": kb_v})\n'
         '        return\n'
-        '    if st == "WAIT_GHV_VPS2":\n'
+        '    if st.startswith("WAIT_GHV_SLOT:"):\n'
+        '        s_id = st.split(":", 1)[1]\n'
         '        set_state("")\n'
         '        sys.path.insert(0, "/etc/thevincel") if "/etc/thevincel" not in sys.path else None\n'
         '        import vincel_gh_vault as _vgv\n'
         '        _vgv.bind_token(BOT_TOKEN)\n'
-        '        parts = txt.strip().split(None, 1)\n'
-        '        ip2, pw2 = (parts[0] if parts else ""), (parts[1] if len(parts) > 1 else "")\n'
-        '        if not ip2:\n'
+        '        parts = txt.strip().split(None, 2)\n'
+        '        ip_v = parts[0] if len(parts) > 0 else ""\n'
+        '        pw_v = parts[1] if len(parts) > 1 else ""\n'
+        '        nm_v = parts[2] if len(parts) > 2 else f"VPS {s_id}"\n'
+        '        if not ip_v:\n'
         '            send_msg(cid, "⚠️ IP inválida.", {"inline_keyboard": [[{"text": "🔙 Volver", "callback_data": "ghv_menu"}]]})\n'
         '            return\n'
-        '        _vgv.save_vps2(ip2, pw2)\n'
-        '        t_v, kb_v = _vgv.get_vault_menu()\n'
-        '        send_msg(cid, f"✅ Segunda VPS vinculada (<code>{ip2}</code>).\\n\\n" + t_v, {"inline_keyboard": kb_v})\n'
+        '        _vgv.save_vps_slot(s_id, ip_v, pw_v, nm_v)\n'
+        '        t_v, kb_v = _vgv.get_node_detail(s_id)\n'
+        '        send_msg(cid, f"✅ <b>VPS #{s_id} guardada</b>.\\n\\n" + t_v, {"inline_keyboard": kb_v})\n'
         '        return\n'
     )
     bt = bt.replace('    st = get_state()\n', '    st = get_state()\n' + sts, 1)
@@ -334,8 +394,8 @@ subprocess.run(["python3", "-m", "py_compile", "/etc/thevincel/vincel_gh_vault.p
 for dst in ("/etc/thevincel/tg_lic_bot.py", "/var/backups/vincel_shield/tg_lic_bot.py", "/var/backups/vincel_shield/bot.py"):
     if os.path.exists(os.path.dirname(dst)):
         shutil.copy2(p_bot, dst)
-EOF_INTEGRATE_BOT
+EOF_INTEGRATE_10VPS_BOT
 
 chattr +i /root/licencias_api/bot.py /etc/thevincel/tg_lic_bot.py /etc/thevincel/vincel_gh_vault.py 2>/dev/null || true
 systemctl restart licencias-bot.service
-echo "✅ Instalación completada y blindada con chattr +i."
+echo "✅ Bóveda Multi-VPS (hasta 10 servidores) instalada y blindada."
