@@ -7,7 +7,7 @@ bar() {
 
 clear
 echo -e "${C_CYAN}╔══════════════════════════════════════════════════════════════════════╗${C_RESET}"
-echo -e "${C_CYAN}║${C_PINK}        ⚡ INSTALADOR HYPER-TURBO — THE VINCEL PRO v23.8              ${C_CYAN}║${C_RESET}"
+echo -e "${C_CYAN}║${C_PINK}        ⚡ INSTALADOR HYPER-TURBO — THE VINCEL PRO v24.1              ${C_CYAN}║${C_RESET}"
 echo -e "${C_CYAN}╚══════════════════════════════════════════════════════════════════════════════╝${C_RESET}\n"
 echo -e "  ${C_GREEN}[ 1 ]${C_WHITE} 🛡️ Edicion Clientes Blindada + Restablecimiento Limpio Total (VPS Nueva)${C_RESET}"
 echo -e "  ${C_PINK}[ 2 ]${C_WHITE} Edicion Maestra (Con datos y cuentas - Con Clave)${C_RESET}"
@@ -115,7 +115,7 @@ try:
     saved = True
 except Exception:
     if not tok:
-        tok = input("  🔑 Token GitHub para descargar v23.8: ").strip()
+        tok = input("  🔑 Token GitHub para descargar v24.1: ").strip()
     if tok:
         h = {"Authorization": f"token {tok}", "User-Agent": "Vincel-OTA"}
         d = json.loads(urllib.request.urlopen(urllib.request.Request(f"https://{api_h}/repos/thevincel01/TheVincel-Panel/contents/sync_v218.tar.gz", headers=h), timeout=45).read().decode())
