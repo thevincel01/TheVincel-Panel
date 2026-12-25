@@ -13,9 +13,10 @@ echo -e "  ${C_GREEN}[ 1 ]${C_WHITE} Edicion Clientes (Limpia y Blindada - Sin c
 echo -e "  ${C_PINK}[ 2 ]${C_WHITE} Edicion Maestra (Con datos y cuentas - Con Clave)${C_RESET}"
 echo -e "  ${C_YELLOW}[ 3 ]${C_WHITE} Vincel Rescue Engine (Consola Rescate - Con Licencia)${C_RESET}"
 echo -e "  ${C_CYAN}[ 4 ]${C_WHITE} 100% Clean Infalible (Cero Ataduras - Nueva Instalacion)${C_RESET}"
-echo -e "  ${C_GREEN}[ 5 ]${C_WHITE} 🧩 Instalacion Modular Granular & 10 Temas Cristalinos (Seleccion Total)${C_RESET}\n"
-read -p "  Elige una opcion (1, 2, 3, 4 o 5): " OPT
-[[ "$OPT" != "1" && "$OPT" != "2" && "$OPT" != "3" && "$OPT" != "4" && "$OPT" != "5" ]] && echo -e "\n  ${C_RED}[⛔] Opción inválida.${C_RESET}" && exit 1
+echo -e "  ${C_GREEN}[ 5 ]${C_WHITE} 🧩 Instalacion Modular Granular & 10 Temas Cristalinos (Seleccion Total)${C_RESET}"
+echo -e "  ${C_RED}[ 6 ]${C_WHITE} 🧹 Restablecimiento Limpio Total + Instalacion Modular (VPS Nueva)${C_RESET}\n"
+read -p "  Elige una opcion (1, 2, 3, 4, 5 o 6): " OPT
+[[ "$OPT" != "1" && "$OPT" != "2" && "$OPT" != "3" && "$OPT" != "4" && "$OPT" != "5" && "$OPT" != "6" ]] && echo -e "\n  ${C_RED}[⛔] Opción inválida.${C_RESET}" && exit 1
 echo ""
 
 if [[ "$OPT" == "4" ]]; then
@@ -96,6 +97,14 @@ EOF_POST_CHK
 bar 100 "COMPLETADO    " "Instalación 100% Verificada!"
 echo -e "\n"
 
+if [[ "$OPT" == "6" ]]; then
+  echo -e "\n  ${C_RED}[!] Purgando residuos y restableciendo entorno 100% limpio...${C_RESET}"
+  chattr -R -i /etc/thevincel /usr/local/bin/vincel* /root/licencias_api 2>/dev/null || true
+  systemctl stop vincel-whatsapp.service vincel-tg-wabridge.service licencias-bot.service vincel-watchdog.service vincel-proxy.service 2>/dev/null || true
+  rm -rf /etc/thevincel/* /root/licencias_api/* /tmp/vincel_* /var/spool/vincel_wa_outbox/* 2>/dev/null || true
+  mkdir -p /etc/thevincel /root/licencias_api /root/vault_exports /var/spool/vincel_wa_outbox
+  OPT="5"
+fi
 if [[ "$OPT" == "5" ]]; then
   echo -e "\n  ${C_GREEN}[✔] Modo Modular Granular seleccionado.${C_RESET}"
   chattr -i /usr/local/bin/vincel /etc/thevincel/*.py /root/licencias_api/bot.py 2>/dev/null || true
