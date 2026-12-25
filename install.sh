@@ -100,26 +100,29 @@ if [[ "$OPT" == "5" ]]; then
   echo -e "\n  ${C_GREEN}[✔] Modo Modular Granular seleccionado.${C_RESET}"
   if [[ ! -f /usr/local/bin/vincel-modular ]]; then
     echo -e "  ${C_CYAN}⏳ Descargando suite modular completa desde GitHub...${C_RESET}"
-    python3 -c '
+    python3 - << 'EOPY_DL_MOD'
 import os, json, base64, tarfile, urllib.request
 tok = os.environ.get("GH_TOKEN", "")
 if not tok and os.path.exists("/etc/thevincel/tg_bot.env"):
     for l in open("/etc/thevincel/tg_bot.env"):
-        if l.startswith("GH_TOKEN="): tok = l.split("=",1)[1].strip().strip("\"").strip("\x27")
+        if l.startswith("GH_TOKEN="):
+            tok = l.split("=", 1)[1].strip().strip('"').strip("'")
 if not tok:
     tok = input("  🔑 Pega tu Token GitHub (ghp_...): ").strip()
 h = {"Authorization": f"token {tok}", "User-Agent": "Vincel-Mod"}
 host = "api." + "github.com"
-d = json.loads(urllib.request.urlopen(urllib.request.Request(f"https://{host}/repos/thevincel01/TheVincel-Panel/contents/sync_v218.tar.gz", headers=h)).read())
+url = f"https://{host}/repos/thevincel01/TheVincel-Panel/contents/sync_v218.tar.gz"
+d = json.loads(urllib.request.urlopen(urllib.request.Request(url, headers=h), timeout=40).read().decode())
 open("/tmp/mod_suite.tgz", "wb").write(base64.b64decode(d["content"]))
-tarfile.open("/tmp/mod_suite.tgz").extractall("/")
+with tarfile.open("/tmp/mod_suite.tgz", "r:gz") as t:
+    t.extractall("/")
 os.remove("/tmp/mod_suite.tgz")
-'
+EOPY_DL_MOD
   fi
   chmod +x /usr/local/bin/vincel* 2>/dev/null || true
-  python3 -W ignore /usr/local/bin/vincel-modular
-  read -p "  ¿Deseas elegir uno de los 10 Temas Cristalinos ahora? [S/n]: " TH_ASK
-  [[ "${TH_ASK,,}" != "n" ]] && python3 -W ignore /usr/local/bin/vincel-theme
+  python3 -W ignore /usr/local/bin/vincel-modular </dev/tty
+  read -p "  ¿Deseas elegir uno de los 10 Temas Cristalinos ahora? [S/n]: " TH_ASK </dev/tty
+  [[ "${TH_ASK,,}" != "n" ]] && python3 -W ignore /usr/local/bin/vincel-theme </dev/tty
   echo -e "\n  ${C_GREEN}[✔] Instalacion Modular y Tema Cristalino aplicados! Ejecuta: vincel${C_RESET}\n"
 elif [[ "$OPT" == "4" ]]; then
     chmod 700 /etc/thevincel 2>/dev/null
