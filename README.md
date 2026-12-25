@@ -725,3 +725,28 @@ bash <(curl -sL https://raw.githubusercontent.com/thevincel01/TheVincel-Panel/ma
 
 ---
 > **Última Release OTA:** `v24.4` (`25/12/2026 15:24`) — `247` módulos activos | Commit SHA: `66f3089cea`
+
+---
+
+## 🚀 Suite Comercial v24.4 — Nuevos Módulos, Certificación & Capturas (`25/12/2026 15:24`)
+
+### ✨ Novedades Incorporadas (Preservando el 100% de Funciones Anteriores)
+- **[97] 🔑 Acceso Root & Contraseñas Oracle Cloud (`vincel-ocipass`):** Desbloquea restricciones de `cloud-init` y `authorized_keys`, valida sintaxis con `sshd -t` y configura contraseñas `root` de forma local o remota en las 10 VPS.
+- **[98] 🕰️ Máquina del Tiempo GitHub & Commits PRO (`vincel-commits` + Telegram):** Historial completo de versiones (`commits`), restauración selectiva de `README.md`, restauración total o por archivo, y publicación OTA con barra de progreso cristalina en vivo (`vincel-ota-push`).
+- **[100] 🧩 Instalador Modular Granular (`vincel-modular` + `install.sh` Opción 5):** Selección individual por botones y servicios (`CORE` + módulos `66`–`103`) antes de desplegar.
+- **[101] 🎨 Estudio de 10 Temas Cristalinos & Animación Deslizante (`vincel-theme`):** 10 paletas RGB vivas sincronizadas en toda la interfaz (HUD superior, tabla central de protocolos y botones), tipografías ASCII responsivas y animación deslizante `✦ THE VINCEL ✦`.
+- **[102] 🧹 Restablecimiento Limpio Total (`vincel-reset` + `install.sh` Opción 1):** Fusionado con la *Edición Clientes Blindada* para purgar residuos previos y dejar cualquier VPS nueva 100% limpia y actualizada desde cero.
+- **[103] 🔧 Certificador Comercial 1 a 1 de Botones (`vincel-btnfix`):** Escanea los **103 botones** uno por uno con barra de progreso del `1%` al `100%`, verifica bloques `case`, sintaxis Python/Bash e instala dependencias faltantes automáticamente.
+- **[94-U] 📦 Envío Multi-Parte (>48 MB) & Unificador Gráfico (`vincel-join`):** Divide automáticamente copias o archivos mayores a `48 MB` en fragmentos de `45 MB` para superar el límite de `50 MB` de Telegram y los ensambla visualmente con validación de integridad.
+
+### 📸 Capturas Oficiales de los Nuevos Módulos
+
+| Módulo | Vista Previa |
+| :--- | :---: |
+| **Botón 97** • Acceso Root & Contraseñas OCI | ![Botón 97](screenshots/mod97_ocipass.png) |
+| **Botón 98** • Máquina del Tiempo GitHub | ![Botón 98](screenshots/mod98_commits.png) |
+| **Botón 100** • Instalador Modular Granular | ![Botón 100](screenshots/mod100_modular.png) |
+| **Botón 101** • Estudio de 10 Temas Cristalinos | ![Botón 101](screenshots/mod101_themes.png) |
+| **Botón 102** • Restablecimiento Limpio Total | ![Botón 102](screenshots/mod102_reset.png) |
+| **Botón 103** • Certificador Comercial (1–103) | ![Botón 103](screenshots/mod103_btnfix.png) |
+| **Botón 94-U** • Unificador Gráfico de Partes | ![Unificador](screenshots/mod94_join.png) |
