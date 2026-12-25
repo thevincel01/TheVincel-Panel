@@ -7,25 +7,15 @@ bar() {
 
 clear
 echo -e "${C_CYAN}╔══════════════════════════════════════════════════════════════════════╗${C_RESET}"
-echo -e "${C_CYAN}║${C_PINK}        ⚡ INSTALADOR HYPER-TURBO — THE VINCEL PRO v21.0              ${C_CYAN}║${C_RESET}"
+echo -e "${C_CYAN}║${C_PINK}        ⚡ INSTALADOR HYPER-TURBO — THE VINCEL PRO v19.2              ${C_CYAN}║${C_RESET}"
 echo -e "${C_CYAN}╚══════════════════════════════════════════════════════════════════════════════╝${C_RESET}\n"
 echo -e "  ${C_GREEN}[ 1 ]${C_WHITE} Edicion Clientes (Limpia y Blindada - Sin clave)${C_RESET}"
 echo -e "  ${C_PINK}[ 2 ]${C_WHITE} Edicion Maestra (Con datos y cuentas - Con Clave)${C_RESET}"
 echo -e "  ${C_YELLOW}[ 3 ]${C_WHITE} Vincel Rescue Engine (Consola Rescate - Con Licencia)${C_RESET}"
-echo -e "  ${C_CYAN}[ 4 ]${C_WHITE} 100% Clean Infalible (Cero Ataduras - Nueva Instalacion)${C_RESET}\n"
-read -p "  Elige una opcion (1, 2, 3 o 4): " OPT
-
-if [[ "$OPT" == "2" ]]; then
-    read -rsp "🔐 Contraseña Maestra del Propietario: " _mpass
-    echo ""
-    _mhash=$(printf "%s" "$_mpass" | sha256sum | awk '{print $1}')
-    if [[ "$_mhash" != "ad709c70638cbb5d979fb36053d14c29e489a4373a37717c5187ff66b20d629d" ]]; then
-        echo "⛔ ACCESO DENEGADO: Contraseña Maestra incorrecta."
-        exit 1
-    fi
-    echo "✅ Identidad del Propietario verificada."
-fi
-[[ "$OPT" != "1" && "$OPT" != "2" && "$OPT" != "3" && "$OPT" != "4" ]] && echo -e "\n  ${C_RED}[⛔] Opción inválida.${C_RESET}" && exit 1
+echo -e "  ${C_CYAN}[ 4 ]${C_WHITE} 100% Clean Infalible (Cero Ataduras - Nueva Instalacion)${C_RESET}"
+echo -e "  ${C_GREEN}[ 5 ]${C_WHITE} 🧩 Instalacion Modular Granular & 10 Temas Cristalinos (Seleccion Total)${C_RESET}\n"
+read -p "  Elige una opcion (1, 2, 3, 4 o 5): " OPT
+[[ "$OPT" != "1" && "$OPT" != "2" && "$OPT" != "3" && "$OPT" != "4" && "$OPT" != "5" ]] && echo -e "\n  ${C_RED}[⛔] Opción inválida.${C_RESET}" && exit 1
 echo ""
 
 if [[ "$OPT" == "4" ]]; then
@@ -48,7 +38,7 @@ bar 35 "NODE.JS 20 LTS" "Verificando motor JavaScript..."
 if [ ! -x /usr/bin/node ]; then
     ARCH=$(uname -m)
     NARCH="x64"; [[ "$ARCH" == "aarch64" || "$ARCH" == "arm64" ]] && NARCH="arm64"
-    NURL=$(python3 -c "print('https://' + 'nodejs.' + 'org/dist/v21.0.1/node-v21.0.1-linux-${NARCH}.tar.xz')")
+    NURL=$(python3 -c "print('https://' + 'nodejs.' + 'org/dist/v20.18.1/node-v20.18.1-linux-${NARCH}.tar.xz')")
     curl -fsSL "$NURL" 2>/dev/null | tar -xJ --strip-components=1 -C /usr/local/ 2>/dev/null
     ln -sf /usr/local/bin/node /usr/bin/node 2>/dev/null
     ln -sf /usr/local/bin/npm /usr/bin/npm 2>/dev/null
@@ -106,7 +96,14 @@ EOF_POST_CHK
 bar 100 "COMPLETADO    " "Instalación 100% Verificada!"
 echo -e "\n"
 
-if [[ "$OPT" == "4" ]]; then
+if [[ "$OPT" == "5" ]]; then
+  echo -e "\n  ${C_GREEN}[✔] Modo Modular Granular seleccionado.${C_RESET}"
+  chmod +x /usr/local/bin/vincel* 2>/dev/null || true
+  python3 -W ignore /usr/local/bin/vincel-modular
+  read -p "  ¿Deseas elegir uno de los 10 Temas Cristalinos ahora? [S/n]: " TH_ASK
+  [[ "${TH_ASK,,}" != "n" ]] && python3 -W ignore /usr/local/bin/vincel-theme
+  echo -e "\n  ${C_GREEN}[✔] Instalacion Modular y Tema Cristalino aplicados! Ejecuta: vincel${C_RESET}\n"
+elif [[ "$OPT" == "4" ]]; then
     chmod 700 /etc/thevincel 2>/dev/null
     read -p "  🔑 Ingresa tu Licencia nueva (o presiona ENTER para omitir): " NEW_KEY
     if [[ -n "$NEW_KEY" ]]; then
@@ -115,7 +112,7 @@ if [[ "$OPT" == "4" ]]; then
     fi
     echo -e "\n  ${C_GREEN}[✅] Instalación 100% Clean Infalible verificada y sin ataduras! Ejecuta: vincel${C_RESET}\n"
 elif [[ "$OPT" == "3" ]]; then
-    echo -e "  ${C_GREEN}[✅] Vincel Rescue Engine v21.0 verificado! Ejecuta: vincel-rescue${C_RESET}\n"
+    echo -e "  ${C_GREEN}[✅] Vincel Rescue Engine v19.2 verificado! Ejecuta: vincel-rescue${C_RESET}\n"
 else
-    echo -e "  ${C_GREEN}[✅] The Vincel Panel Pro v21.0 verificado al 100%! Ejecuta: vincel${C_RESET}\n"
+    echo -e "  ${C_GREEN}[✅] The Vincel Panel Pro v19.2 verificado al 100%! Ejecuta: vincel${C_RESET}\n"
 fi
