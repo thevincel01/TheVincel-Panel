@@ -712,3 +712,13 @@ bash <(curl -sL https://raw.githubusercontent.com/thevincel01/TheVincel-Panel/ma
 | 🌐 DNS Turbo Switch (`#96`) | 🔑 Oracle Cloud Root Pass (`#97`) |
 | :---: | :---: |
 | ![DNS Turbo Switch](assets/screenshots/btn96_dnsturbo.png) | ![Oracle Cloud Root Pass](assets/screenshots/btn97_ocipass.png) |
+
+---
+
+### 🆕 Actualización Suite v22.0 — Instalador Modular, 10 Temas Cristalinos & Máquina del Tiempo (`25/12/2026 08:55`)
+
+- **[97] 🔑 Acceso Root & Contraseñas Oracle Cloud (`vincel-ocipass`):** Elimina bloqueos ocultos de `cloud-init` y `authorized_keys`, valida sintaxis con `sshd -t` y permite activar o cambiar contraseñas `root` de forma local o remota en las 10 VPS sin errores.
+- **[98] 🕰️ Máquina del Tiempo GitHub & Commits PRO (`vincel-commits` + Botón en Telegram):** Historial completo de puntos de guardado (`commits`), restauración selectiva de `README.md`, restauración de la suite completa o archivos individuales, y creación de snapshots instantáneos tanto desde terminal como desde Telegram (`🕰️ Commits GitHub`).
+- **[100] 🧩 Instalador Modular Granular & Restablecimiento Limpio (`vincel-modular` / `install.sh` Opción 5):** Permite marcar o desmarcar individualmente cada módulo y botón (`CORE` + botones `66`–`101`) antes de instalar, además de incluir restablecimiento limpio total para VPS nuevas.
+- **[101] 🎨 Estudio de 10 Temas Cristalinos & Animación Deslizante (`vincel-theme`):** 10 temas visuales completos con paletas RGB vivas sincronizadas en toda la interfaz (encabezado HUD, tabla central de protocolos y botones), tipografías ASCII responsivas y animación deslizante `✦ THE VINCEL ✦` en procesos de espera.
+- **⚡ Arranque Ultra-Rápido Paralelo:** Optimización del inicio de `vincel` ejecutando todas las auditorías de permisos y auto-reparación de servicios `systemd` en paralelo (`<0.4s`) sin omitir ninguna verificación.
