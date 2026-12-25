@@ -724,4 +724,4 @@ bash <(curl -sL https://raw.githubusercontent.com/thevincel01/TheVincel-Panel/ma
 - **⚡ Arranque Ultra-Rápido Paralelo:** Optimización del inicio de `vincel` ejecutando todas las auditorías de permisos y auto-reparación de servicios `systemd` en paralelo (`<0.4s`) sin omitir ninguna verificación.
 
 ---
-> **Última Release OTA:** `v22.8` (`25/12/2026 09:57`) — `245` módulos activos | Commit SHA: `dbbc0246e1`
+> **Última Release OTA:** `v22.9` (`25/12/2026 10:00`) — `245` módulos activos | Commit SHA: `247a9472ff`
