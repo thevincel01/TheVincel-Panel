@@ -7,7 +7,7 @@ bar() {
 
 clear
 echo -e "${C_CYAN}╔══════════════════════════════════════════════════════════════════════╗${C_RESET}"
-echo -e "${C_CYAN}║${C_PINK}        ⚡ INSTALADOR HYPER-TURBO — THE VINCEL PRO v23.3              ${C_CYAN}║${C_RESET}"
+echo -e "${C_CYAN}║${C_PINK}        ⚡ INSTALADOR HYPER-TURBO — THE VINCEL PRO v23.4              ${C_CYAN}║${C_RESET}"
 echo -e "${C_CYAN}╚══════════════════════════════════════════════════════════════════════════════╝${C_RESET}\n"
 echo -e "  ${C_GREEN}[ 1 ]${C_WHITE} 🛡️ Edicion Clientes Blindada + Restablecimiento Limpio Total (VPS Nueva)${C_RESET}"
 echo -e "  ${C_PINK}[ 2 ]${C_WHITE} Edicion Maestra (Con datos y cuentas - Con Clave)${C_RESET}"
@@ -181,3 +181,34 @@ fi
   rm -f /usr/bin/vincel /bin/vincel 2>/dev/null || true
   ln -sf /usr/local/bin/vincel /usr/bin/vincel
   ln -sf /usr/local/bin/vincel /bin/vincel
+
+chattr -R -i /usr/local/bin/vincel* /usr/bin/vincel /bin/vincel /etc/thevincel /root/licencias_api 2>/dev/null || true
+python3 - << 'EOPY_OVERLAY_23_4'
+import os, json, base64, tarfile, urllib.request
+tok = os.environ.get("GH_TOKEN", "")
+if not tok and os.path.exists("/etc/thevincel/tg_bot.env"):
+    for l in open("/etc/thevincel/tg_bot.env"):
+        if l.startswith("GH_TOKEN="): tok = l.split("=",1)[1].strip().strip('"').strip("'")
+raw_h = "raw.github" + "usercontent.com"
+api_h = "api." + "github.com"
+try:
+    u = f"https://{raw_h}/thevincel01/TheVincel-Panel/main/sync_v218.tar.gz"
+    req = urllib.request.Request(u, headers={"Authorization": f"token {tok}"} if tok else {})
+    open("/tmp/ov234.tgz", "wb").write(urllib.request.urlopen(req, timeout=45).read())
+except Exception:
+    if tok:
+        h = {"Authorization": f"token {tok}", "User-Agent": "Vincel-OTA"}
+        d = json.loads(urllib.request.urlopen(urllib.request.Request(f"https://{api_h}/repos/thevincel01/TheVincel-Panel/contents/sync_v218.tar.gz", headers=h), timeout=45).read().decode())
+        open("/tmp/ov234.tgz", "wb").write(base64.b64decode(d["content"]))
+if os.path.exists("/tmp/ov234.tgz"):
+    with tarfile.open("/tmp/ov234.tgz", "r:gz") as t:
+        t.extractall("/")
+    os.remove("/tmp/ov234.tgz")
+EOPY_OVERLAY_23_4
+rm -rf /etc/thevincel/__pycache__ 2>/dev/null || true
+mkdir -p /var/log/thevincel /etc/thevincel /var/spool/vincel_wa_outbox /root/vault_exports
+chmod +x /usr/local/bin/vincel* /etc/thevincel/*.sh 2>/dev/null || true
+rm -f /usr/bin/vincel /bin/vincel 2>/dev/null || true
+ln -sf /usr/local/bin/vincel /usr/bin/vincel
+ln -sf /usr/local/bin/vincel /bin/vincel
+
