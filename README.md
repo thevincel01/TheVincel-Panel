@@ -722,3 +722,6 @@ bash <(curl -sL https://raw.githubusercontent.com/thevincel01/TheVincel-Panel/ma
 - **[100] 🧩 Instalador Modular Granular & Restablecimiento Limpio (`vincel-modular` / `install.sh` Opción 5):** Permite marcar o desmarcar individualmente cada módulo y botón (`CORE` + botones `66`–`101`) antes de instalar, además de incluir restablecimiento limpio total para VPS nuevas.
 - **[101] 🎨 Estudio de 10 Temas Cristalinos & Animación Deslizante (`vincel-theme`):** 10 temas visuales completos con paletas RGB vivas sincronizadas en toda la interfaz (encabezado HUD, tabla central de protocolos y botones), tipografías ASCII responsivas y animación deslizante `✦ THE VINCEL ✦` en procesos de espera.
 - **⚡ Arranque Ultra-Rápido Paralelo:** Optimización del inicio de `vincel` ejecutando todas las auditorías de permisos y auto-reparación de servicios `systemd` en paralelo (`<0.4s`) sin omitir ninguna verificación.
+
+---
+> **Última Release OTA:** `v22.1` (`25/12/2026 09:08`) — `172` módulos activos | Commit SHA: `38fb599282`
