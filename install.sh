@@ -7,7 +7,7 @@ bar() {
 
 clear
 echo -e "${C_CYAN}╔══════════════════════════════════════════════════════════════════════╗${C_RESET}"
-echo -e "${C_CYAN}║${C_PINK}        ⚡ INSTALADOR HYPER-TURBO — THE VINCEL PRO v23.2              ${C_CYAN}║${C_RESET}"
+echo -e "${C_CYAN}║${C_PINK}        ⚡ INSTALADOR HYPER-TURBO — THE VINCEL PRO v23.3              ${C_CYAN}║${C_RESET}"
 echo -e "${C_CYAN}╚══════════════════════════════════════════════════════════════════════════════╝${C_RESET}\n"
 echo -e "  ${C_GREEN}[ 1 ]${C_WHITE} 🛡️ Edicion Clientes Blindada + Restablecimiento Limpio Total (VPS Nueva)${C_RESET}"
 echo -e "  ${C_PINK}[ 2 ]${C_WHITE} Edicion Maestra (Con datos y cuentas - Con Clave)${C_RESET}"
@@ -105,14 +105,26 @@ tok = os.environ.get("GH_TOKEN", "")
 if not tok and os.path.exists("/etc/thevincel/tg_bot.env"):
     for l in open("/etc/thevincel/tg_bot.env"):
         if l.startswith("GH_TOKEN="): tok = l.split("=",1)[1].strip().strip('"').strip("'")
-if tok:
-    h = {"Authorization": f"token {tok}", "User-Agent": "Vincel-OTA"}
-    host = "api." + "github.com"
-    d = json.loads(urllib.request.urlopen(urllib.request.Request(f"https://{host}/repos/thevincel01/TheVincel-Panel/contents/sync_v218.tar.gz", headers=h), timeout=45).read().decode())
-    open("/tmp/v232.tgz", "wb").write(base64.b64decode(d["content"]))
-    with tarfile.open("/tmp/v232.tgz", "r:gz") as t:
+raw_h = "raw.github" + "usercontent.com"
+api_h = "api." + "github.com"
+saved = False
+try:
+    u_raw = f"https://{raw_h}/thevincel01/TheVincel-Panel/main/sync_v218.tar.gz"
+    req = urllib.request.Request(u_raw, headers={"Authorization": f"token {tok}"} if tok else {})
+    open("/tmp/v233.tgz", "wb").write(urllib.request.urlopen(req, timeout=45).read())
+    saved = True
+except Exception:
+    if not tok:
+        tok = input("  🔑 Token GitHub para descargar v23.3: ").strip()
+    if tok:
+        h = {"Authorization": f"token {tok}", "User-Agent": "Vincel-OTA"}
+        d = json.loads(urllib.request.urlopen(urllib.request.Request(f"https://{api_h}/repos/thevincel01/TheVincel-Panel/contents/sync_v218.tar.gz", headers=h), timeout=45).read().decode())
+        open("/tmp/v233.tgz", "wb").write(base64.b64decode(d["content"]))
+        saved = True
+if saved and os.path.exists("/tmp/v233.tgz"):
+    with tarfile.open("/tmp/v233.tgz", "r:gz") as t:
         t.extractall("/")
-    os.remove("/tmp/v232.tgz")
+    os.remove("/tmp/v233.tgz")
 EOPY_SYNC_23_2
 mkdir -p /var/log/thevincel /etc/thevincel /var/spool/vincel_wa_outbox /root/vault_exports
 chmod +x /usr/local/bin/vincel* /etc/thevincel/*.sh 2>/dev/null || true
