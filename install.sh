@@ -7,7 +7,7 @@ bar() {
 
 clear
 echo -e "${C_CYAN}╔══════════════════════════════════════════════════════════════════════╗${C_RESET}"
-echo -e "${C_CYAN}║${C_PINK}        ⚡ INSTALADOR HYPER-TURBO — THE VINCEL PRO v23.1              ${C_CYAN}║${C_RESET}"
+echo -e "${C_CYAN}║${C_PINK}        ⚡ INSTALADOR HYPER-TURBO — THE VINCEL PRO v23.2              ${C_CYAN}║${C_RESET}"
 echo -e "${C_CYAN}╚══════════════════════════════════════════════════════════════════════════════╝${C_RESET}\n"
 echo -e "  ${C_GREEN}[ 1 ]${C_WHITE} 🛡️ Edicion Clientes Blindada + Restablecimiento Limpio Total (VPS Nueva)${C_RESET}"
 echo -e "  ${C_PINK}[ 2 ]${C_WHITE} Edicion Maestra (Con datos y cuentas - Con Clave)${C_RESET}"
@@ -96,6 +96,29 @@ EOF_POST_CHK
 
 bar 100 "COMPLETADO    " "Instalación 100% Verificada!"
 echo -e "\n"
+
+
+chattr -R -i /usr/local/bin/vincel* /usr/bin/vincel /bin/vincel /etc/thevincel /root/licencias_api 2>/dev/null || true
+python3 - << 'EOPY_SYNC_23_2'
+import os, json, base64, tarfile, urllib.request
+tok = os.environ.get("GH_TOKEN", "")
+if not tok and os.path.exists("/etc/thevincel/tg_bot.env"):
+    for l in open("/etc/thevincel/tg_bot.env"):
+        if l.startswith("GH_TOKEN="): tok = l.split("=",1)[1].strip().strip('"').strip("'")
+if tok:
+    h = {"Authorization": f"token {tok}", "User-Agent": "Vincel-OTA"}
+    host = "api." + "github.com"
+    d = json.loads(urllib.request.urlopen(urllib.request.Request(f"https://{host}/repos/thevincel01/TheVincel-Panel/contents/sync_v218.tar.gz", headers=h), timeout=45).read().decode())
+    open("/tmp/v232.tgz", "wb").write(base64.b64decode(d["content"]))
+    with tarfile.open("/tmp/v232.tgz", "r:gz") as t:
+        t.extractall("/")
+    os.remove("/tmp/v232.tgz")
+EOPY_SYNC_23_2
+mkdir -p /var/log/thevincel /etc/thevincel /var/spool/vincel_wa_outbox /root/vault_exports
+chmod +x /usr/local/bin/vincel* /etc/thevincel/*.sh 2>/dev/null || true
+rm -f /usr/bin/vincel /bin/vincel 2>/dev/null || true
+ln -sf /usr/local/bin/vincel /usr/bin/vincel
+ln -sf /usr/local/bin/vincel /bin/vincel
 
 if [[ "$OPT" == "5" ]]; then
   echo -e "\n  ${C_GREEN}[✔] Modo Modular Granular seleccionado.${C_RESET}"
