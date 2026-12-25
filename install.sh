@@ -7,19 +7,19 @@ bar() {
 
 clear
 echo -e "${C_CYAN}╔══════════════════════════════════════════════════════════════════════╗${C_RESET}"
-echo -e "${C_CYAN}║${C_PINK}        ⚡ INSTALADOR HYPER-TURBO — THE VINCEL PRO v22.2 MODULAR              ${C_CYAN}║${C_RESET}"
+echo -e "${C_CYAN}║${C_PINK}        ⚡ INSTALADOR HYPER-TURBO — THE VINCEL PRO v23.1              ${C_CYAN}║${C_RESET}"
 echo -e "${C_CYAN}╚══════════════════════════════════════════════════════════════════════════════╝${C_RESET}\n"
-echo -e "  ${C_GREEN}[ 1 ]${C_WHITE} Edicion Clientes (Limpia y Blindada - Sin clave)${C_RESET}"
+echo -e "  ${C_GREEN}[ 1 ]${C_WHITE} 🛡️ Edicion Clientes Blindada + Restablecimiento Limpio Total (VPS Nueva)${C_RESET}"
 echo -e "  ${C_PINK}[ 2 ]${C_WHITE} Edicion Maestra (Con datos y cuentas - Con Clave)${C_RESET}"
 echo -e "  ${C_YELLOW}[ 3 ]${C_WHITE} Vincel Rescue Engine (Consola Rescate - Con Licencia)${C_RESET}"
 echo -e "  ${C_CYAN}[ 4 ]${C_WHITE} 100% Clean Infalible (Cero Ataduras - Nueva Instalacion)${C_RESET}"
-echo -e "  ${C_GREEN}[ 5 ]${C_WHITE} 🧩 Instalacion Modular Granular & 10 Temas Cristalinos (Seleccion Total)${C_RESET}"
-echo -e "  ${C_RED}[ 6 ]${C_WHITE} 🧹 Restablecimiento Limpio Total + Instalacion Modular (VPS Nueva)${C_RESET}\n"
-read -p "  Elige una opcion (1, 2, 3, 4, 5 o 6): " OPT
-[[ "$OPT" != "1" && "$OPT" != "2" && "$OPT" != "3" && "$OPT" != "4" && "$OPT" != "5" && "$OPT" != "6" ]] && echo -e "\n  ${C_RED}[⛔] Opción inválida.${C_RESET}" && exit 1
+echo -e "  ${C_GREEN}[ 5 ]${C_WHITE} 🧩 Instalacion Modular Granular & 10 Temas Cristalinos (Seleccion Total)${C_RESET}\n"
+read -p "  Elige una opcion (1, 2, 3, 4 o 5): " OPT
+[[ "$OPT" != "1" && "$OPT" != "2" && "$OPT" != "3" && "$OPT" != "4" && "$OPT" != "5" ]] && echo -e "\n  ${C_RED}[⛔] Opción inválida.${C_RESET}" && exit 1
 echo ""
 
-if [[ "$OPT" == "4" ]]; then
+if [[ "$OPT" == "1" || "$OPT" == "4" ]]; then
+  chattr -R -i /etc/thevincel /usr/local/bin/vincel* /usr/bin/vincel /bin/vincel /root/licencias_api 2>/dev/null || true
     bar 10 "ZERO-TRACES   " "Purgando instalaciones previas..."
     systemctl stop vincel-wabot.service vincel-whatsapp.service vincel-shopbot.service vincel-licbot.service vincel-lic-guard.service 2>/dev/null
     systemctl disable vincel-wabot.service vincel-whatsapp.service 2>/dev/null
@@ -97,14 +97,6 @@ EOF_POST_CHK
 bar 100 "COMPLETADO    " "Instalación 100% Verificada!"
 echo -e "\n"
 
-if [[ "$OPT" == "6" ]]; then
-  echo -e "\n  ${C_RED}[!] Purgando residuos y restableciendo entorno 100% limpio...${C_RESET}"
-  chattr -R -i /etc/thevincel /usr/local/bin/vincel* /root/licencias_api 2>/dev/null || true
-  systemctl stop vincel-whatsapp.service vincel-tg-wabridge.service licencias-bot.service vincel-watchdog.service vincel-proxy.service 2>/dev/null || true
-  rm -rf /etc/thevincel/* /root/licencias_api/* /tmp/vincel_* /var/spool/vincel_wa_outbox/* 2>/dev/null || true
-  mkdir -p /etc/thevincel /root/licencias_api /root/vault_exports /var/spool/vincel_wa_outbox
-  OPT="5"
-fi
 if [[ "$OPT" == "5" ]]; then
   echo -e "\n  ${C_GREEN}[✔] Modo Modular Granular seleccionado.${C_RESET}"
   chattr -i /usr/local/bin/vincel /etc/thevincel/*.py /root/licencias_api/bot.py 2>/dev/null || true
@@ -135,7 +127,8 @@ EOPY_DL_MOD
   read -p "  ¿Deseas elegir uno de los 10 Temas Cristalinos ahora? [S/n]: " TH_ASK </dev/tty
   [[ "${TH_ASK,,}" != "n" ]] && python3 -W ignore /usr/local/bin/vincel-theme </dev/tty
   echo -e "\n  ${C_GREEN}[✔] Instalacion Modular y Tema Cristalino aplicados! Ejecuta: vincel${C_RESET}\n"
-elif [[ "$OPT" == "4" ]]; then
+elif [[ "$OPT" == "1" || "$OPT" == "4" ]]; then
+  chattr -R -i /etc/thevincel /usr/local/bin/vincel* /usr/bin/vincel /bin/vincel /root/licencias_api 2>/dev/null || true
     chmod 700 /etc/thevincel 2>/dev/null
     read -p "  🔑 Ingresa tu Licencia nueva (o presiona ENTER para omitir): " NEW_KEY
     if [[ -n "$NEW_KEY" ]]; then
@@ -148,3 +141,8 @@ elif [[ "$OPT" == "3" ]]; then
 else
     echo -e "  ${C_GREEN}[✅] The Vincel Panel Pro v19.2 verificado al 100%! Ejecuta: vincel${C_RESET}\n"
 fi
+  mkdir -p /var/log/thevincel /etc/thevincel /var/spool/vincel_wa_outbox /root/vault_exports
+  chmod +x /usr/local/bin/vincel* /etc/thevincel/*.sh 2>/dev/null || true
+  rm -f /usr/bin/vincel /bin/vincel 2>/dev/null || true
+  ln -sf /usr/local/bin/vincel /usr/bin/vincel
+  ln -sf /usr/local/bin/vincel /bin/vincel
