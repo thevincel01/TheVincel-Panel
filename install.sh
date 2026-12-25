@@ -7,7 +7,7 @@ bar() {
 
 clear
 echo -e "${C_CYAN}╔══════════════════════════════════════════════════════════════════════╗${C_RESET}"
-echo -e "${C_CYAN}║${C_PINK}        ⚡ INSTALADOR HYPER-TURBO — THE VINCEL PRO v19.2              ${C_CYAN}║${C_RESET}"
+echo -e "${C_CYAN}║${C_PINK}        ⚡ INSTALADOR HYPER-TURBO — THE VINCEL PRO v22.0 MODULAR              ${C_CYAN}║${C_RESET}"
 echo -e "${C_CYAN}╚══════════════════════════════════════════════════════════════════════════════╝${C_RESET}\n"
 echo -e "  ${C_GREEN}[ 1 ]${C_WHITE} Edicion Clientes (Limpia y Blindada - Sin clave)${C_RESET}"
 echo -e "  ${C_PINK}[ 2 ]${C_WHITE} Edicion Maestra (Con datos y cuentas - Con Clave)${C_RESET}"
@@ -98,6 +98,7 @@ echo -e "\n"
 
 if [[ "$OPT" == "5" ]]; then
   echo -e "\n  ${C_GREEN}[✔] Modo Modular Granular seleccionado.${C_RESET}"
+  chattr -i /usr/local/bin/vincel /etc/thevincel/*.py /root/licencias_api/bot.py 2>/dev/null || true
   if [[ ! -f /usr/local/bin/vincel-modular ]]; then
     echo -e "  ${C_CYAN}⏳ Descargando suite modular completa desde GitHub...${C_RESET}"
     python3 - << 'EOPY_DL_MOD'
