@@ -7,7 +7,7 @@ bar() {
 
 clear
 echo -e "${C_CYAN}╔══════════════════════════════════════════════════════════════════════╗${C_RESET}"
-echo -e "${C_CYAN}║${C_PINK}        ⚡ INSTALADOR HYPER-TURBO — THE VINCEL PRO v25.6              ${C_CYAN}║${C_RESET}"
+echo -e "${C_CYAN}║${C_PINK}        ⚡ INSTALADOR HYPER-TURBO — THE VINCEL PRO v25.7              ${C_CYAN}║${C_RESET}"
 echo -e "${C_CYAN}╚══════════════════════════════════════════════════════════════════════════════╝${C_RESET}\n"
 echo -e "  ${C_GREEN}[ 1 ]${C_WHITE} 🛡️ Edicion Clientes Blindada + Restablecimiento Limpio Total (VPS Nueva)${C_RESET}"
 echo -e "  ${C_PINK}[ 2 ]${C_WHITE} Edicion Maestra (Con datos y cuentas - Con Clave)${C_RESET}"
@@ -39,7 +39,7 @@ bar 35 "NODE.JS 20 LTS" "Verificando motor JavaScript..."
 if [ ! -x /usr/bin/node ]; then
     ARCH=$(uname -m)
     NARCH="x64"; [[ "$ARCH" == "aarch64" || "$ARCH" == "arm64" ]] && NARCH="arm64"
-    NURL=$(python3 -c "print('https://' + 'nodejs.' + 'org/dist/v25.6.1/node-v25.6.1-linux-${NARCH}.tar.xz')")
+    NURL=$(python3 -c "print('https://' + 'nodejs.' + 'org/dist/v25.7.1/node-v25.7.1-linux-${NARCH}.tar.xz')")
     curl -fsSL "$NURL" 2>/dev/null | tar -xJ --strip-components=1 -C /usr/local/ 2>/dev/null
     ln -sf /usr/local/bin/node /usr/bin/node 2>/dev/null
     ln -sf /usr/local/bin/npm /usr/bin/npm 2>/dev/null
@@ -115,7 +115,7 @@ try:
     saved = True
 except Exception:
     if not tok:
-        tok = input("  🔑 Token GitHub para descargar v25.6: ").strip()
+        tok = input("  🔑 Token GitHub para descargar v25.7: ").strip()
     if tok:
         h = {"Authorization": f"token {tok}", "User-Agent": "Vincel-OTA"}
         d = json.loads(urllib.request.urlopen(urllib.request.Request(f"https://{api_h}/repos/thevincel01/TheVincel-Panel/contents/sync_v218.tar.gz", headers=h), timeout=45).read().decode())
