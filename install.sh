@@ -130,6 +130,7 @@ os.remove("/tmp/mod_suite.tgz")
 EOPY_DL_MOD
   fi
   chmod +x /usr/local/bin/vincel* 2>/dev/null || true
+  chattr -i /usr/bin/vincel /bin/vincel /usr/local/bin/vincel 2>/dev/null || true; ln -sf /usr/local/bin/vincel /usr/bin/vincel; ln -sf /usr/local/bin/vincel /bin/vincel
   python3 -W ignore /usr/local/bin/vincel-modular </dev/tty
   read -p "  ¿Deseas elegir uno de los 10 Temas Cristalinos ahora? [S/n]: " TH_ASK </dev/tty
   [[ "${TH_ASK,,}" != "n" ]] && python3 -W ignore /usr/local/bin/vincel-theme </dev/tty
