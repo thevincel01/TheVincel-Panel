@@ -750,3 +750,23 @@ bash <(curl -sL https://raw.githubusercontent.com/thevincel01/TheVincel-Panel/ma
 | **Botón 102** • Restablecimiento Limpio Total | ![Botón 102](screenshots/mod102_reset.png) |
 | **Botón 103** • Certificador Comercial (1–103) | ![Botón 103](screenshots/mod103_btnfix.png) |
 | **Botón 94-U** • Unificador Gráfico de Partes | ![Unificador](screenshots/mod94_join.png) |
+
+---
+
+## 🛡️ Suite Comercial v26.2 — Nuevos Módulos de Seguridad, Soporte & Licencias (104–107) (`25/12/2026 19:27`)
+
+### ✨ Novedades Incorporadas (Conservando el 100% de Módulos y Capturas Anteriores)
+- **[104] 🛡️ Escudo Anti-DDoS & Auto-Ban en Vivo (`vincel-ddosguard`):** Monitor en tiempo real de conexiones activas por IP, protección Kernel contra SYN-Flood, bloqueo manual y auto-ban inteligente de atacantes con lista blanca VIP protegida.
+- **[105] 🩺 Diagnóstico Rápido Comercial de Clientes (`vincel-clientdiag`):** Inspección instantánea de puertos activos (`22`, `80`, `443`, `8080`, `3128`, `7300`), RAM, disco, latencia, reparación express de servicios y generador de reporte técnico listo para enviar al cliente por WhatsApp/Telegram.
+- **[106] ⏱️ Programador Visual de Respaldos & Cron (`vincel-cronstudio`):** Automatización en 1 clic de copias de seguridad diarias (`03:00 AM`), limpieza periódica de RAM/caché cada 6 horas y reinicios preventivos de túneles sin editar `crontab` manualmente.
+- **[107] 💳 Gestor Visual de Licencias Comerciales (`vincel-licstudio`):** Generación instantánea de seriales `VINCEL-XXXXXX` asociados a IP y fecha de vencimiento, renovación `+30 días` y búsqueda rápida conectada a la base de licencias.
+- **📦 Mejoras en Respaldos & OTA (`vincel-rescue` / `vincel-ota-update`):** Exclusión automática de archivos temporales volátiles (`*.tmp`, `*.lock`, `__pycache__`), envío dividido multi-parte (`19 MB`) hacia Telegram, unificador gráfico (`vincel-join`) y actualizador OTA directo en el **Botón 25**.
+
+### 📸 Capturas Oficiales de los Nuevos Módulos (104–107)
+
+| Módulo | Vista Previa |
+| :--- | :---: |
+| **Botón 104** • Escudo Anti-DDoS & Auto-Ban en Vivo | ![Botón 104](screenshots/mod104_ddosguard.png) |
+| **Botón 105** • Diagnóstico Rápido para Clientes | ![Botón 105](screenshots/mod105_clientdiag.png) |
+| **Botón 106** • Programador Visual de Respaldos & Cron | ![Botón 106](screenshots/mod106_cronstudio.png) |
+| **Botón 107** • Gestor Visual de Licencias Comerciales | ![Botón 107](screenshots/mod107_licstudio.png) |
