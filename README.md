@@ -802,11 +802,3 @@ bash <(curl -sL https://raw.githubusercontent.com/thevincel01/TheVincel-Panel/ma
 | Módulo | Vista Previa |
 | :--- | :---: |
 | **Botón 109** • Doctor Maestro & Auto-Reparador Integral PRO | ![Botón 109](screenshots/mod109_autodoc.png) |
-
----
-
-## 🌐 Suite Comercial v28.4 — Auto-Detección de IP Pública (Oracle NAT) & Auto-Reparación DNS (`26/12/2026 00:12`)
-
-### ✨ Novedades Incorporadas (Conservando el 100% de Módulos y Capturas Anteriores)
-- **🌍 Detección Automática de IP Pública en Servidores Cloud NAT (`vincel_ui_turbo.py`):** Resuelve y cachea automáticamente la IP pública real en instancias detrás de NAT interno (`10.0.0.x` / `172.x` / `192.168.x`, como Oracle Cloud) para mostrarla siempre en la telemetría del HUD.
-- **🩺 Auto-Reparación de DNS (`/etc/resolv.conf`) en el Botón 109 (`vincel-autodoc`):** Detecta fallos de resolución de nombres (`Temporary failure in name resolution` tras usar WARP o túneles DNS) y restaura automáticamente los servidores `1.1.1.1` y `8.8.8.8`.
