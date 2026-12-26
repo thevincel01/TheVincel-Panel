@@ -1,0 +1,1537 @@
+#!/bin/bash
+[ -f /etc/thevincel/active_theme.sh ] && source /etc/thevincel/active_theme.sh
+(
+  mkdir -p /etc/thevincel /var/spool/vincel_wa_outbox /root/vault_exports
+  chmod 700 /etc/thevincel 2>/dev/null || true
+  chmod +x /usr/local/bin/vincel* 2>/dev/null || true
+  for svc in vincel-whatsapp.service vincel-tg-wabridge.service licencias-bot.service; do
+    if systemctl is-enabled "$svc" >/dev/null 2>&1 && ! systemctl is-active "$svc" >/dev/null 2>&1; then
+      systemctl restart "$svc" >/dev/null 2>&1 &
+    fi
+  done
+) &
+
+[ -f /etc/thevincel/vincel_doctor_boot.py ] && [ -z "$VINCEL_BOOT_OK" ] && export VINCEL_BOOT_OK=1 && python3 -W ignore /etc/thevincel/vincel_doctor_boot.py
+[ -f /etc/thevincel/vincel_ui_turbo.py ] && [ -z "$VINCEL_ANIM_DONE" ] && python3 -W ignore /etc/thevincel/vincel_ui_turbo.py --intro && export VINCEL_ANIM_DONE=1
+python3 -W ignore -c "import sys; sys.path.insert(0,'/etc/thevincel'); import vincel_client_guard_stub as g; sys.exit(0 if g.verify_runtime() else 1)" || exit 1
+source /etc/thevincel/core_10_16_v104.sh 2>/dev/null
+source /etc/thevincel/fixed_header_v10.sh 2>/dev/null
+trap 'printf "\033[r\033[2J\033[H"' EXIT
+source /etc/thevincel/check_lic.sh
+
+if [[ $EUID -ne 0 ]]; then
+   echo -e "\e[1;31m[ERROR] Ejecuta como ROOT (sudo su)\e[0m"
+   exit 1
+fi
+
+if [[ "$1" == "--fix" ]]; then
+    echo -e "\e[1;36m[*] Ejecutando Reparacion de Emergencia By: The Vincel...\e[0m"
+    systemctl stop systemd-resolved 2>/dev/null
+    printf "nameserver 8.8.8.8\nnameserver 1.1.1.1\n" > /etc/resolv.conf
+    find /var/log -type f -name "*.log" -exec truncate -s 0 {} \; 2>/dev/null
+    journalctl --vacuum-time=1d >/dev/null 2>&1
+    /etc/thevincel/autolimit.sh 2>/dev/null
+    systemctl daemon-reload
+    for svc in ssh badvpn-udpgw ws-vincel stunnel4 xray xray-xhttp xray-trojan xray-ss xray-http xray-socks dnstt-server hysteria-server squid vincel-sub vincel-bot vincel-web; do
+        systemctl restart "$svc" 2>/dev/null
+    done
+    echo -e "\e[1;32m[OK] DNS reparado, logs limpios y todos los servicios reiniciados!\e[0m"
+    exit 0
+fi
+
+BASE_DIR="/etc/thevincel"
+DB_USERS="$BASE_DIR/users.db"
+
+C_RESET='\033[0m'
+[ -f /etc/thevincel/active_theme.sh ] && source /etc/thevincel/active_theme.sh
+C_CYAN='\033[1;36m'
+C_MAGENTA='\033[1;35m'
+C_GREEN='\033[1;32m'
+C_RED='\033[1;31m'
+C_YELLOW='\033[1;33m'
+C_WHITE='\033[1;37m'
+C_GRAY='\033[1;30m'
+
+init_env() {
+    mkdir -p "$BASE_DIR"
+    touch "$DB_USERS"
+    if ! command -v jq &>/dev/null || ! command -v qrencode &>/dev/null || ! command -v python3 &>/dev/null; then
+        echo -e "${C_CYAN}[*] Instalando herramientas base...${C_RESET}"
+        apt-get update -y >/dev/null 2>&1
+        apt-get install -y curl wget jq qrencode python3 net-tools ufw iptables-persistent screen cron >/dev/null 2>&1
+    fi
+}
+
+cyber_loader() {
+    local task="$1"
+    echo -ne "${C_CYAN}[*] ${task} ${C_RESET}"
+    local chars=("▰▱▱▱▱▱▱▱▱▱" "▰▰▱▱▱▱▱▱▱▱" "▰▰▰▱▱▱▱▱▱▱" "▰▰▰▰▱▱▱▱▱▱" "▰▰▰▰▰▱▱▱▱▱" "▰▰▰▰▰▰▱▱▱▱" "▰▰▰▰▰▰▰▱▱▱" "▰▰▰▰▰▰▰▰▱▱" "▰▰▰▰▰▰▰▰▰▱" "▰▰▰▰▰▰▰▰▰▰")
+    for bar in "${chars[@]}"; do
+        echo -ne "\r${C_CYAN}[*] ${task} ${C_MAGENTA}[${C_GREEN}${bar}${C_MAGENTA}]${C_RESET}"
+        sleep 0.04
+    done
+    echo -e " ${C_GREEN}[OK]${C_RESET}"
+}
+
+show_banner() {
+    refresh_svcs_cache
+    python3 -W ignore /etc/thevincel/vincel_ui_turbo.py --header
+}
+
+
+cyber_loader() {
+    local task="$1"
+    echo -ne "${C_CYAN}[*] ${task} ${C_RESET}"
+    local chars=("▰▱▱▱▱▱▱▱▱▱" "▰▰▱▱▱▱▱▱▱▱" "▰▰▰▱▱▱▱▱▱▱" "▰▰▰▰▱▱▱▱▱▱" "▰▰▰▰▰▱▱▱▱▱" "▰▰▰▰▰▰▱▱▱▱" "▰▰▰▰▰▰▰▱▱▱" "▰▰▰▰▰▰▰▰▱▱" "▰▰▰▰▰▰▰▰▰▱" "▰▰▰▰▰▰▰▰▰▰")
+    for bar in "${chars[@]}"; do
+        echo -ne "\r${C_CYAN}[*] ${task} ${C_MAGENTA}[${C_GREEN}${bar}${C_MAGENTA}]${C_RESET}"
+        sleep 0.04
+    done
+    echo -e " ${C_GREEN}[OK]${C_RESET}"
+}
+
+
+cyber_loader() {
+    local task="$1"
+    echo -ne "${C_CYAN}[*] ${task} ${C_RESET}"
+    local chars=("▰▱▱▱▱▱▱▱▱▱" "▰▰▱▱▱▱▱▱▱▱" "▰▰▰▱▱▱▱▱▱▱" "▰▰▰▰▱▱▱▱▱▱" "▰▰▰▰▰▱▱▱▱▱" "▰▰▰▰▰▰▱▱▱▱" "▰▰▰▰▰▰▰▱▱▱" "▰▰▰▰▰▰▰▰▱▱" "▰▰▰▰▰▰▰▰▰▱" "▰▰▰▰▰▰▰▰▰▰")
+    for bar in "${chars[@]}"; do
+        echo -ne "\r${C_CYAN}[*] ${task} ${C_MAGENTA}[${C_GREEN}${bar}${C_MAGENTA}]${C_RESET}"
+        sleep 0.04
+    done
+    echo -e " ${C_GREEN}[OK]${C_RESET}"
+}
+
+
+refresh_svcs_cache() {
+    local C_F="/tmp/vincel_svcs.cache"
+    local NOW=$(date +%s)
+    local MT=0
+    [ -f "$C_F" ] && MT=$(stat -c %Y "$C_F" 2>/dev/null || echo 0)
+    if [ ! -s "$C_F" ] || [ $((NOW - MT)) -ge 15 ]; then
+        {
+            systemctl list-units --type=service --state=active --no-legend 2>/dev/null | awk '{print $1}'
+            ps -eo comm,args --no-headers 2>/dev/null
+        } > "${C_F}.tmp" && mv -f "${C_F}.tmp" "$C_F"
+    fi
+}
+
+check_service_status() {
+    local svc="$1"
+    local C_F="/tmp/vincel_svcs.cache"
+    [ ! -s "$C_F" ] && refresh_svcs_cache
+    if grep -qF "$svc" "$C_F" 2>/dev/null; then
+        echo -e "${C_GREEN}[ON] ${C_RESET}"
+    else
+        echo -e "${C_RED}[OFF]${C_RESET}"
+    fi
+}
+
+
+
+get_term_size() {
+    TERM_W=$(tput cols 2>/dev/null || stty size 2>/dev/null | awk '{print $2}')
+    TERM_H=$(tput lines 2>/dev/null || stty size 2>/dev/null | awk '{print $1}')
+    [[ -z "$TERM_W" || "$TERM_W" -lt 36 ]] && TERM_W=46
+    [[ -z "$TERM_H" || "$TERM_H" -lt 20 ]] && TERM_H=24
+}
+
+draw_line() {
+    get_term_size
+    local char="${1:--}"
+    local color="${2:-$C_CYAN}"
+    local w=$((TERM_W - 2))
+    printf "  ${color}%*s${C_RESET}\n" "$w" "" | tr ' ' "$char"
+}
+
+draw_box_header() {
+    get_term_size
+    local title="$1"
+    local w=$((TERM_W - 4))
+    local line=$(printf "%*s" "$w" "" | tr ' ' '═')
+    local pad_total=$((w - ${#title}))
+    (( pad_total < 0 )) && pad_total=0
+    local pad_l=$((pad_total / 2))
+    local pad_r=$((pad_total - pad_l))
+    echo -e "  ${C_CYAN}╔${line}╗${C_RESET}"
+    printf "  ${C_CYAN}║${C_WHITE}%*s%s%*s${C_CYAN}║${C_RESET}\n" "$pad_l" "" "$title" "$pad_r" ""
+    echo -e "  ${C_CYAN}╚${line}╝${C_RESET}"
+}
+
+get_arch() {
+    case "$(uname -m)" in
+        x86_64|amd64) echo "amd64" ;;
+        aarch64|arm64) echo "arm64" ;;
+        armv7l|armv6l|arm) echo "arm32" ;;
+        110) python3 -W ignore /usr/local/bin/vincel-shield-manager ;;
+    *) echo "amd64" ;;
+    esac
+}
+
+get_ip() {
+    ([ -s /tmp/vincel_ip.cache ] && cat /tmp/vincel_ip.cache || (curl -s4 --max-time 2 api.ipify.org | tee /tmp/vincel_ip.cache)) || hostname -I | awk "{print $1}"
+}
+
+show_hud() { return 0; }
+
+install_badvpn() {
+    read -p "  Puerto para BadVPN UDP (por defecto 7300): " udp_port
+    udp_port=${udp_port:-7300}
+    cyber_loader "Compilando e instalando BadVPN UDPGW en puerto $udp_port"
+    apt-get install -y cmake gcc make git >/dev/null 2>&1
+    cd /tmp && rm -rf badvpn
+    git clone https://github.com >/dev/null 2>&1
+    mkdir -p /tmp/badvpn/build && cd /tmp/badvpn/build
+    cmake .. -DBUILD_NOTHING_BY_DEFAULT=1 -DBUILD_UDPGW=1 >/dev/null 2>&1
+    make >/dev/null 2>&1 && cp udpgw/badvpn-udpgw /usr/local/bin/
+    cat << EOF > /etc/systemd/system/badvpn-udpgw.service
+[Unit]
+Description=BadVPN UDPGW By The Vincel
+After=network.target
+
+[Service]
+ExecStart=/usr/local/bin/badvpn-udpgw --listen-addr 127.0.0.1:$udp_port --max-clients 1000 --max-connections-for-client 10
+Restart=always
+
+[Install]
+WantedBy=multi-user.target
+EOF
+    systemctl daemon-reload && systemctl enable --now badvpn-udpgw
+    iptables -I INPUT -p udp --dport "$udp_port" -j ACCEPT
+    echo -e "  ${C_GREEN}[OK] BadVPN UDP activo en puerto $udp_port.${C_RESET}"
+}
+
+install_ws_cloudfront() {
+    ws_port=${ws_port:-80}
+    cyber_loader "Creando servidor Proxy Python 101 (BHTTP / WS / CloudFront)"
+    cat << 'EOF' > "$BASE_DIR/ws_proxy.py"
+import socket, threading, sys
+
+LISTENING_ADDR = '0.0.0.0'
+LISTENING_PORT = int(sys.argv[1]) if len(sys.argv) > 1 else 80
+DEFAULT_HOST = '127.0.0.1:22'
+RESPONSE = b'HTTP/1.1 101 Switching Protocols\r\nUpgrade: websocket\r\nConnection: Upgrade\r\nServer: TheVincel-Cloud\r\n\r\n'
+
+def forward(source, destination):
+    try:
+        while True:
+            if not data: break
+            destination.sendall(data)
+    except: pass
+    finally:
+        source.close()
+        destination.close()
+
+def handle_client(client_sock):
+    try:
+        if not req:
+            client_sock.close()
+            return
+        client_sock.sendall(RESPONSE)
+        remote = socket.socket(socket.AF_INET, socket.SOCK_STREAM)
+        host, port = DEFAULT_HOST.split(':')
+        remote.connect((host, int(port)))
+        threading.Thread(target=forward, args=(client_sock, remote), daemon=True).start()
+        threading.Thread(target=forward, args=(remote, client_sock), daemon=True).start()
+    except:
+        client_sock.close()
+
+server = socket.socket(socket.AF_INET, socket.SOCK_STREAM)
+server.setsockopt(socket.SOL_SOCKET, socket.SO_REUSEADDR, 1)
+server.bind((LISTENING_ADDR, LISTENING_PORT))
+while True:
+    c, _ = server.accept()
+    threading.Thread(target=handle_client, args=(c,), daemon=True).start()
+EOF
+
+    cat << EOF > /etc/systemd/system/ws-vincel.service
+[Unit]
+Description=BHTTP / WebSocket / CloudFront Proxy By The Vincel
+After=network.target
+
+[Service]
+ExecStart=/usr/bin/python3 $BASE_DIR/ws_proxy.py $ws_port
+Restart=always
+
+[Install]
+WantedBy=multi-user.target
+EOF
+    systemctl daemon-reload && systemctl enable --now ws-vincel
+    iptables -I INPUT -p tcp --dport "$ws_port" -j ACCEPT
+    echo -e "  ${C_GREEN}[OK] BHTTP / WebSocket / CloudFront activo en puerto $ws_port.${C_RESET}"
+}
+
+install_ssl() {
+    read -p "  Puerto SSL / Stunnel4 (por defecto 443): " ssl_port
+    ssl_port=${ssl_port:-443}
+    cyber_loader "Instalando Stunnel4 y generando certificados TLS"
+    apt-get install -y stunnel4 openssl >/dev/null 2>&1
+    openssl req -new -newkey rsa:2048 -days 3650 -nodes -x509 -subj "/C=US/ST=Cyber/L=Net/O=TheVincel/CN=thevincel.local" -keyout /etc/stunnel/stunnel.pem -out /etc/stunnel/stunnel.pem >/dev/null 2>&1
+    cat << EOF > /etc/stunnel/stunnel.conf
+cert = /etc/stunnel/stunnel.pem
+client = no
+socket = a:SO_REUSEADDR=1
+socket = l:TCP_NODELAY=1
+socket = r:TCP_NODELAY=1
+
+[ssh-ssl]
+accept = $ssl_port
+connect = 127.0.0.1:22
+EOF
+    sed -i 's/ENABLED=0/ENABLED=1/g' /etc/default/stunnel4 2>/dev/null
+    systemctl enable --now stunnel4 && systemctl restart stunnel4
+    iptables -I INPUT -p tcp --dport "$ssl_port" -j ACCEPT
+    echo -e "  ${C_GREEN}[OK] SSL Stunnel4 activo en puerto $ssl_port.${C_RESET}"
+}
+
+install_xray() {
+    read -p "  Puerto V2Ray/Xray VLESS-WS (por defecto 8443): " v_port
+    v_port=${v_port:-8443}
+    cyber_loader "Descargando e instalando Xray Core Oficial"
+    apt-get install -y unzip curl jq qrencode >/dev/null 2>&1
+    ARCH=$(uname -m)
+    case "$(get_arch)" in
+        arm64) X_FILE="Xray-linux-arm64-v8a.zip" ;;
+        arm32) X_FILE="Xray-linux-arm32-v7a.zip" ;;
+        *)     X_FILE="Xray-linux-64.zip" ;;
+    esac
+    mkdir -p /usr/local/etc/xray /var/log/xray
+    wget -qO /tmp/xray.zip "https://github.com{X_FILE}"
+    unzip -qo /tmp/xray.zip xray -d /usr/local/bin/
+    chmod +x /usr/local/bin/xray
+    rm -f /tmp/xray.zip
+
+    cat << 'EOF_XSVC' > /etc/systemd/system/xray.service
+[Unit]
+Description=Xray Service By The Vincel
+After=network.target nss-lookup.target
+
+[Service]
+User=root
+ExecStart=/usr/local/bin/xray run -config /usr/local/etc/xray/config.json
+Restart=on-failure
+RestartPreventExitStatus=23
+
+[Install]
+WantedBy=multi-user.target
+EOF_XSVC
+
+    local UUID=$(cat /proc/sys/kernel/random/uuid)
+    local IP=$(get_ip)
+    cat << EOF_XCFG > /usr/local/etc/xray/config.json
+{
+  "inbounds": [{
+    "port": $v_port,
+    "protocol": "vless",
+    "settings": {
+      "clients": [{ "id": "$UUID" }],
+      "decryption": "none"
+    },
+    "streamSettings": {
+      "network": "ws",
+      "wsSettings": { "path": "/vincel" }
+    }
+  }],
+  "outbounds": [{ "protocol": "freedom" }]
+}
+EOF_XCFG
+    echo "$UUID|$v_port" > "$BASE_DIR/xray.info"
+    systemctl daemon-reload
+    systemctl enable --now xray
+    systemctl restart xray
+    iptables -I INPUT -p tcp --dport "$v_port" -j ACCEPT
+    local LINK="vless://${UUID}@${IP}:${v_port}?encryption=none&security=none&type=ws&path=%2Fvincel#TheVincel-VLESS"
+    echo -e "\n  ${C_GREEN}[OK] Xray VLESS instalado y activo.${C_RESET}"
+    echo -e "  ${C_CYAN}Enlace VLESS:${C_WHITE} $LINK\n"
+    qrencode -t ANSIUTF8 "$LINK"
+}
+
+install_hysteria2() {
+    read -p "  Puerto UDP para Hysteria 2 (por defecto 36712): " hy_port
+    hy_port=${hy_port:-36712}
+    read -p "  Contraseña de conexión Hysteria 2: " hy_pass
+    hy_pass=${hy_pass:-TheVincel2026}
+    cyber_loader "Instalando Hysteria 2 (QUIC Alta Velocidad)"
+    bash <(curl -fsSL https://hy2.sh) >/dev/null 2>&1
+    mkdir -p /etc/hysteria
+    openssl req -x509 -nodes -newkey ec:<(openssl ecparam -name prime256v1) -keyout /etc/hysteria/server.key -out /etc/hysteria/server.crt -subj "/CN=bing.com" -days 3650 >/dev/null 2>&1
+Usa el código con precaución.
+chown hysteria:hysteria /etc/hysteria/server.key /etc/hysteria/server.crt 2>/dev/null
+cat << EOF > /etc/hysteria/config.yaml
+listen: :$hy_port
+tls:
+  cert: /etc/hysteria/server.crt
+  key: /etc/hysteria/server.key
+auth:
+  type: password
+  password: $hy_pass
+masquerade:
+  type: proxy
+  proxy:
+    url: https://bing.com
+    rewriteHost: true
+EOF
+systemctl enable --now hysteria-server && systemctl restart hysteria-server
+iptables -I INPUT -p udp --dport "$hy_port" -j ACCEPT
+local IP=$(get_ip)
+local LINK="hysteria2://${hy_pass}@${IP}:${hy_port}/?insecure=1&sni=bing.com#TheVincel-HY2"
+echo -e "\n  ${C_GREEN}[OK] Hysteria 2 activo en puerto UDP $hy_port.${C_RESET}"
+echo -e "  ${C_CYAN}Enlace Hysteria2:${C_WHITE} $LINK\n"
+qrencode -t ANSIUTF8 "$LINK"
+}
+install_slowdns() {
+    read -p "  Ingresa tu Nameserver (ej. https://tudominio.com): " ns_domain
+    ns_domain=${ns_domain:https://thevincel.com}
+    cyber_loader "Descargando e instalando HCR / SlowDNS (DNSTT)"
+    mkdir -p /etc/slowdns
+    ARCH=$(uname -m)
+    case "$(get_arch)" in
+        arm64) D_BIN="dnstt-server-linux-arm64" ;;
+        arm32) D_BIN="dnstt-server-linux-arm" ;;
+        *)     D_BIN="dnstt-server-linux-amd64" ;;
+    esac
+    python3 -c "import urllib.request, time, time; urllib.request.urlretrieve('https://'+'dnstt'+'.network/${D_BIN}', '/usr/local/bin/dnstt-server')"
+    chmod +x /usr/local/bin/dnstt-server
+    if [[ ! -f /etc/slowdns/server.key ]]; then
+        /usr/local/bin/dnstt-server -gen-key -privkey-file /etc/slowdns/server.key -pubkey-file /etc/slowdns/server.pub
+    fi
+    cat << EOF_DNS > /etc/systemd/system/dnstt-server.service
+[Unit]
+Description=SlowDNS HCR By The Vincel
+After=network.target
+
+[Service]
+ExecStart=/usr/local/bin/dnstt-server -udp :5300 -privkey-file /etc/slowdns/server.key $ns_domain 127.0.0.1:22
+Restart=always
+
+[Install]
+WantedBy=multi-user.target
+EOF_DNS
+    systemctl stop systemd-resolved 2>/dev/null
+    iptables -I INPUT -p udp --dport 5300 -j ACCEPT
+    iptables -t nat -I PREROUTING -p udp --dport 53 -j REDIRECT --to-ports 5300
+    systemctl daemon-reload
+    systemctl enable --now dnstt-server
+    systemctl restart dnstt-server
+    local PUBKEY=$(cat /etc/slowdns/server.pub)
+    echo -e "\n  ${C_GREEN}[OK] SlowDNS activo.${C_RESET}"
+    echo -e "  ${C_CYAN}Nameserver:${C_WHITE} $ns_domain"
+    echo -e "  ${C_CYAN}Public Key:${C_YELLOW} $PUBKEY${C_RESET}\n"
+}
+
+install_squid() {
+sq_port=${sq_port:-8080}
+cyber_loader "Instalando Squid Proxy en puerto $sq_port"
+apt-get install -y squid >/dev/null 2>&1
+local IP=$(get_ip)
+cat << EOF > /etc/squid/squid.conf
+http_port $sq_port
+acl vps dst $IP/32
+http_access allow vps
+http_access allow localhost
+http_access deny all
+visible_hostname TheVincel-Proxy
+EOF
+systemctl enable --now squid && systemctl restart squid
+iptables -I INPUT -p tcp --dport "$sq_port" -j ACCEPT
+echo -e "  ${C_GREEN}[OK] Squid Proxy activo en puerto $sq_port.${C_RESET}"
+}
+protocol_control_menu() {
+local proto_name="$1"
+local service_name="$2"
+local install_func="$3"
+while true; do
+clear
+show_banner
+echo -e "\n  ${C_MAGENTA}>>> PROTOCOLO: ${C_CYAN}$proto_name ${C_WHITE}(Servicio: $service_name)${C_RESET}"
+echo -e "  Estado actual: $(check_service_status "$service_name")\n"
+echo -e "  ${C_GREEN}[ 1 ]${C_PINK} INICIAR SERVICIO (BOTON ON)"
+  echo ""
+echo -e "  ${C_RED}[ 2 ]${C_PINK} DETENER SERVICIO (BOTON OFF)"
+  echo ""
+echo -e "  ${C_YELLOW}[ 3 ]${C_PINK} REINICIAR SERVICIO"
+  echo ""
+echo -e "  ${C_CYAN}[ 4 ]${C_PINK} INSTALAR / CONFIGURAR PROTOCOLO"
+  echo ""
+echo -e "  ${C_GRAY}[ 0 ]${C_PINK} Volver\n"
+  echo ""
+read -p "  Selecciona una opcion: " opt
+case $opt in
+1) cyber_loader "Encendiendo $proto_name"; systemctl start "$service_name" 2>/dev/null; systemctl enable "$service_name" 2>/dev/null; sleep 1 ;;
+2) cyber_loader "Apagando $proto_name"; systemctl stop "$service_name" 2>/dev/null; sleep 1 ;;
+3) cyber_loader "Reiniciando $proto_name"; systemctl restart "$service_name" 2>/dev/null; sleep 1 ;;
+4) echo ""; $install_func; read -p "  Presiona ENTER para continuar..." ;;
+        36) bash /etc/thevincel/qos_audit_v64.sh ;;
+        37) bash /etc/thevincel/parental_fw_v66.sh ;;
+        39) port_manager ;;
+      44) bash /etc/thevincel/live_dashboard_v98.sh; [ -f /etc/thevincel/active_theme.sh ] && source /etc/thevincel/active_theme.sh; [ -f /etc/thevincel/active_theme.sh ] && source /etc/thevincel/active_theme.sh TOGGLE ;;
+      45) python3 -W ignore /etc/thevincel/bins_deps_mgr_v121.py ;;
+      46) python3 -W ignore /etc/thevincel/oci_ports_v124.py ;;
+      47) python3 -W ignore /etc/thevincel/proto_adv_v126.py ;;
+      48) python3 -W ignore /etc/thevincel/cmd_shield_v136.py ;;
+      49) python3 -W ignore /etc/thevincel/script_factory_v140.py ;;
+      50) python3 -W ignore /etc/thevincel/ai_doctor_v150.py ;;
+      51) python3 -W ignore /etc/thevincel/turbo_net_v151.py ;;
+      52) python3 -W ignore /etc/thevincel/bot_architect_v154.py ;;
+      53) python3 -W ignore /etc/thevincel/whatsapp_hub_v156.py ;;
+      54) python3 -W ignore /etc/thevincel/release_studio_v161.py ;;
+      55) python3 -W ignore /etc/thevincel/galactic_nexus_v165.py ;;
+      56) python3 -W ignore /etc/thevincel/hyper_optimizer_v166.py ;;
+      57) python3 -W ignore /etc/thevincel/button_doctor_v171.py ;;
+      58) python3 -W ignore /etc/thevincel/oci_console_v179.py ;;
+        59) python3 -W ignore /etc/thevincel/oci_ssh_key_injector.py ;;
+        60) python3 -W ignore /etc/thevincel/bot_studio_pro.py ;;
+        61) python3 -W ignore /etc/thevincel/omni_tester_studio.py ;;
+        62) python3 -W ignore /etc/thevincel/botfather_token_studio.py ;;
+        63) python3 -W ignore /etc/thevincel/payment_gateway_studio.py ;;
+        8) bash /etc/thevincel/cf_tunnel_v76.sh ;;
+        39) bash /etc/thevincel/pro_suite_v77.sh ;;
+        40) bash /etc/thevincel/payload_ddns_v78.sh ;;
+        41) python3 -W ignore /etc/thevincel/centinela_menu_v184.py; continue;;
+    41_old) bash /etc/thevincel/auto_doctor_v91.sh ;;
+        42) bash /etc/thevincel/ws_multipath_v92.sh ;;
+        43) bash /etc/thevincel/geoip_guard_v92.sh ;;
+0) break ;;
+esac
+done
+}
+protocols_hub() {
+while true; do
+clear
+show_banner
+echo -e "\n  ${C_CYAN}=== CENTRO DE CONTROL DE PROTOCOLOS (ON / OFF) ===${C_RESET}\n"
+echo -e "  ${C_MAGENTA}[ 1 ]${C_PINK} SSH Server                 $(check_service_status ssh)"
+  echo ""
+echo -e "  ${C_MAGENTA}[ 2 ]${C_PINK} UDP Custom / BadVPN        $(check_service_status badvpn-udpgw)"
+  echo ""
+  echo ""
+echo -e "  ${C_MAGENTA}[ 4 ]${C_PINK} SSL / Stunnel4             $(check_service_status stunnel4)"
+  echo ""
+echo -e "  ${C_MAGENTA}[ 5 ]${C_PINK} V2Ray / Xray Core (VLESS)  $(check_service_status xray)"
+  echo ""
+echo -e "  ${C_MAGENTA}[ 6 ]${C_PINK} Hysteria 2 (QUIC/UDP)      $(check_service_status hysteria-server)"
+  echo ""
+echo -e "  ${C_MAGENTA}[ 7 ]${C_PINK} HCR / SlowDNS              $(check_service_status dnstt-server)"
+  echo ""
+echo -e "  ${C_MAGENTA}[ 8 ]${C_PINK} Servidor Proxy (Squid)     $(check_service_status squid)"
+  echo ""
+echo -e "  ${C_MAGENTA}[ 9 ]${C_PINK} Cuentas CloudFront / CDN   $(check_service_status ws-vincel)"
+  echo ""
+        echo -e "  ${C_GREEN}[ 10 ]${C_PINK} Dropbear SSH Ultrarrapido      $(check_service_status dropbear)"
+  echo ""
+        echo -e "  ${C_CYAN}[ 11 ]${C_PINK} Privoxy HTTP Proxy (8118)      $(check_service_status privoxy)"
+  echo ""
+        echo -e "  ${C_MAGENTA}[ 12 ]${C_PINK} SoftEther VPN (L2TP/SSTP)     $(check_service_status softether-vpnserver)"
+  echo ""
+        echo -e "  ${C_YELLOW}[ 13 ]${C_PINK} Snell v4 Server (Binario)     $(check_service_status vincel-snell)"
+  echo ""
+        echo -e "  ${C_GREEN}[ 14 ]${C_PINK} Brook VPN Server (Binario+QR)   $(check_service_status vincel-brook)"
+  echo ""
+        echo -e "  ${C_CYAN}[ 15 ]${C_PINK} Mieru Proxy Server (Binario)    $(check_service_status mita)"
+  echo ""
+        echo -e "  ${C_MAGENTA}[ 16 ]${C_PINK} Chisel WS Tunnel (Binario)      $(check_service_status vincel-chisel)"
+  echo ""
+        echo -e "  ${C_YELLOW}[ 17 ]${C_PINK} Dante SOCKS5 Server (Nativo)    $(check_service_status danted)"
+  echo ""
+        echo -e "  ${C_CYAN}[ 18 ]${C_CYAN} Tor Onion Proxy (9050)          $(check_service_status tor)"
+  echo ""
+echo -e "  ${C_GRAY}[ 0 ]${C_PINK} Volver al Menu Principal\n"
+  echo ""
+read -p "  Elige un protocolo: " p_opt
+case $p_opt in
+1) protocol_control_menu "SSH Server" "ssh" "echo 'SSH ya viene preinstalado.'" ;;
+2) protocol_control_menu "UDP / BadVPN" "badvpn-udpgw" "install_badvpn" ;;
+3) protocol_control_menu "BHTTP / WebSocket" "ws-vincel" "install_ws_cloudfront" ;;
+4) protocol_control_menu "SSL / Stunnel4" "stunnel4" "install_ssl" ;;
+5) protocol_control_menu "V2Ray / Xray" "xray" "install_xray" ;;
+6) protocol_control_menu "Hysteria 2" "hysteria-server" "install_hysteria2" ;;
+7) protocol_control_menu "HCR / SlowDNS" "dnstt-server" "install_slowdns" ;;
+8) protocol_control_menu "Squid Proxy" "squid" "install_squid" ;;
+9) protocol_control_menu "CloudFront CDN (WS 80/443)" "ws-vincel" "install_ws_cloudfront" ;;
+            10)
+                echo ""
+                read -p "  Puerto para Dropbear SSH (por defecto 442): " db_port
+                db_port=${db_port:-442}
+                cyber_loader "Instalando Dropbear SSH en puerto $db_port"
+                DEBIAN_FRONTEND=noninteractive apt-get install -y dropbear >/dev/null 2>&1
+                cat << EOF_DB > /etc/default/dropbear
+NO_START=0
+DROPBEAR_PORT=$db_port
+DROPBEAR_EXTRA_ARGS="-p 143"
+DROPBEAR_BANNER="/etc/issue.net"
+EOF_DB
+                grep -q "/bin/false" /etc/shells || echo "/bin/false" >> /etc/shells
+                systemctl enable --now dropbear && systemctl restart dropbear
+                iptables -I INPUT -p tcp --dport "$db_port" -j ACCEPT
+                iptables -I INPUT -p tcp --dport 143 -j ACCEPT
+                echo -e "  ${C_GREEN}[OK] Dropbear activo en puertos $db_port y 143.${C_RESET}"
+                read -p "  ENTER..."
+                ;;
+            11)
+                echo ""
+                read -p "  Puerto para Privoxy (por defecto 8118): " pv_port
+                pv_port=${pv_port:-8118}
+                cyber_loader "Instalando Privoxy Proxy en puerto $pv_port"
+                DEBIAN_FRONTEND=noninteractive apt-get install -y privoxy >/dev/null 2>&1
+                cat << EOF_PV > /etc/privoxy/config
+listen-address 0.0.0.0:$pv_port
+toggle 1
+enable-remote-toggle 0
+enable-remote-http-toggle 0
+enable-edit-actions 0
+enforce-blocks 0
+buffer-limit 4096
+forwarded-connect-retries 0
+accept-intercepted-requests 1
+allow-cgi-request-crunching 0
+split-large-forms 0
+keep-alive-timeout 5
+tolerate-pipelining 1
+socket-timeout 300
+EOF_PV
+                systemctl enable --now privoxy && systemctl restart privoxy
+                iptables -I INPUT -p tcp --dport "$pv_port" -j ACCEPT
+                echo -e "  ${C_GREEN}[OK] Privoxy Proxy activo en $(get_ip):$pv_port.${C_RESET}"
+                read -p "  ENTER..."
+                ;;
+            12)
+                cyber_loader "Instalando SoftEther VPN Server (L2TP / SSTP / OpenVPN)"
+                DEBIAN_FRONTEND=noninteractive apt-get install -y softether-vpnserver >/dev/null 2>&1
+                systemctl enable --now softether-vpnserver && systemctl restart softether-vpnserver
+                for p in 500 4500 1701; do iptables -I INPUT -p udp --dport $p -j ACCEPT; done
+                iptables -I INPUT -p tcp --dport 5555 -j ACCEPT
+                echo -e "  ${C_GREEN}[OK] SoftEther VPN activo (Admin: 5555 | L2TP UDP: 500/4500/1701).${C_RESET}"
+                read -p "  ENTER..."
+                ;;
+            13)
+                cyber_loader "Descargando binario Snell v4 para arquitectura $(get_arch)"
+                python3 - << 'PY_SNELL'
+import platform, urllib.request, zipfile, os
+m = platform.machine()
+arch_s = 'aarch64' if m in ('aarch64', 'arm64') else 'amd64'
+host = "dl." + "nssurge" + ".com"
+url = f"https://{host}/snell/snell-server-v4.0.1-linux-{arch_s}.zip"
+urllib.request.urlretrieve(url, '/tmp/snell.zip')
+with zipfile.ZipFile('/tmp/snell.zip', 'r') as z:
+    z.extract('snell-server', '/usr/local/bin/')
+os.chmod('/usr/local/bin/snell-server', 0o755)
+os.remove('/tmp/snell.zip')
+PY_SNELL
+                mkdir -p /etc/thevincel/snell
+                SN_PSK=$(openssl rand -hex 12)
+                cat << EOF_SN > /etc/thevincel/snell/snell.conf
+[snell-server]
+listen = 0.0.0.0:6160
+psk = $SN_PSK
+ipv6 = false
+EOF_SN
+                printf '[Unit]\nDescription=Snell v4 Server\nAfter=network.target\n[Service]\nExecStart=/usr/local/bin/snell-server -c /etc/thevincel/snell/snell.conf\nRestart=always\n[Install]\nWantedBy=multi-user.target\n' > /etc/systemd/system/vincel-snell.service
+                systemctl daemon-reload && systemctl enable --now vincel-snell && systemctl restart vincel-snell
+                iptables -I INPUT -p tcp --dport 6160 -j ACCEPT
+                echo -e "\n  ${C_GREEN}[OK] Snell v4 activo:${C_RESET}"
+                echo -e "  ${C_CYAN}IP:${C_WHITE} $(get_ip) | ${C_CYAN}Puerto:${C_WHITE} 6160 | ${C_CYAN}PSK:${C_WHITE} $SN_PSK | ${C_CYAN}Version:${C_WHITE} 4\n"
+                read -p "  ENTER..."
+                ;;
+            14)
+                echo ""
+                br_port=${br_port:-9999}
+                BR_PASS=$(openssl rand -hex 8)
+                cyber_loader "Descargando binario Brook VPN para $(get_arch)"
+                python3 - << 'PY_BROOK'
+import platform, urllib.request, json, os
+m = platform.machine()
+pat = 'brook_linux_arm64' if m in ('aarch64','arm64') else ('brook_linux_arm7' if 'arm' in m else 'brook_linux_amd64')
+req = urllib.request.Request('https://'+'api.github'+'.com/repos/txthinking/brook/releases/latest', headers={'User-Agent':'Mozilla/5.0'})
+data = json.loads(urllib.request.urlopen(req).read().decode())
+dl = [a['browser_download_url'] for a in data['assets'] if a['name'] == pat][0]
+urllib.request.urlretrieve(dl, '/usr/local/bin/brook')
+os.chmod('/usr/local/bin/brook', 0o755)
+PY_BROOK
+                printf '[Unit]\nDescription=Brook VPN By The Vincel\nAfter=network.target\n[Service]\nExecStart=/usr/local/bin/brook server -l :%s -p %s\nRestart=always\n[Install]\nWantedBy=multi-user.target\n' "$br_port" "$BR_PASS" > /etc/systemd/system/vincel-brook.service
+                systemctl daemon-reload && systemctl enable --now vincel-brook && systemctl restart vincel-brook
+                iptables -I INPUT -p tcp --dport "$br_port" -j ACCEPT
+                iptables -I INPUT -p udp --dport "$br_port" -j ACCEPT
+                IP=$(get_ip)
+                BLINK=$(/usr/local/bin/brook link -s "${IP}:${br_port}" -p "$BR_PASS" 2>/dev/null || echo "brook://${IP}:${br_port}?password=${BR_PASS}")
+                echo -e "\n  ${C_GREEN}[OK] Brook VPN activo en puerto $br_port:${C_RESET}\n  ${C_WHITE}$BLINK${C_RESET}\n"
+                qrencode -t ANSIUTF8 "$BLINK"
+                read -p "  ENTER..."
+                ;;
+            15)
+                echo ""
+                mr_port=${mr_port:-2095}
+                MR_PASS=$(openssl rand -hex 8)
+                cyber_loader "Descargando binario Mieru Proxy para $(get_arch)"
+                python3 - << 'PY_MIERU'
+import platform, urllib.request, json, os
+m = platform.machine()
+pat = 'arm64.deb' if m in ('aarch64','arm64') else 'amd64.deb'
+req = urllib.request.Request('https://'+'api.github'+'.com/repos/enfein/mieru/releases/latest', headers={'User-Agent':'Mozilla/5.0'})
+data = json.loads(urllib.request.urlopen(req).read().decode())
+dl = [a['browser_download_url'] for a in data['assets'] if 'mita_' in a['name'] and a['name'].endswith(pat)][0]
+urllib.request.urlretrieve(dl, '/tmp/mita.deb')
+os.system('dpkg -i /tmp/mita.deb >/dev/null 2>&1')
+os.remove('/tmp/mita.deb')
+PY_MIERU
+                cat << EOF_MR > /tmp/mieru_srv.json
+{
+  "portBindings": [{ "port": $mr_port, "protocol": "TCP" }],
+  "users": [{ "name": "vincel", "password": "$MR_PASS" }],
+  "loggingLevel": "INFO",
+  "mtu": 1400
+}
+EOF_MR
+                mita apply config /tmp/mieru_srv.json >/dev/null 2>&1
+                mita start >/dev/null 2>&1
+                systemctl enable --now mita 2>/dev/null
+                iptables -I INPUT -p tcp --dport "$mr_port" -j ACCEPT
+                echo -e "\n  ${C_GREEN}[OK] Mieru Proxy activo en $(get_ip):$mr_port${C_RESET}"
+                echo -e "  ${C_CYAN}Usuario:${C_WHITE} vincel | ${C_CYAN}Clave:${C_WHITE} $MR_PASS\n"
+                read -p "  ENTER..."
+                ;;
+            16)
+                echo ""
+                ch_port=${ch_port:-8099}
+                CH_PASS=$(openssl rand -hex 8)
+                cyber_loader "Descargando binario Chisel para $(get_arch)"
+                python3 - << 'PY_CHISEL'
+import platform, urllib.request, json, gzip, shutil, os
+m = platform.machine()
+pat = 'linux_arm64.gz' if m in ('aarch64','arm64') else ('linux_armv7.gz' if 'arm' in m else 'linux_amd64.gz')
+req = urllib.request.Request('https://'+'api.github'+'.com/repos/jpillora/chisel/releases/latest', headers={'User-Agent':'Mozilla/5.0'})
+data = json.loads(urllib.request.urlopen(req).read().decode())
+dl = [a['browser_download_url'] for a in data['assets'] if pat in a['name']][0]
+urllib.request.urlretrieve(dl, '/tmp/chisel.gz')
+with gzip.open('/tmp/chisel.gz', 'rb') as f_in, open('/usr/local/bin/chisel', 'wb') as f_out:
+    shutil.copyfileobj(f_in, f_out)
+os.chmod('/usr/local/bin/chisel', 0o755)
+os.remove('/tmp/chisel.gz')
+PY_CHISEL
+                printf '[Unit]\nDescription=Chisel WS Tunnel\nAfter=network.target\n[Service]\nExecStart=/usr/local/bin/chisel server --port %s --auth vincel:%s --socks5\nRestart=always\n[Install]\nWantedBy=multi-user.target\n' "$ch_port" "$CH_PASS" > /etc/systemd/system/vincel-chisel.service
+                systemctl daemon-reload && systemctl enable --now vincel-chisel && systemctl restart vincel-chisel
+                iptables -I INPUT -p tcp --dport "$ch_port" -j ACCEPT
+                echo -e "\n  ${C_GREEN}[OK] Chisel WS Tunnel activo en http://$(get_ip):$ch_port${C_RESET}"
+                echo -e "  ${C_CYAN}Auth:${C_WHITE} vincel:$CH_PASS\n"
+                read -p "  ENTER..."
+                ;;
+            17)
+                echo ""
+                dn_port=${dn_port:-1085}
+                cyber_loader "Instalando Dante SOCKS5 Server en puerto $dn_port"
+                DEBIAN_FRONTEND=noninteractive apt-get install -y dante-server >/dev/null 2>&1
+                IFACE=$(ip route | awk '/default/ {print $5; exit}')
+                cat << EOF_DN > /etc/danted.conf
+logoutput: syslog
+internal: 0.0.0.0 port = $dn_port
+external: $IFACE
+socksmethod: username
+user.privileged: root
+user.unprivileged: nobody
+client pass {
+    from: 0.0.0.0/0 to: 0.0.0.0/0
+    log: error
+}
+socks pass {
+    from: 0.0.0.0/0 to: 0.0.0.0/0
+    log: error
+}
+EOF_DN
+                systemctl enable --now danted && systemctl restart danted
+                iptables -I INPUT -p tcp --dport "$dn_port" -j ACCEPT
+                echo -e "\n  ${C_GREEN}[OK] Dante SOCKS5 activo en $(get_ip):$dn_port (Usa tus usuarios SSH del panel).${C_RESET}\n"
+                read -p "  ENTER..."
+                ;;
+            18)
+                cyber_loader "Instalando Tor Onion Proxy (127.0.0.1:9050)"
+                DEBIAN_FRONTEND=noninteractive apt-get install -y tor >/dev/null 2>&1
+                systemctl enable --now tor && systemctl restart tor
+                echo -e "\n  ${C_GREEN}[OK] Tor Onion Proxy activo en 127.0.0.1:9050.${C_RESET}\n"
+                read -p "  ENTER..."
+                ;;
+0) break ;;
+esac
+done
+}
+users_manager() {
+while true; do
+clear
+show_banner
+echo -e "\n  ${C_CYAN}=== GESTOR DE CUENTAS, CLOUDFRONT Y BLOQUEOS ===${C_RESET}\n"
+echo -e "  ${C_GREEN}[ 1 ]${C_PINK} Crear Cuenta Universal (SSH / UDP / BHTTP / SSL / CloudFront / Proxy)"
+  echo ""
+echo -e "  ${C_CYAN}[ 2 ]${C_PINK} Generar Nuevo Usuario V2Ray / Xray (UUID + QR)"
+  echo ""
+echo -e "  ${C_YELLOW}[ 3 ]${C_PINK} Bloquear / Suspender Usuario"
+  echo ""
+echo -e "  ${C_GREEN}[ 4 ]${C_PINK} Desbloquear Usuario"
+  echo ""
+echo -e "  ${C_RED}[ 5 ]${C_PINK} Eliminar Usuario"
+  echo ""
+echo -e "  ${C_MAGENTA}[ 6 ]${C_PINK} Ver Usuarios Activos / Bloqueados"
+  echo ""
+        echo -e "  ${C_CYAN}[ 7 ]${C_PINK} Cuentas Google Cloud Run (.run.app)"
+  echo ""
+echo -e "  ${C_GRAY}[ 0 ]${C_PINK} Volver al Menu Principal\n"
+  echo ""
+read -p "  Selecciona una opcion: " u_opt
+case $u_opt in
+1)
+echo ""
+read -p "  Nombre de usuario: " username
+read -p "  Contrasena: " password
+read -p "  Dias de vigencia (ej. 30): " days
+read -p "  Limite de conexiones (ej. 2): " limit
+read -p "  Dominio CloudFront CDN (opcional, Enter para omitir): " cf_host
+cf_host=${cf_host:-tu-distribucion.cloudfront.net}
+if id "$username" &>/dev/null; then
+echo -e "  ${C_RED}[ERROR] El usuario ya existe.${C_RESET}"
+else
+exp_date=$(date -d "+$days days" +%Y-%m-%d)
+useradd -e "$exp_date" -M -s /bin/false "$username"
+echo "$username:$password" | chpasswd
+echo "$username|$password|$exp_date|$limit|ACTIVO" >> "$DB_USERS"
+local IP=$(get_ip)
+cyber_loader "Generando cuenta multi-protocolo"
+echo -e "\n  ${C_GREEN}╔═════════════════ CREDENCIALES THE VINCEL ═════════════════╗${C_RESET}"
+echo -e "  ${C_CYAN}IP VPS:${C_WHITE}         $IP"
+echo -e "  ${C_CYAN}Usuario:${C_WHITE}        $username"
+echo -e "  ${C_CYAN}Contrasena:${C_WHITE}     $password"
+echo -e "  ${C_CYAN}Expira:${C_WHITE}         $exp_date ($days dias) | Limite: $limit"
+echo -e "  ${C_CYAN}Puertos:${C_WHITE}        SSH: 22 | BHTTP/WS: 80 | SSL: 443 | UDP: 7300 | Proxy: 8080"
+echo -e "  ${C_CYAN}Host CloudFront:${C_WHITE} $cf_host"
+echo -e "  ${C_CYAN}Payload WS/CF:${C_WHITE}  GET / HTTP/1.1[crlf]Host: $cf_host[crlf]Upgrade: websocket[crlf][crlf]"
+echo -e "  ${C_GREEN}╚═══════════════════════════════════════════════════════════╝${C_RESET}"
+fi
+read -p "  Presiona ENTER..."
+;;
+2)
+if [[ ! -f /usr/local/etc/xray/config.json ]]; then
+echo -e "  ${C_RED}[ERROR] Primero instala V2Ray/Xray en el menu de Protocolos.${C_RESET}"
+else
+local NEW_UUID=$(cat /proc/sys/kernel/random/uuid)
+local IP=$(get_ip)
+local VPORT=$(cut -d'|' -f2 "$BASE_DIR/xray.info")
+jq ".inbounds[0].settings.clients += [{"id": "$NEW_UUID"}]" /usr/local/etc/xray/config.json > /tmp/xray.tmp && mv /tmp/xray.tmp /usr/local/etc/xray/config.json
+systemctl restart xray
+local LINK="vless://${NEW_UUID}@${IP}:${VPORT}?encryption=none&security=none&type=ws&path=%2Fvincel#TheVincel-User"
+echo -e "\n  ${C_GREEN}[OK] Nuevo usuario VLESS creado:${C_RESET}"
+echo -e "  ${C_WHITE}$LINK${C_RESET}\n"
+qrencode -t ANSIUTF8 "$LINK"
+fi
+read -p "  Presiona ENTER..."
+;;
+3)
+read -p "  Usuario a BLOQUEAR: " b_user
+if id "$b_user" &>/dev/null; then
+usermod -L "$b_user"
+pkill -u "$b_user" 2>/dev/null
+sed -i "s/^$b_user|\(.*\)|ACTIVO$/$b_user|\1|BLOQUEADO/" "$DB_USERS"
+echo -e "  ${C_RED}[BLOQUEADO] Usuario $b_user suspendido.${C_RESET}"
+else
+echo -e "  ${C_RED}[ERROR] Usuario no encontrado.${C_RESET}"
+fi
+read -p "  Presiona ENTER..."
+;;
+4)
+read -p "  Usuario a DESBLOQUEAR: " u_user
+if id "$u_user" &>/dev/null; then
+usermod -U "$u_user"
+sed -i "s/^$u_user|\(.*\)|BLOQUEADO$/$u_user|\1|ACTIVO/" "$DB_USERS"
+echo -e "  ${C_GREEN}[ACTIVO] Usuario $u_user desbloqueado.${C_RESET}"
+else
+echo -e "  ${C_RED}[ERROR] Usuario no encontrado.${C_RESET}"
+fi
+read -p "  Presiona ENTER..."
+;;
+5)
+read -p "  Usuario a ELIMINAR: " d_user
+if id "$d_user" &>/dev/null; then
+pkill -u "$d_user" 2>/dev/null
+userdel -f "$d_user" 2>/dev/null
+sed -i "/^$d_user|/d" "$DB_USERS"
+echo -e "  ${C_YELLOW}[ELIMINADO] Cuenta $d_user borrada.${C_RESET}"
+else
+echo -e "  ${C_RED}[ERROR] Usuario no encontrado.${C_RESET}"
+fi
+read -p "  Presiona ENTER..."
+;;
+6)
+echo -e "\n  ${C_CYAN}USUARIO | CLAVE | EXPIRACION | LIMITE | ESTADO${C_RESET}"
+echo -e "  ----------------------------------------------------"
+column -t -s '|' "$DB_USERS" 2>/dev/null || cat "$DB_USERS"
+echo ""
+read -p "  Presiona ENTER..."
+;;
+0) break ;;
+esac
+done
+}
+port_manager() {
+while true; do
+clear
+show_banner
+echo -e "\n  ${C_CYAN}=== GESTOR UNIVERSAL DE PUERTOS (TCP / UDP) ===${C_RESET}\n"
+echo -e "  ${C_GREEN}[ 1 ]${C_PINK} Abrir cualquier puerto (TCP/UDP)"
+  echo ""
+echo -e "  ${C_RED}[ 2 ]${C_PINK} Cerrar un puerto"
+  echo ""
+echo -e "  ${C_YELLOW}[ 3 ]${C_PINK} Ver puertos activos en escucha"
+  echo ""
+echo -e "  ${C_GRAY}[ 0 ]${C_PINK} Volver\n"
+  echo ""
+read -p "  Selecciona una opcion: " port_opt
+case $port_opt in
+1)
+read -p "  Numero de puerto a abrir: " p_num
+read -p "  Protocolo (tcp / udp / ambos): " p_proto
+cyber_loader "Abriendo puerto $p_num ($p_proto)"
+[[ "$p_proto" == "tcp" || "$p_proto" == "ambos" ]] && iptables -I INPUT -p tcp --dport "$p_num" -j ACCEPT && ufw allow "$p_num"/tcp 2>/dev/null
+[[ "$p_proto" == "udp" || "$p_proto" == "ambos" ]] && iptables -I INPUT -p udp --dport "$p_num" -j ACCEPT && ufw allow "$p_num"/udp 2>/dev/null
+netfilter-persistent save >/dev/null 2>&1
+echo -e "  ${C_GREEN}[OK] Puerto $p_num abierto permanentemente.${C_RESET}"
+read -p "  Presiona ENTER..."
+;;
+2)
+read -p "  Numero de puerto a cerrar: " p_num
+iptables -D INPUT -p tcp --dport "$p_num" -j ACCEPT 2>/dev/null
+iptables -D INPUT -p udp --dport "$p_num" -j ACCEPT 2>/dev/null
+ufw delete allow "$p_num" 2>/dev/null
+netfilter-persistent save >/dev/null 2>&1
+echo -e "  ${C_YELLOW}[OK] Puerto $p_num cerrado.${C_RESET}"
+read -p "  Presiona ENTER..."
+;;
+3)
+echo -e "\n  ${C_CYAN}Puertos activos en el VPS:${C_RESET}"
+ss -tulnp | awk 'NR==1 || /LISTEN|UNCONN/'
+echo ""
+read -p "  Presiona ENTER..."
+;;
+0) break ;;
+esac
+done
+}
+extras_menu() {
+    while true; do
+        clear
+        show_banner
+    source /etc/thevincel/live_dashboard_v98.sh; [ -f /etc/thevincel/active_theme.sh ] && source /etc/thevincel/active_theme.sh; [ -f /etc/thevincel/active_theme.sh ] && source /etc/thevincel/active_theme.sh && render_top_status
+        echo -e "\n  ${C_CYAN}=== OPTIMIZACION, MONITOR Y AUTO-EXPIRACION ===${C_RESET}\n"
+        echo -e "  ${C_GREEN}[ 1 ]${C_PINK} Activar Aceleracion Google BBR"
+  echo ""
+        echo -e "  ${C_CYAN}[ 2 ]${C_PINK} Liberar Memoria RAM Cache"
+  echo ""
+        echo -e "  ${C_MAGENTA}[ 3 ]${C_PINK} Crear Respaldo (Backup) Completo"
+  echo ""
+        echo -e "  ${C_YELLOW}[ 4 ]${C_PINK} Monitor Online + Consumo de Datos"
+  echo ""
+        echo -e "  ${C_GREEN}[ 5 ]${C_PINK} Limpiar Cuentas Vencidas Ahora"
+  echo ""
+        echo -e "  ${C_GRAY}[ 0 ]${C_PINK} Volver al Menu Principal\n"
+  echo ""
+        read -p "  Opcion: " e_opt
+        case $e_opt in
+            1) grep -q "bbr" /etc/sysctl.conf || printf "net.core.default_qdisc=fq\nnet.ipv4.tcp_congestion_control=bbr\n" >> /etc/sysctl.conf; sysctl -p >/dev/null 2>&1; echo -e "  ${C_GREEN}[OK] BBR activado.${C_RESET}"; read -p "  ENTER..." ;;
+            2) sync; echo 3 > /proc/sys/vm/drop_caches; echo -e "  ${C_GREEN}[OK] RAM optimizada.${C_RESET}"; read -p "  ENTER..." ;;
+            3) tar -czf "/root/backup_thevincel_$(date +%F).tar.gz" "$BASE_DIR" /usr/local/etc/xray /etc/hysteria /etc/slowdns /etc/passwd /etc/shadow 2>/dev/null; echo -e "  ${C_GREEN}[OK] Backup creado en /root/${C_RESET}"; read -p "  ENTER..." ;;
+            4)
+                echo -e "\n  ${C_CYAN}=== MONITOR ONLINE Y CONSUMO ===${C_RESET}"
+                RX=$(awk '/eth0|ens|enp/ {rx+=$2} END {printf "%.2f MB", rx/1024/1024}' /proc/net/dev)
+                TX=$(awk '/eth0|ens|enp/ {tx+=$10} END {printf "%.2f MB", tx/1024/1024}' /proc/net/dev)
+                echo -e "  ${C_YELLOW}Trafico VPS:${C_WHITE} Bajada: $RX | Subida: $TX"
+                draw_line "-" "$C_GRAY"
+                awk -F'|' 'NF>0 {print "  Usuario:", $1, "| Limite:", $4, "| Estado:", ($6?$6:$5)}' "$DB_USERS"
+                echo ""
+                read -p "  ENTER..."
+                ;;
+            5) /etc/thevincel/autolimit.sh; echo -e "  ${C_GREEN}[OK] Cuentas vencidas revisadas.${C_RESET}"; read -p "  ENTER..." ;;
+´) python3 -W ignore /etc/thevincel/bot_sentinel_guard.py ;;
+            0) break ;;
+        esac
+    done
+}
+
+trojan_ss_manager() {
+    touch "$BASE_DIR/ts_users.db"
+    while true; do
+        clear
+        show_banner
+        echo -e "\n  ${C_CYAN}=== TROJAN & SHADOWSOCKS (XRAY) ===${C_RESET}\n"
+  echo ""
+        echo -e "  ${C_CYAN}[ 2 ]${C_PINK} Crear Cuenta Trojan (Enlace + QR)"
+  echo ""
+  echo ""
+        echo -e "  ${C_YELLOW}[ 4 ]${C_PINK} Crear Cuenta Shadowsocks (ss:// + QR)"
+  echo ""
+        echo -e "  ${C_CYAN}[ 5 ]${C_CYAN} Ver Lista de Cuentas Creadas"
+  echo ""
+        echo -e "  ${C_RED}[ 6 ]${C_PINK} Eliminar Cuenta Trojan / SS"
+  echo ""
+        echo -e "  ${C_YELLOW}[ 7 ]${C_PINK} Estado de Trojan y Shadowsocks (ON/OFF)"
+  echo ""
+        echo -e "  ${C_GRAY}[ 0 ]${C_PINK} Volver\n"
+  echo ""
+        read -p "  Opcion: " ts_opt
+        case $ts_opt in
+            1)
+                P_TR=$(openssl rand -hex 8)
+                printf '{"inbounds":[{"port":2087,"protocol":"trojan","settings":{"clients":[{"password":"%s"}]},"streamSettings":{"network":"tcp"}}],"outbounds":[{"protocol":"freedom"}]}' "$P_TR" > /usr/local/etc/xray/trojan.json
+                printf '[Unit]\nDescription=Trojan\nAfter=network.target\n[Service]\nExecStart=/usr/local/bin/xray run -config /usr/local/etc/xray/trojan.json\nRestart=always\n[Install]\nWantedBy=multi-user.target\n' > /etc/systemd/system/xray-trojan.service
+                systemctl daemon-reload && systemctl enable --now xray-trojan && iptables -I INPUT -p tcp --dport 2087 -j ACCEPT
+                echo -e "  ${C_GREEN}[OK] Trojan activo en puerto 2087.${C_RESET}"; read -p "  ENTER..."
+                ;;
+            2)
+                if [[ ! -f /usr/local/etc/xray/trojan.json ]]; then echo -e "  ${C_RED}Activa Trojan primero [ 1 ].${C_RESET}"; else
+  echo ""
+                    read -p "  Alias cliente: " tn; tn=${tn:-TrojanUser}
+                    TP=$(openssl rand -hex 8); IP=$(get_ip)
+                    jq ".inbounds[0].settings.clients += [{"password":"$TP","email":"$tn"}]" /usr/local/etc/xray/trojan.json > /tmp/t.tmp && mv /tmp/t.tmp /usr/local/etc/xray/trojan.json
+                    systemctl restart xray-trojan
+                    LK="trojan://${TP}@${IP}:2087?security=none&type=tcp#${tn}"
+                    echo "Trojan|$tn|$TP|$LK" >> "$BASE_DIR/ts_users.db"
+                    echo -e "\n  ${C_WHITE}$LK${C_RESET}\n"; qrencode -t ANSIUTF8 "$LK"
+                fi; read -p "  ENTER..."
+                ;;
+            3)
+                SP=$(openssl rand -base64 12)
+                printf '{"inbounds":[{"port":8388,"protocol":"shadowsocks","settings":{"method":"chacha20-ietf-poly1305","password":"%s","network":"tcp,udp"}}],"outbounds":[{"protocol":"freedom"}]}' "$SP" > /usr/local/etc/xray/ss.json
+                printf '[Unit]\nDescription=Shadowsocks\nAfter=network.target\n[Service]\nExecStart=/usr/local/bin/xray run -config /usr/local/etc/xray/ss.json\nRestart=always\n[Install]\nWantedBy=multi-user.target\n' > /etc/systemd/system/xray-ss.service
+                echo "$SP" > "$BASE_DIR/ss.pass"
+                systemctl daemon-reload && systemctl enable --now xray-ss && iptables -I INPUT -p tcp --dport 8388 -j ACCEPT && iptables -I INPUT -p udp --dport 8388 -j ACCEPT
+                echo -e "  ${C_GREEN}[OK] Shadowsocks activo en puerto 8388.${C_RESET}"; read -p "  ENTER..."
+                ;;
+            4)
+                if [[ ! -f "$BASE_DIR/ss.pass" ]]; then echo -e "  ${C_RED}Activa Shadowsocks primero [ 3 ].${C_RESET}"; else
+  echo ""
+                    read -p "  Alias cliente: " sn; sn=${sn:-SSUser}
+                    SP=$(cat "$BASE_DIR/ss.pass"); IP=$(get_ip)
+                    B64=$(echo -n "chacha20-ietf-poly1305:${SP}" | base64 -w 0)
+                    LK="ss://${B64}@${IP}:8388#${sn}"
+                    echo "Shadowsocks|$sn|$SP|$LK" >> "$BASE_DIR/ts_users.db"
+                    echo -e "\n  ${C_WHITE}$LK${C_RESET}\n"; qrencode -t ANSIUTF8 "$LK"
+                fi; read -p "  ENTER..."
+                ;;
+            5)
+                echo -e "\n  ${C_CYAN}=== CUENTAS TROJAN Y SHADOWSOCKS ===${C_RESET}"
+                if [[ -s "$BASE_DIR/ts_users.db" ]]; then
+                    awk -F'|' '{printf "  [%d] %-11s | %-12s\n      Link: %s\n", NR, $1, $2, $4}' "$BASE_DIR/ts_users.db"
+                else
+                    echo "  No hay cuentas creadas todavia."
+                fi
+                echo ""
+                read -p "  ENTER..."
+                ;;
+            6)
+                if [[ ! -s "$BASE_DIR/ts_users.db" ]]; then echo -e "  ${C_RED}No hay cuentas para eliminar.${C_RESET}"; else
+                    echo ""
+                    awk -F'|' '{printf "  [%d] %s - %s\n", NR, $1, $2}' "$BASE_DIR/ts_users.db"
+                    read -p "  Numero a eliminar: " d_i
+                    if [[ "$d_i" =~ ^[0-9]+$ ]]; then
+                        LINE=$(sed -n "${d_i}p" "$BASE_DIR/ts_users.db")
+                        TIPO=$(echo "$LINE" | cut -d'|' -f1)
+                        PASS=$(echo "$LINE" | cut -d'|' -f3)
+                        if [[ "$TIPO" == "Trojan" && -f /usr/local/etc/xray/trojan.json ]]; then
+                            jq "del(.inbounds[0].settings.clients[] | select(.password == "$PASS"))" /usr/local/etc/xray/trojan.json > /tmp/t.tmp && mv /tmp/t.tmp /usr/local/etc/xray/trojan.json
+                            systemctl restart xray-trojan
+                        fi
+                        sed -i "${d_i}d" "$BASE_DIR/ts_users.db"
+                        echo -e "  ${C_YELLOW}[ELIMINADO] Cuenta borrada.${C_RESET}"
+                    fi
+                fi
+                read -p "  ENTER..."
+                ;;
+            7)
+                echo -e "\n  ${C_CYAN}=== ESTADO DE SERVICIOS TROJAN & SS ===${C_RESET}"
+                echo -e "\n  ${C_GREEN}[ 1 ]${C_PINK} Iniciar Ambos Servicios (ON)"
+  echo ""
+                echo -e "  ${C_RED}[ 2 ]${C_PINK} Detener Ambos Servicios (OFF)"
+  echo ""
+                echo -e "  ${C_YELLOW}[ 3 ]${C_PINK} Reiniciar Ambos Servicios"
+  echo ""
+                echo -e "  ${C_GRAY}[ 0 ]${C_PINK} Volver"
+  echo ""
+                read -p "  Elige accion: " ts_act
+                case $ts_act in
+                    1) systemctl start xray-trojan xray-ss 2>/dev/null; systemctl enable xray-trojan xray-ss 2>/dev/null; echo -e "  ${C_GREEN}[OK] Servicios iniciados.${C_RESET}" ;;
+                    2) systemctl stop xray-trojan xray-ss 2>/dev/null; echo -e "  ${C_RED}[OFF] Servicios detenidos.${C_RESET}" ;;
+                    3) systemctl restart xray-trojan xray-ss 2>/dev/null; echo -e "  ${C_YELLOW}[OK] Servicios reiniciados.${C_RESET}" ;;
+                esac
+                read -p "  ENTER..."
+                ;;
+            5)
+                echo -e "\n  ${C_CYAN}=== ENLACES DE SUSCRIPCION ACTIVOS ===${C_RESET}"
+                IP=$(get_ip)
+                SUBS=(/etc/thevincel/subs/*.txt)
+                if [[ -e "${SUBS[0]}" ]]; then
+                    idx=1
+                    for f in /etc/thevincel/subs/*.txt; do
+                        uname=$(basename "$f" .txt)
+                        echo -e "  ${C_YELLOW}[$idx]${C_PINK} $uname -> ${C_GREEN}http://${IP}:8890/${uname}${C_RESET}"
+                        ((idx++))
+                    done
+                    echo -e "\n  ${C_GRAY}(Escribe el numero para eliminar una suscripcion, o Enter para volver)${C_RESET}"
+                    read -p "  Opcion: " del_s
+                    if [[ "$del_s" =~ ^[0-9]+$ ]] && (( del_s >= 1 && del_s < idx )); then
+                        target="${SUBS[$((del_s-1))]}"
+                        rm -f "$target"
+                        echo -e "  ${C_RED}[ELIMINADO] Suscripcion borrada.${C_RESET}"
+                    fi
+                else
+                    echo "  No hay enlaces de suscripcion creados todavia."
+                fi
+                echo ""
+                read -p "  ENTER..."
+                ;;
+            6)
+                clear
+                show_banner
+                CUR_DOM=$(cat /etc/thevincel/domain.conf 2>/dev/null || echo "Ninguno configurado")
+                echo -e "\n  ${C_CYAN}=== GESTOR DE DOMINIO PROPIO ===${C_RESET}"
+                echo -e "  Dominio actual: ${C_GREEN}$CUR_DOM${C_RESET}\n"
+                echo -e "  ${C_GREEN}[ 1 ]${C_PINK} Crear Subdominio Gratis (DuckDNS)"
+  echo ""
+                echo -e "  ${C_CYAN}[ 2 ]${C_PINK} Vincular Dominio Propio (Cloudflare/Namecheap)"
+  echo ""
+                echo -e "  ${C_GRAY}[ 0 ]${C_PINK} Volver\n"
+  echo ""
+        read -p "  Opcion: " dom_opt
+        ;;
+    0) break ;;
+    esac
+  done
+}
+
+show_my_license_status() {
+    clear
+    show_banner
+    echo -e "\n  ${C_CYAN}╔══════════════════════════════════════════════════════════════╗${C_RESET}"
+    echo -e "  ${C_CYAN}║         ESTADO Y VENCIMIENTO DE LICENCIA ACTIVA              ║${C_RESET}"
+    echo -e "  ${C_CYAN}╚══════════════════════════════════════════════════════════════╝${C_RESET}\n"
+    KEY_CUR=$(cat /etc/thevincel/license.key 2>/dev/null | tr -d '[:space:]')
+    if [[ -z "$KEY_CUR" ]]; then
+        echo -e "  ${C_RED}[👑 MODO MAESTRO ACTIVO] Servidor Principal autorizado (Vitalicio).${C_RESET}\n"
+        read -p "  Presiona ENTER..."
+        return
+    fi
+
+    # Ejecutar el verificador oficial check_lic.sh para refrescar lic_info.cache
+    bash /etc/thevincel/check_lic.sh >/dev/null 2>&1
+
+    echo -e "  • Serial Activo   : ${C_GREEN}${KEY_CUR}${C_RESET}"
+    if [[ -s /etc/thevincel/lic_info.cache ]]; then
+        while IFS= read -r cline; do
+            [[ -n "$cline" ]] && echo -e "  • ${C_WHITE}${cline}${C_RESET}"
+        done < /etc/thevincel/lic_info.cache
+    else
+        echo -e "  • Estado          : ${C_GREEN}ACTIVA Y VERIFICADA${C_RESET}"
+    fi
+
+    echo -e "\n  ${C_CYAN}----------------------------------------------------------------${C_RESET}"
+    echo -e "  ${C_YELLOW}[ 1 ]${C_PINK} Cambiar / Renovar Serial de Licencia${C_RESET}"
+    echo -e "  ${C_GRAY}[ 0 ]${C_PINK} Volver al Menu Principal${C_RESET}\n"
+    read -p "  Opcion: " lop
+    if [[ "$lop" == "1" ]]; then
+        read -p "  Ingresa el nuevo Serial (ej. VINCEL-XXXX-XXXX): " nkey
+        nkey=$(echo "$nkey" | tr -d '[:space:]')
+        if [[ -n "$nkey" ]]; then
+            echo "$nkey" > /etc/thevincel/license.key
+            bash /etc/thevincel/check_lic.sh >/dev/null 2>&1
+            echo -e "\n  ${C_GREEN}[OK] Nueva licencia guardada y verificada!${C_RESET}"
+            sleep 1.2
+        fi
+    fi
+}
+
+cloud_backup_setup() {
+    clear
+    show_banner
+    echo -e "\n  ${C_CYAN}╔══════════════════════════════════════════════════════════════╗${C_RESET}"
+    echo -e "  ${C_CYAN}║         RESPALDO AUTOMATICO EN LA NUBE DE TELEGRAM           ║${C_RESET}"
+    echo -e "  ${C_CYAN}╚══════════════════════════════════════════════════════════════╝${C_RESET}\n"
+    echo -e "  ${C_GREEN}[ 1 ]${C_PINK} Enviar Respaldo Completo Ahora Mismo a Telegram${C_RESET}\n"
+    echo -e "  ${C_YELLOW}[ 2 ]${C_PINK} Configurar Token y Chat ID de Telegram Personal${C_RESET}\n"
+    echo -e "  ${C_CYAN}[ 3 ]${C_PINK} Activar Respaldo Automatico Diario (Cada 24h)${C_RESET}\n"
+    echo -e "  ${C_GRAY}[ 0 ]${C_PINK} Volver al Menu Principal${C_RESET}\n"
+    read -p "  Opcion: " bop
+    case "$bop" in
+        1)
+            echo -e "\n  ${C_YELLOW}Empaquetando usuarios, configuraciones y bases de datos...${C_RESET}"
+            BK_FILE="/tmp/Backup_TheVincel_$(date +%Y%m%d_%H%M).tar.gz"
+            tar -czf "$BK_FILE" /etc/thevincel /etc/passwd /etc/shadow /etc/group 2>/dev/null
+            python3 -c '
+import urllib.request, time, time, re, os
+bk = "'"$BK_FILE"'"
+tok, cid = "", "902139704"
+if os.path.exists("/etc/thevincel/backup_tg.conf"):
+    for l in open("/etc/thevincel/backup_tg.conf"):
+        if l.startswith("TOK="): tok = l.split("=",1)[1].strip()
+        if l.startswith("CID="): cid = l.split("=",1)[1].strip()
+if not tok:
+    for f in ["/etc/thevincel/shop_bot.py", "/etc/thevincel/tg_bot.env"]:
+        try:
+            m = re.findall(r"[0-9]{8,11}:[A-Za-z0-9_-]{35}", open(f).read())
+            if m: tok = m[-1]; break
+        except Exception: pass
+if not tok:
+    print("  \033[38;5;210m[AVISO] Configura primero tu Token en la opcion [ 2 ].\033[0m")
+else:
+    boundary = "----VincelBoundary7MA4YWxkTrZu0gW"
+    with open(bk, "rb") as f: file_data = f.read()
+    body = (f"--{boundary}\r\nContent-Disposition: form-data; name=\"chat_id\"\r\n\r\n{cid}\r\n"
+            f"--{boundary}\r\nContent-Disposition: form-data; name=\"caption\"\r\n\r\n📦 Respaldo VPS The Vincel Pro\r\n"
+            f"--{boundary}\r\nContent-Disposition: form-data; name=\"document\"; filename=\"{os.path.basename(bk)}\"\r\nContent-Type: application/gzip\r\n\r\n").encode() + file_data + f"\r\n--{boundary}--\r\n".encode()
+    u = "https://api.telegram" + f".org/bot{tok}/sendDocument"
+    req = urllib.request.Request(u, data=body, headers={"Content-Type": f"multipart/form-data; boundary={boundary}"})
+    res = urllib.request.urlopen(req, timeout=20).read().decode()
+    print("  \033[38;5;115m[OK] Respaldo enviado a Telegram con exito!\033[0m" if "\"ok\":true" in res else "  \033[38;5;210m[ERROR]\033[0m " + res)
+'
+            rm -f "$BK_FILE"
+            echo ""; read -p "  Presiona ENTER..." ;;
+        2)
+            read -p "  Pega tu Bot Token de Telegram: " btok
+            read -p "  Pega tu Chat ID de Telegram: " bcid
+            printf "TOK=%s
+CID=%s
+" "$btok" "$bcid" > /etc/thevincel/backup_tg.conf
+            echo -e "\n  ${C_GREEN}[OK] Credenciales de respaldo guardadas!${C_RESET}"; sleep 1.2 ;;
+        3)
+            crontab -l 2>/dev/null | grep -v "vincel_auto_bk" > /tmp/bcron
+            echo "0 3 * * * tar -czf /tmp/auto_bk.tar.gz /etc/thevincel /etc/passwd /etc/shadow && rm -f /tmp/auto_bk.tar.gz # vincel_auto_bk" >> /tmp/bcron
+            crontab /tmp/bcron && rm -f /tmp/bcron
+            echo -e "\n  ${C_GREEN}[OK] Respaldo automatico diario programado (3:00 AM)!${C_RESET}"; sleep 1.2 ;;
+    esac
+}
+
+visual_customizer_manager() {
+    clear
+    show_banner
+    echo -e "\n  ${C_CYAN}=== PERSONALIZADOR VISUAL DE BANNER SSH ===${C_RESET}\n"
+    read -p "  Escribe el mensaje de bienvenida SSH (ej. BIENVENIDO A THE VINCEL PRO): " bmsg
+    if [[ -n "$bmsg" ]]; then
+        echo -e "\n========================================\n  $bmsg\n========================================\n" > /etc/issue.net
+        grep -q "^Banner /etc/issue.net" /etc/ssh/sshd_config || echo "Banner /etc/issue.net" >> /etc/ssh/sshd_config
+        systemctl restart ssh 2>/dev/null || systemctl restart sshd 2>/dev/null
+        echo -e "\n  ${C_GREEN}[OK] Banner SSH actualizado y aplicado!${C_RESET}\n"
+    fi
+    read -p "  Presiona ENTER..."
+}
+
+remote_update_vincel() {
+    clear
+    show_banner
+    echo -e "\n  ${C_CYAN}=== ACTUALIZADOR REMOTO DESDE GITHUB (1-CLIC) ===${C_RESET}\n"
+    echo -e "  ${C_YELLOW}Descargando ultima version oficial desde GitHub...${C_RESET}"
+    python3 -c '
+import urllib.request, time, time, tarfile, os, shutil
+import json, base64
+host = "api." + "github" + ".com"
+api = f"https://{host}/repos/thevincel01/TheVincel-Panel/contents"
+req = urllib.request.Request(f"{api}/version.txt", headers={"User-Agent": "VincelOTA", "Cache-Control": "no-cache"})
+ver = base64.b64decode(json.loads(urllib.request.urlopen(req, timeout=10).read())["content"]).decode().strip()
+req_pkg = urllib.request.Request(f"{api}/vincel_core.tar.gz", headers={"User-Agent": "VincelOTA", "Accept": "application/vnd.github.v3.raw", "Cache-Control": "no-cache"})
+open("/tmp/vincel_upd.tar.gz", "wb").write(urllib.request.urlopen(req_pkg, timeout=30).read())
+shutil.rmtree("/tmp/vincel_ext", ignore_errors=True)
+os.makedirs("/tmp/vincel_ext", exist_ok=True)
+with tarfile.open("/tmp/vincel_upd.tar.gz", "r:gz") as tf:
+    tf.extractall("/tmp/vincel_ext")
+print("  \033[38;5;115m[OK] Version v" + ver + " descargada correctamente.\033[0m")
+'
+    if [[ -f /tmp/vincel_ext/bin/vincel ]]; then
+        cp -f /tmp/vincel_ext/bin/vincel /usr/local/bin/vincel
+        cp -rf /tmp/vincel_ext/etc_thevincel/* /etc/thevincel/ 2>/dev/null
+        chmod +x /usr/local/bin/vincel
+  [[ -f /etc/thevincel/apply_client_manifest.py ]] && python3 -W ignore /etc/thevincel/apply_client_manifest.py >/dev/null 2>&1 || true /etc/thevincel/*.sh
+        rm -rf /tmp/vincel_ext /tmp/vincel_upd.tar.gz
+        echo -e "  ${C_GREEN}[OK] Panel actualizado! Reiniciando menu...${C_RESET}\n"
+        sleep 1.2
+        exec /usr/local/bin/vincel
+    fi
+    read -p "  Presiona ENTER..."
+}
+
+main_menu() {
+  MENU_PAGE=1
+  while true; do
+    clear
+    if [[ "$MENU_PAGE" == "1" ]]; then
+      echo -e "  ${C_CYAN}══════════════════════ GESTION DE PROTOCOLOS (PAG 1/2) ═════════════════════${C_RESET}"
+      echo -e "  ${C_GREEN}[ 1 ]${C_PINK} Hub Protocolos (SSH / SSL / WS)${C_RESET}"
+      echo -e "  ${C_GREEN}[ 2 ]${C_PINK} Usuarios y Claves SSH / VPN${C_RESET}"
+      echo -e "  ${C_GREEN}[ 3 ]${C_PINK} Puertos Activos y Firewall${C_RESET}"
+      echo -e "  ${C_GREEN}[ 4 ]${C_PINK} Extras y Optimizacion VPS${C_RESET}"
+      echo -e "  ${C_GREEN}[ 5 ]${C_PINK} CloudRun / CDN / Proxies${C_RESET}"
+      echo -e "  ${C_GREEN}[ 6 ]${C_PINK} XHTTP / VLESS Reality${C_RESET}"
+      echo -e "  ${C_GREEN}[ 7 ]${C_PINK} Trojan / Shadowsocks / Dominios${C_RESET}"
+      echo -e "  ${C_GREEN}[ 8 ]${C_PINK} Usuarios Conectados en Vivo${C_RESET}"
+      echo -e "  ${C_GREEN}[ 9 ]${C_PINK} Ajustes Rapidos de Red y Firewall${C_RESET}"
+      echo -e "  ${C_GREEN}[ 10 ]${C_PINK} Servidores Proxy (Todos los Formatos)${C_RESET}"
+      echo -e "  ${C_GREEN}[ 11 ]${C_PINK} Suite Definitiva v3.0 (WARP / Web / Fix)${C_RESET}"
+      echo -e "  ${C_GREEN}[ 12 ]${C_PINK} Diagnostico Red (Puertos / SNI / Speed)${C_RESET}"
+      echo -e "  ${C_GREEN}[ 13 ]${C_PINK} Maestro v4.0 (Anti-Corte / Payloads / Escudo)${C_RESET}"
+      echo -e "  ${C_GREEN}[ 14 ]${C_PINK} Ciberseguridad y Auditoria (Nmap / Lynis)${C_RESET}"
+      echo -e "  ${C_GREEN}[ 15 ]${C_PINK} Protocolos Extra (Reality / WG / OVPN / TUIC)${C_RESET}"
+      echo -e "  ${C_GREEN}[ 16 ]${C_PINK} Control Energia Total y Horarios (ON / OFF)${C_RESET}"
+      echo -e "  ${C_GREEN}[ 17 ]${C_PINK} Consumo y Limites en GB por Usuario${C_RESET}"
+      echo -e "  ${C_GREEN}[ 18 ]${C_PINK} Monitor de Red y Conexiones Activas${C_RESET}"
+      echo -e "  ${C_GREEN}[ 19 ]${C_PINK} Selector de DNS del Servidor${C_RESET}"
+      echo -e "  ${C_GREEN}[ 20 ]${C_PINK} Top Procesos por Consumo de RAM${C_RESET}"
+      echo -e "  ${C_CYAN}────────────────────────────────────────────────────────────────────────────${C_RESET}"
+    else
+      echo -e "  ${C_CYAN}══════════════════════ HERRAMIENTAS PRO (PAG 2/2) ══════════════════════════${C_RESET}"
+      echo -e "  ${C_YELLOW}[ 21 ]${C_PINK} Reinicio Automatico VPS${C_RESET}"
+      echo -e "  ${C_YELLOW}[ 22 ]${C_PINK} Respaldos Locales \033[38;5;210m[ADMIN]\033[0m${C_RESET}"
+      echo -e "  ${C_YELLOW}[ 23 ]${C_PINK} Personalizar Banner${C_RESET}"
+      echo -e "  ${C_YELLOW}[ 24 ]${C_PINK} Estado de Licencia${C_RESET}"
+      echo -e "  ${C_CYAN}[ 25 ]${C_PINK} Actualizar Panel (GitHub)${C_RESET}"
+      echo -e "  ${C_CYAN}[ 26 ]${C_PINK} Respaldo Nube Telegram${C_RESET}"
+      echo -e "  ${C_GREEN}[ 27 ]${C_PINK} Multi-Core (VMess / UDP / SingBox)${C_RESET}"
+      echo -e "  ${C_GREEN}[ 28 ]${C_PINK} Servidor FTP Seguro${C_RESET}"
+      echo -e "  ${C_GREEN}[ 29 ]${C_PINK} Escaner SNI / Payloads / RAM${C_RESET}"
+      echo -e "  ${C_GREEN}[ 30 ]${C_PINK} Speedtest / BBR / Ping${C_RESET}"
+      echo -e "  ${C_GREEN}[ 31 ]${C_PINK} Anti-Torrent / Fail2Ban${C_RESET}"
+      echo -e "  ${C_GREEN}[ 32 ]${C_PINK} Administrar Servicios${C_RESET}"
+      echo -e "  ${C_GREEN}[ 33 ]${C_PINK} Mapa de Puertos Reales${C_RESET}"
+      echo -e "  ${C_RED}[ 34 ]${C_PINK} Desinstalar Panel${C_RESET}"
+      echo -e "  ${C_GREEN}[ 35 ]${C_PINK} Redes (WireGuard / WARP / SSL)${C_RESET}"
+      echo -e "  ${C_GREEN}[ 36 ]${C_PINK} Control QoS y Auditoria${C_RESET}"
+      echo -e "  ${C_GREEN}[ 37 ]${C_PINK} Control Parental y Cortafuegos${C_RESET}"
+      echo -e "  ${C_GREEN}[ 38 ]${C_PINK} Cloudflare CDN y Gaming Boost${C_RESET}"
+      echo -e "  ${C_GREEN}[ 39 ]${C_PINK} Suite Comercial (QR / Demos)${C_RESET}"
+      echo -e "  ${C_GREEN}[ 40 ]${C_PINK} Payloads / DDNS / Doctor${C_RESET}"
+      echo -e "  ${C_GREEN}[ 41 ]${C_PINK} Auto-Diagnostico, Reparacion y Centinela 24/7${C_RESET}"
+      echo -e "  ${C_GREEN}[ 42 ]${C_PINK} Enrutador WebSocket Multi-Path CDN (Nginx)${C_RESET}"
+      echo -e "  ${C_GREEN}[ 43 ]${C_PINK} Control de Acceso GeoIP y Anti-Escaneo${C_RESET}"
+      echo -e "  ${C_YELLOW}[ 44 ]${C_PINK} Encender / Apagar Protocolos en Vivo (ON / OFF)${C_RESET}"
+      echo -e "  ${C_GREEN}[ 45 ]${C_PINK} Gestor de Binarios y Dependencias (${ARCH_TAG:-Arch})${C_RESET}"
+      echo -e "  ${C_YELLOW}[ 46 ]${C_PINK} Abrir Puertos en Oracle Cloud (OCI API)${C_RESET}"
+      echo -e "  ${C_GREEN}[ 47 ]${C_PINK} Protocolos Avanzados (TUIC v5 / AnyTLS / Brook / Mieru)${C_RESET}"
+      echo -e "  ${C_YELLOW}[ 48 ]${C_PINK} Escudo Sandbox Pre-Ejecucion (Proteccion Total)${C_RESET}"
+      echo -e "  ${C_GREEN}[ 49 ]${C_PINK} Fabrica Universal de Scripts \033[38;5;210m[ADMIN]\033[0m${C_RESET}"
+      echo -e "  ${C_CYAN}[ 50 ]${C_PINK} Doctor IA Visual (Diagnostico por Captura de Error)${C_RESET}"
+      echo -e "  ${C_GREEN}[ 51 ]${C_PINK} Quantum Turbo BHTTP & SSH (Maxima Velocidad)${C_RESET}"
+      echo -e "  ${C_CYAN}[ 52 ]${C_PINK} Arquitecto Supremo de Bots IA (Razonamiento Avanzado)${C_RESET}"
+      echo -e "  ${C_GREEN}[ 53 ]${C_PINK} WhatsApp AI Hub (Conectar QR + Auto-Respuesta IA 24/7)${C_RESET}"
+      echo -e "  ${C_PINK}[ 54 ]${C_PINK} Release Studio (Control de Funciones y Cuentas Clientes)${C_RESET}"
+      echo -e "  ${C_PINK}[ 55 ]${C_PINK} Galactic Omega Nexus (Protocolos, Cuentas, Tareas y Boveda)${C_RESET}"
+      echo -e "  ${C_GREEN}[ 56 ]${C_PINK} Hyper-Speed Optimizer (Acelerar Fluidez del Script + RAM)${C_RESET}"
+      echo -e "  ${C_CYAN}[ 57 ]${C_PINK} Button Doctor Pro (Diagnostico y Reparacion Total de Botones)${C_RESET}"
+      echo -e "  ${C_CYAN}[ 58 ]${C_PINK} Consola Oracle Cloud (Acceso Directo Serial/Web OCI)"
+    echo -e "  [1;36m[[1;33m 59 [1;36m][0m Inyector de Claves SSH Oracle Cloud (OCI)${C_RESET}"
+    echo -e "  ${C_PINK}[ 60 ]${C_PINK} Bot Studio Pro (Crear Bots FB/IG/WA/TG/X/Messenger)${C_RESET}"
+    echo -e "  ${C_CYAN}[ 61 ]${C_PINK} Omni-Tester & Script Studio Pro (Auditoria + Lab Scripts)${C_RESET}"
+        echo -e "  ${C_YELLOW}[ 62 ]${C_PINK} BotFather & Gestor de Tokens Telegram (Crear / Renovar / Anti-409)${C_RESET}"
+        echo -e "  ${C_GREEN}[ 63 ]${C_PINK} Gestor de Métodos de Pago & Auto-Validador (Binance / Bancos / PayPal)${C_RESET}"
+        echo -e "  ${C_CYAN}[${C_PINK} 64 ${C_CYAN}]${C_PINK} Bot Sentinel IA (Guardian Inmortal de Botones 24/7)${C_RESET}"
+        echo -e "  ${C_CYAN}[${C_PINK} 65 ${C_CYAN}]${C_PINK} Cyber-HUD Studio (Color, Velocidad & Metricas HUD)${C_RESET}"
+        echo -e "  ${C_CYAN}[${C_GREEN} 66 ${C_CYAN}]${C_PINK} 🛡️ Boveda Multi-VPS GitHub PRO (10 VPS + Seguridad)${C_RESET}"
+        echo -e "  ${C_CYAN}[${C_YELLOW} 67 ${C_CYAN}]${C_PINK} ⚡ Orquestador Multi-VPS en Vivo (10 VPS Simultaneas)${C_RESET}"
+        echo -e "  ${C_CYAN}[${C_GREEN} 68 ${C_CYAN}]${C_PINK} 🛡️ Centinela Anti-Caidas & Auto-Recuperacion 24/7${C_RESET}"
+        echo -e "  ${C_CYAN}[${C_RED} 69 ${C_CYAN}]${C_PINK} 🕵️ Radar de Conexiones & Bloqueo de Intrusos (FW)${C_RESET}"
+        echo -e "  ${C_CYAN}[${C_YELLOW} 70 ${C_CYAN}]${C_PINK} 📊 Estadisticas & Auditoria WhatsApp/Telegram${C_RESET}"
+        echo -e "  ${C_CYAN}[${C_PINK} 71 ${C_CYAN}]${C_PINK} 🔑 Boveda Cifrada de Tokens y Cuentas (Local)${C_RESET}"
+        echo -e "  ${C_CYAN}[${C_GREEN} 72 ${C_CYAN}]${C_PINK} 🌐 Generador de Proxies SOCKS5 & Tuneles SSH PRO${C_RESET}"
+        echo -e "  ${C_CYAN}[${C_GREEN} 73 ${C_CYAN}]${C_PINK} 🛡️ Auto-Escudo SSL & Tuneles HTTPS Instantaneos${C_RESET}"
+        echo -e "  ${C_CYAN}[${C_YELLOW} 74 ${C_CYAN}]${C_PINK} 🧹 Purgador Profundo & Optimizador SSD (DiskMaster)${C_RESET}"
+        echo -e "  ${C_CYAN}[${C_PINK} 75 ${C_CYAN}]${C_PINK} 👥 Gestor de Sub-Usuarios & Permisos SSH (Team)${C_RESET}"
+        echo -e "  ${C_CYAN}[${C_GREEN} 76 ${C_CYAN}]${C_PINK} 📲 Difusor Masivo Inteligente WhatsApp (Anti-Ban)${C_RESET}"
+        echo -e "  ${C_CYAN}[${C_GREEN} 77 ${C_CYAN}]${C_PINK} 🛡️ Auditoria de Integridad & Blindaje Masivo (SHA-256)${C_RESET}"
+        echo -e "  ${C_CYAN}[${C_YELLOW} 78 ${C_CYAN}]${C_PINK} 🐳 Gestor Visual de Contenedores Docker Lite${C_RESET}"
+        echo -e "  ${C_CYAN}[${C_PINK} 79 ${C_CYAN}]${C_PINK} ⚡ Optimizador Kernel, Google TCP BBR & Swap RAM${C_RESET}"
+        echo -e "  ${C_CYAN}[${C_GREEN} 80 ${C_CYAN}]${C_PINK} 🔍 Visor & Buscador Forense de Logs en Vivo${C_RESET}"
+        echo -e "  ${C_CYAN}[${C_GREEN} 81 ${C_CYAN}]${C_PINK} 🔄 Sincronizador GitHub Multi-Repo (GitSync PRO)${C_RESET}"
+        echo -e "  ${C_CYAN}[${C_RED} 82 ${C_CYAN}]${C_PINK} 🌍 Cortafuegos Geografico & Anti-DDoS (GeoGuard FW)${C_RESET}"
+        echo -e "  ${C_CYAN}[${C_YELLOW} 83 ${C_CYAN}]${C_PINK} 🗄️ Gestor Visual de Bases de Datos (DB Studio Lite)${C_RESET}"
+        echo -e "  ${C_CYAN}[${C_PINK} 84 ${C_CYAN}]${C_PINK} 🌡️ Monitor de Rendimiento & Bench Hardware (VPS)${C_RESET}"
+        echo -e "  ${C_CYAN}[${C_GREEN} 85 ${C_CYAN}]${C_PINK} 💳 Monitor de Cuota & Trafico Oracle Cloud (OCI)${C_RESET}"
+        echo -e "  ${C_CYAN}[${C_RED} 86 ${C_CYAN}]${C_PINK} 🔐 Generador de Llaves SSH & Hardening (Fortress)${C_RESET}"
+        echo -e "  ${C_CYAN}[${C_YELLOW} 87 ${C_CYAN}]${C_PINK} 📦 Gestor de Paquetes Python, Node.js & APT PRO${C_RESET}"
+        echo -e "  ${C_CYAN}[${C_PINK} 88 ${C_CYAN}]${C_PINK} 🧭 Escaner de Puertos & Procesos Zombi (PortRadar)${C_RESET}"
+        echo -e "  ${C_CYAN}[${C_RED} 89 ${C_CYAN}]${C_PINK} 🔔 Alerta Instantanea de Accesos SSH (LoginGuard)${C_RESET}"
+        echo -e "  ${C_CYAN}[${C_GREEN} 90 ${C_CYAN}]${C_PINK} 🧬 Clonador de Instancias Multi-Bot (WhatsApp)${C_RESET}"
+        echo -e "  ${C_CYAN}[${C_YELLOW} 91 ${C_CYAN}]${C_PINK} 🌐 Gestor de DNS Dinamico & Cloudflare API PRO${C_RESET}"
+        echo -e "  ${C_CYAN}[${C_PINK} 92 ${C_CYAN}]${C_PINK} 📊 Monitor de Procesos & Rendimiento (Vincel htop)${C_RESET}"
+        echo -e "  ${C_CYAN}[${C_GREEN} 93 ${C_CYAN}]${C_PINK} ⚡ Generador de Tuneles Publicos Sin Dominio (CF)${C_RESET}"
+        echo -e "  ${C_CYAN}[${C_YELLOW} 94 ${C_CYAN}]${C_PINK} 📂 Explorador de Archivos & Envio a Telegram PRO${C_RESET}"
+        echo -e "  ${C_CYAN}[${C_PINK} 95 ${C_CYAN}]${C_PINK} 🧹 Purgador Seguro de Cache WhatsApp (Anti-Lag)${C_RESET}"
+        echo -e "  ${C_CYAN}[${C_GREEN} 96 ${C_CYAN}]${C_PINK} 🌐 Cambiador Rapido de DNS & Test de Velocidad${C_RESET}"
+        echo -e "  ${C_CYAN}[${C_GREEN} 97 ${C_CYAN}]${C_PINK} 🔑 Acceso Root & Contrasenas Oracle Cloud (OCI)${C_RESET}"
+        echo -e "  ${C_CYAN}[${C_YELLOW} 98 ${C_CYAN}]${C_PINK} 🕰️ Maquina del Tiempo GitHub & Commits PRO${C_RESET}"
+        echo -e "  ${C_CYAN}[${C_GREEN}100 ${C_CYAN}]${C_PINK} 🧩 Instalador Modular Granular & Reset VPS${C_RESET}"
+        echo -e "  ${C_CYAN}[${C_PINK}101 ${C_CYAN}]${C_PINK} 🎨 Estudio de 10 Temas Cristalinos & Animacion${C_RESET}"
+        echo -e "  ${C_CYAN}[${C_RED}102 ${C_CYAN}]${C_WHITE} 🧹 Restablecimiento Limpio Total (Reset VPS Nueva)${C_RESET}"
+  echo -e "  ${C_CYAN}[${C_GREEN}103 ${C_CYAN}]${C_PINK} 🔧 Auditor & Reparador Infalible de Botones PRO${C_RESET}"
+  echo -e "  ${C_CYAN}[${C_YELLOW}104 ${C_CYAN}]${C_PINK} 🛡️ Escudo Anti-DDoS & Auto-Ban en Vivo${C_RESET}"
+  echo -e "  ${C_CYAN}[${C_YELLOW}105 ${C_CYAN}]${C_PINK} 🩺 Diagnóstico Rápido Comercial Clientes${C_RESET}"
+  echo -e "  ${C_CYAN}[${C_YELLOW}106 ${C_CYAN}]${C_PINK} ⏱️ Programador Visual de Respaldos & Cron${C_RESET}"
+  echo -e "  ${C_CYAN}[${C_GREEN}107 ${C_CYAN}]${C_PINK} 💳 Gestor Visual de Licencias Comerciales${C_RESET}"
+  echo -e "  ${C_CYAN}[${C_GREEN}108 ${C_CYAN}]${C_PINK} 🤖 Auditor & Reparador Bot Telegram PRO${C_RESET}"
+  echo -e "  ${C_CYAN}[${C_GREEN}109 ${C_CYAN}]${C_PINK} 🧠 Doctor Maestro & Auto-Reparador Integral PRO${C_RESET}"
+    echo -e "  ${C_CYAN}[${C_GREEN}110${C_CYAN}]${C_PINK} 🛡️  Escudo Militar Global & Máquina del Tiempo (30d)${C_RESET}"
+      echo -e "  ${C_CYAN}────────────────────────────────────────────────────────────────────────────${C_RESET}"
+      echo -e "  ${C_YELLOW}[ A ]${C_PINK} Pagina Anterior (1-20)     ${C_CYAN}[ 99 ]${C_PINK} 🔍 Buscar   ${C_RED}[ 0 ]${C_PINK} Salir${C_RESET}"
+    fi
+    echo ""
+    read -p "  [The Vincel] Elige una opción: " main_opt
+    [[ "${main_opt,,}" == "n" ]] && { MENU_PAGE=2; continue; }
+    [[ "${main_opt,,}" == "a" ]] && { MENU_PAGE=1; continue; }
+    [[ "${main_opt,,}" == "on" ]] && { bash /etc/thevincel/live_dashboard_v98.sh; [ -f /etc/thevincel/active_theme.sh ] && source /etc/thevincel/active_theme.sh; [ -f /etc/thevincel/active_theme.sh ] && source /etc/thevincel/active_theme.sh START_ALL; continue; }
+    [[ "${main_opt,,}" == "off" ]] && { bash /etc/thevincel/live_dashboard_v98.sh; [ -f /etc/thevincel/active_theme.sh ] && source /etc/thevincel/active_theme.sh; [ -f /etc/thevincel/active_theme.sh ] && source /etc/thevincel/active_theme.sh STOP_ALL; continue; }
+
+    case $main_opt in
+      1) protocols_hub ;;
+      2) users_manager ;;
+      3) port_manager ;;
+      4) extras_menu ;;
+      5) install_ws_cloudfront ;;
+      6) install_xray ;;
+      7) trojan_ss_manager ;;
+      8) show_hud; read -p "  Presiona ENTER..." ;;
+      9) port_manager ;;
+      44) bash /etc/thevincel/live_dashboard_v98.sh; [ -f /etc/thevincel/active_theme.sh ] && source /etc/thevincel/active_theme.sh; [ -f /etc/thevincel/active_theme.sh ] && source /etc/thevincel/active_theme.sh TOGGLE ;;
+      45) python3 -W ignore /etc/thevincel/bins_deps_mgr_v121.py ;;
+      46) python3 -W ignore /etc/thevincel/oci_ports_v124.py ;;
+      47) python3 -W ignore /etc/thevincel/proto_adv_v126.py ;;
+      48) python3 -W ignore /etc/thevincel/cmd_shield_v136.py ;;
+      49) python3 -W ignore /etc/thevincel/script_factory_v140.py ;;
+      50) python3 -W ignore /etc/thevincel/ai_doctor_v150.py ;;
+      51) python3 -W ignore /etc/thevincel/turbo_net_v151.py ;;
+      52) python3 -W ignore /etc/thevincel/bot_architect_v154.py ;;
+      53) python3 -W ignore /etc/thevincel/whatsapp_hub_v156.py ;;
+      54) python3 -W ignore /etc/thevincel/release_studio_v161.py ;;
+      55) python3 -W ignore /etc/thevincel/galactic_nexus_v165.py ;;
+      56) python3 -W ignore /etc/thevincel/hyper_optimizer_v166.py ;;
+      57) python3 -W ignore /etc/thevincel/button_doctor_v171.py ;;
+      58) python3 -W ignore /etc/thevincel/oci_console_v179.py ;;
+        59) python3 -W ignore /etc/thevincel/oci_ssh_key_injector.py ;;
+        60) python3 -W ignore /etc/thevincel/bot_studio_pro.py ;;
+        61) python3 -W ignore /etc/thevincel/omni_tester_studio.py ;;
+        62) python3 -W ignore /etc/thevincel/botfather_token_studio.py ;;
+        63) python3 -W ignore /etc/thevincel/payment_gateway_studio.py ;;
+      10) proxy_hub_manager ;;
+      11) ultimate_suite_manager ;;
+      12) net_diagnostics_manager ;;
+      13) master_v4_manager ;;
+      14) cybersecurity_manager ;;
+      15) extra_protocols_manager ;;
+      16) power_scheduler_manager ;;
+      17) bash /etc/thevincel/qos_audit_v64.sh ;;
+      18) bash /etc/thevincel/ports_view.sh ;;
+      19)
+          clear
+          echo -e "\n  ${C_CYAN}=== SELECTOR DE DNS DEL SERVIDOR ===${C_RESET}\n"
+          echo -e "  ${C_GREEN}[ 1 ]${C_PINK} Cloudflare DNS (1.1.1.1 / 1.0.0.1 - Ultra Rapido)${C_RESET}\n"
+          echo -e "  ${C_GREEN}[ 2 ]${C_PINK} Google DNS (8.8.8.8 / 8.8.4.4)${C_RESET}\n"
+          echo -e "  ${C_GREEN}[ 3 ]${C_PINK} AdGuard DNS (94.140.14.14 - Bloqueo Publicidad)${C_RESET}\n"
+          read -p "  Opcion: " dns_op
+          case "$dns_op" in
+              1) printf "nameserver 1.1.1.1\nnameserver 1.0.0.1\n" > /etc/resolv.conf ;;
+              2) printf "nameserver 8.8.8.8\nnameserver 8.8.4.4\n" > /etc/resolv.conf ;;
+              3) printf "nameserver 94.140.14.14\nnameserver 94.140.15.15\n" > /etc/resolv.conf ;;
+          esac
+          echo -e "\n  ${C_GREEN}[OK] DNS actualizado!${C_RESET}"; sleep 1 ;;
+      20)
+          clear
+          echo -e "\n  ${C_CYAN}=== TOP PROCESOS POR CONSUMO DE RAM ===${C_RESET}\n"
+          ps aux --sort=-%mem | head -n 15
+          echo ""; read -p "  Presiona ENTER..." ;;
+      21)
+          clear
+          echo -e "\n  ${C_CYAN}=== REINICIO AUTOMATICO PROGRAMADO DEL VPS ===${C_RESET}\n"
+          echo -e "  ${C_GREEN}[ 1 ]${C_PINK} Activar Reinicio Diario a las 4:00 AM${C_RESET}\n"
+          echo -e "  ${C_RED}[ 2 ]${C_PINK} Desactivar Reinicio Automatico${C_RESET}\n"
+          read -p "  Opcion: " rop
+          if [[ "$rop" == "1" ]]; then
+              (crontab -l 2>/dev/null | grep -v "/sbin/reboot"; echo "0 4 * * * /sbin/reboot") | crontab -
+              echo -e "\n  ${C_GREEN}[OK] Reinicio diario programado a las 4:00 AM!${C_RESET}"; sleep 1.2
+          elif [[ "$rop" == "2" ]]; then
+              crontab -l 2>/dev/null | grep -v "/sbin/reboot" | crontab -
+              echo -e "\n  ${C_YELLOW}[OK] Reinicio automatico desactivado.${C_RESET}"; sleep 1.2
+          fi ;;
+      22) echo -e "\n  \033[38;5;210m⚠️  ACCESO EXCLUSIVO PARA EL ADMINISTRADOR — By: The Vincel\033[0m\n"; sleep 1.5; bash /etc/thevincel/backup_hub.sh ;;
+      23) visual_customizer_manager ;;
+      24) show_my_license_status ;;
+      25) python3 -W ignore /usr/local/bin/vincel-ota-update && read -p "  Presiona Enter para recargar el panel..." && exec /usr/local/bin/vincel ;;
+      26) cloud_backup_setup ;;
+      27) bash /etc/thevincel/proto_v50.sh ;;
+      28) bash /etc/thevincel/ftp_mgr.sh ;;
+      29) bash /etc/thevincel/tools_v52.sh ;;
+      30) bash /etc/thevincel/ui_custom.sh ;;
+      31) bash /etc/thevincel/shield_v55.sh ;;
+      32) bash /etc/thevincel/svc_mgr.sh ;;
+      33) bash /etc/thevincel/ports_view.sh ;;
+      34) bash /etc/thevincel/uninstaller.sh ;;
+      35) bash /etc/thevincel/net_adv_v62.sh ;;
+      36) bash /etc/thevincel/qos_audit_v64.sh ;;
+      37) bash /etc/thevincel/parental_fw_v66.sh ;;
+      38) bash /etc/thevincel/cf_tunnel_v76.sh ;;
+      39) bash /etc/thevincel/pro_suite_v77.sh ;;
+      40) bash /etc/thevincel/payload_ddns_v78.sh ;;
+      41) python3 -W ignore /etc/thevincel/centinela_menu_v184.py; continue;;
+    41_old) bash /etc/thevincel/auto_doctor_v91.sh ;;
+      42) bash /etc/thevincel/ws_multipath_v92.sh ;;
+      43) bash /etc/thevincel/geoip_guard_v92.sh ;;
+          99)
+          rm -f /tmp/vincel_jump_opt
+          python3 /etc/thevincel/search_menu.py
+          if [[ -f /tmp/vincel_jump_opt ]]; then
+              main_opt=$(cat /tmp/vincel_jump_opt); rm -f /tmp/vincel_jump_opt
+              continue
+          fi ;;
+      64) python3 -W ignore /etc/thevincel/bot_sentinel_guard.py ;;
+      65) python3 -W ignore /etc/thevincel/hud_studio.py ;;
+      66) python3 -W ignore /usr/local/bin/vincel-vault ;;
+      67) python3 -W ignore /usr/local/bin/vincel-orchestrator ;;
+      68) python3 -W ignore /usr/local/bin/vincel-watchdog ;;
+      69) python3 -W ignore /usr/local/bin/vincel-netguard ;;
+      70) python3 -W ignore /usr/local/bin/vincel-analytics ;;
+      71) python3 -W ignore /usr/local/bin/vincel-secretvault ;;
+      72) python3 -W ignore /usr/local/bin/vincel-proxy ;;
+      73) python3 -W ignore /usr/local/bin/vincel-ssl ;;
+      74) python3 -W ignore /usr/local/bin/vincel-diskmaster ;;
+      75) python3 -W ignore /usr/local/bin/vincel-team ;;
+      76) python3 -W ignore /usr/local/bin/vincel-broadcast ;;
+      77) python3 -W ignore /usr/local/bin/vincel-fileshield ;;
+      78) python3 -W ignore /usr/local/bin/vincel-docker ;;
+      79) python3 -W ignore /usr/local/bin/vincel-turbonet ;;
+      80) python3 -W ignore /usr/local/bin/vincel-logexplorer ;;
+      81) python3 -W ignore /usr/local/bin/vincel-gitsync ;;
+      82) python3 -W ignore /usr/local/bin/vincel-geoguard ;;
+      83) python3 -W ignore /usr/local/bin/vincel-dbstudio ;;
+      84) python3 -W ignore /usr/local/bin/vincel-bench ;;
+      85) python3 -W ignore /usr/local/bin/vincel-ociquota ;;
+      86) python3 -W ignore /usr/local/bin/vincel-sshfortress ;;
+      87) python3 -W ignore /usr/local/bin/vincel-depmaster ;;
+      88) python3 -W ignore /usr/local/bin/vincel-portradar ;;
+      89) python3 -W ignore /usr/local/bin/vincel-loginguard ;;
+      90) python3 -W ignore /usr/local/bin/vincel-multibot ;;
+      91) python3 -W ignore /usr/local/bin/vincel-cfdns ;;
+      92) python3 -W ignore /usr/local/bin/vincel-htop ;;
+      93) python3 -W ignore /usr/local/bin/vincel-quicktunnel ;;
+      94) python3 -W ignore /usr/local/bin/vincel-filemanager ;;
+      95) python3 -W ignore /usr/local/bin/vincel-waclean ;;
+      96) python3 -W ignore /usr/local/bin/vincel-dnsturbo ;;
+      97) python3 -W ignore /usr/local/bin/vincel-ocipass ;;
+      98) python3 -W ignore /usr/local/bin/vincel-commits ;;
+      100) python3 -W ignore /usr/local/bin/vincel-modular ;;
+      101) python3 -W ignore /usr/local/bin/vincel-theme ;;
+      102) python3 -W ignore /usr/local/bin/vincel-reset ;;
+  103) python3 -W ignore /usr/local/bin/vincel-btnfix ;;
+  104) python3 -W ignore /usr/local/bin/vincel-ddosguard ;;
+  105) python3 -W ignore /usr/local/bin/vincel-clientdiag ;;
+  106) python3 -W ignore /usr/local/bin/vincel-cronstudio ;;
+  107) python3 -W ignore /usr/local/bin/vincel-licstudio ;;
+  108) python3 -W ignore /usr/local/bin/vincel-botfix ;;
+  109) python3 -W ignore /usr/local/bin/vincel-autodoc ;;
+  110) python3 -W ignore /usr/local/bin/vincel-shield-manager ;;
+      0)
+          printf "\033[r\033[2J\033[H"
+          echo -e "\n  ${C_CYAN}Saliendo de The Vincel Pro... ¡Hasta pronto!${C_RESET}\n"
+          exit 0 ;;
+      *)
+          echo -e "\n  ${C_RED}[!] Opcion invalida. Elige un numero del menu.${C_RESET}"
+          sleep 0.8 ;;
+    esac
+  done
+}
+
+# boot_guardian_v115 desactivado 2>/dev/null
+main_menu

@@ -1,0 +1,138 @@
+#!/usr/bin/env python3
+import os, sys, json, time, glob, shutil, hashlib, subprocess
+
+VAULT, MANIFEST = "/etc/thevincel/.vault_shield", "/etc/thevincel/.vault_shield/manifest.json"
+SVCS_FILE, LOG, MAINT_LOCK = "/etc/thevincel/.vault_shield/services.json", "/var/log/vincel_shield.log", "/tmp/vincel_maintenance.lock"
+T_DIR, T_DB = "/root/vincel_backups/timeline_30d", "/root/vincel_backups/timeline_30d/history.json"
+C, G, Y, R, M, W, B, RST = "\033[96m", "\033[92m", "\033[93m", "\033[91m", "\033[95m", "\033[97m", "\033[1m", "\033[0m"
+os.makedirs(T_DIR, exist_ok=True)
+
+def load_hist():
+    items = json.loads(open(T_DB, encoding="utf-8").read()) if os.path.exists(T_DB) else []
+    cut = time.time() - (30 * 86400)
+    valid = [i for i in items if i.get("ts", 0) >= cut and os.path.exists(i.get("archive", ""))]
+    if len(valid) != len(items): open(T_DB, "w", encoding="utf-8").write(json.dumps(valid, indent=2, ensure_ascii=False))
+    return valid
+
+def create_snap(desc, author="Manual"):
+    items = load_hist()
+    sid = time.strftime("SNAP_%Y%m%d_%H%M%S")
+    arc = f"{T_DIR}/{sid}.tar.gz"
+    subprocess.run(f"tar --warning=no-file-changed --exclude='node_modules' --exclude='__pycache__' -czf {arc} /etc/thevincel /usr/local/bin/vincel /usr/local/bin/vincel-* /etc/systemd/system/vincel-*.service 2>/dev/null || true", shell=True)
+    smb = round(os.path.getsize(arc)/1048576, 2) if os.path.exists(arc) else 0
+    items.append({"id": sid, "ts": int(time.time()), "date": time.strftime("%Y-%m-%d %H:%M:%S"), "author": author, "desc": desc.strip() or "Sin descripción", "archive": arc, "size_mb": smb})
+    open(T_DB, "w", encoding="utf-8").write(json.dumps(items, indent=2, ensure_ascii=False))
+    return sid, smb
+
+def sync_hashes():
+    if not os.path.exists(MANIFEST): return 0
+    m = json.loads(open(MANIFEST, encoding="utf-8").read())
+    for k, info in m.items():
+        if os.path.exists(info["path"]):
+            shutil.copy2(info["path"], info["vault"])
+            info["sha256"] = hashlib.sha256(open(info["path"], "rb").read()).hexdigest()
+    open(MANIFEST, "w", encoding="utf-8").write(json.dumps(m, indent=2))
+    return len(m)
+
+def set_lock(lock=True):
+    fl = "+i" if lock else "-i"
+    tg = ["/usr/local/bin/vincel", "/usr/local/bin/menu", "/usr/local/bin/vincel-shield-sentinel", "/usr/local/bin/vincel-shield-manager", "/usr/local/bin/vincel-autodoc", MANIFEST, SVCS_FILE] + glob.glob("/etc/systemd/system/vincel-*.service")
+    if os.path.exists(MANIFEST): tg += [v["path"] for v in json.loads(open(MANIFEST).read()).values()]
+    for t in set(tg):
+        if os.path.exists(t) and not os.path.islink(t): subprocess.run(["chattr", fl, t], stderr=subprocess.DEVNULL)
+
+def show_status():
+    os.system("clear")
+    s_act = subprocess.getoutput("systemctl is-active vincel-shield-sentinel.service").strip()
+    maint = os.path.exists(MAINT_LOCK)
+    ram = subprocess.getoutput("free -h | awk '/^Mem:/ {print $3 \" / \" $2}'")
+    disk = subprocess.getoutput("df -h / | awk 'NR==2 {print $3 \" / \" $2 \" (\" $5 \")\"}'")
+    svcs = json.loads(open(SVCS_FILE).read()) if os.path.exists(SVCS_FILE) else []
+    act_c = sum(1 for s in svcs if subprocess.getoutput(f"systemctl is-active {s} 2>/dev/null").strip() == "active")
+    print(f"{C}{B}╔══════════════════════════════════════════════════════════════╗\n║   📊 ESTADO GENERAL DEL SISTEMA & ESCUDO MILITAR VINCEL      ║\n╚══════════════════════════════════════════════════════════════╝{RST}")
+    print(f"  🛡️  Escudo Militar    : {G+'🟢 ACTIVO Y BLINDADO'+RST if (s_act=='active' and not maint) else Y+'🟡 MODO MANTENIMIENTO'+RST}")
+    print(f"  🧠 Memoria RAM       : {W}{ram}{RST}   │   💾 Disco: {W}{disk}{RST}")
+    print(f"  🔌 Servicios Activos : {G}{act_c}{RST} corriendo de {W}{len(svcs)}{RST} vigilados")
+    print(f"  ⏪ Historial 30 Días : {C}{len(load_hist())}{RST} puntos de restauración")
+    print(f"{C}────────────────────────────────────────────────────────────────{RST}")
+    for ks in ("ssh.service", "nginx.service", "vincel-lic-guard.service", "vincel-whatsapp.service", "vincel-tg-wabridge.service", "vincel-wa-clone-capizzz.service", "vincel-tg-capizzz.service"):
+        st = subprocess.getoutput(f"systemctl is-active {ks} 2>/dev/null").strip()
+        if st: print(f"  • {ks:<34} {G+'● active'+RST if st=='active' else R+'● '+st+RST}")
+    print(f"{C}────────────────────────────────────────────────────────────────{RST}")
+    if os.path.exists(LOG):
+        for ln in open(LOG, encoding="utf-8", errors="ignore").readlines()[-4:]: print(f"  {W}{ln.strip()}{RST}")
+    input(f"\n{C}Presiona Enter para volver...{RST}")
+
+def rules_menu():
+    while True:
+        os.system("clear")
+        print(f"{C}{B}╔══════════════════════════════════════════════════════════════╗\n║        ⚙️  REGLAS RÁPIDAS DE SEGURIDAD Y OPTIMIZACIÓN        ║\n╚══════════════════════════════════════════════════════════════╝{RST}")
+        print(f"  {G}[1]{RST} 🔒 Blindar Puerto SSH (:22) en Firewall (Anti-Bloqueo)\n  {G}[2]{RST} 🧹 Limpiar Colas Atascadas de WhatsApp (203 y Capizzz)\n  {G}[3]{RST} 🚀 Liberar Caché de Memoria RAM\n  {G}[4]{RST} 🔄 Sincronizar Bóveda SHA-256 con Cambios Actuales\n  {R}[0]{RST} ↩️  Volver")
+        op = input(f"\n{C}Elige una regla: {RST}").strip()
+        if op == "1": subprocess.run("ufw allow 22/tcp 2>/dev/null || iptables -I INPUT -p tcp --dport 22 -j ACCEPT 2>/dev/null || true", shell=True); print(f"{G}✅ Puerto SSH (:22) blindado.{RST}"); time.sleep(1.2)
+        elif op == "2": subprocess.run("rm -f /var/spool/vincel_wa_outbox/* /var/spool/vincel_wa_outbox_3014/* 2>/dev/null || true", shell=True); print(f"{G}✅ Colas limpiadas.{RST}"); time.sleep(1.2)
+        elif op == "3": subprocess.run("sync && echo 3 > /proc/sys/vm/drop_caches 2>/dev/null || true", shell=True); print(f"{G}✅ RAM optimizada.{RST}"); time.sleep(1.2)
+        elif op == "4": set_lock(False); n = sync_hashes(); set_lock(True); print(f"{G}✅ Bóveda SHA-256 sincronizada ({n} archivos).{RST}"); time.sleep(1.2)
+        elif op == "0": break
+
+def restore_menu():
+    while True:
+        os.system("clear")
+        hist = load_hist()
+        print(f"{C}{B}╔══════════════════════════════════════════════════════════════╗\n║    ⏪ MÁQUINA DEL TIEMPO — HISTORIAL DE CAMBIOS (30 DÍAS)    ║\n╚══════════════════════════════════════════════════════════════╝{RST}")
+        if not hist: input(f"  {Y}Sin puntos guardados. Enter para volver...{RST}"); return
+        rev = list(reversed(hist))
+        for idx, it in enumerate(rev, 1):
+            print(f"  {G}[{idx}]{RST} {B}{it['date']}{RST} {C}({it['size_mb']} MB • {it['author']}){RST}\n      📝 {W}{it['desc']}{RST}")
+        print(f"{C}────────────────────────────────────────────────────────────────{RST}\n  {R}[0]{RST} ↩️  Volver")
+        sel = input(f"\n{C}Elige el punto a restaurar (0 salir): {RST}").strip()
+        if sel == "0" or not sel: break
+        if sel.isdigit() and 1 <= int(sel) <= len(rev):
+            ch = rev[int(sel)-1]
+            if input(f"{Y}⚠️ Restaurar {ch['date']}? (s/n): {RST}").strip().lower() == "s":
+                create_snap(f"Auto-respaldo previo a restaurar ({ch['date']})", "Auto-Safety")
+                set_lock(False)
+                subprocess.run(f"tar -xzf {ch['archive']} -C /", shell=True, check=True)
+                sync_hashes()
+                subprocess.run("systemctl daemon-reload && systemctl restart vincel-whatsapp.service vincel-tg-wabridge.service vincel-wa-clone-capizzz.service vincel-tg-capizzz.service vincel-shield-sentinel.service 2>/dev/null || true", shell=True)
+                set_lock(True)
+                print(f"{G}{B}✅ ¡RESTAURADO AL PUNTO {ch['date']}!{RST}"); input(f"\n{C}Enter para continuar...{RST}"); break
+
+def main_menu():
+    while True:
+        os.system("clear")
+        s_act = subprocess.getoutput("systemctl is-active vincel-shield-sentinel.service").strip()
+        maint = os.path.exists(MAINT_LOCK)
+        badge = f"{G}🟢 PROTEGIDO{RST}" if (s_act == "active" and not maint) else f"{Y}🟡 PAUSADO (MANTENIMIENTO){RST}"
+        print(f"{C}{B}╔══════════════════════════════════════════════════════════════╗\n║   🛡️  CENTRO DE CONTROL ESCUDO MILITAR & MÁQUINA DEL TIEMPO  ║\n╠══════════════════════════════════════════════════════════════╣\n║{RST}  Estado: {badge}   │   Historial: {C}{len(load_hist())} pts (30d){RST}     {C}{B}║\n╚══════════════════════════════════════════════════════════════╝{RST}")
+        print(f"  {G}[1]{RST} 🟢 {B}ACTIVAR Escudo Militar Global{RST} (SHA-256 + Bloqueo + Auto-Sanación)")
+        print(f"  {Y}[2]{RST} 🔴 {B}DESACTIVAR Escudo / Modo Mantenimiento{RST} (Editar sin bloqueos)")
+        print(f"  {C}[3]{RST} 📊 {B}Ver Estado General del Sistema y Servicios{RST} (RAM, Servicios, Logs)")
+        print(f"  {C}[4]{RST} ⚙️  {B}Aplicar Reglas Rápidas de Seguridad y Red{RST} (SSH, Colas, RAM, Bóveda)")
+        print(f"  {M}[5]{RST} 📸 {B}Crear Punto de Restauración con Descripción{RST} (Guardar novedades)")
+        print(f"  {M}[6]{RST} ⏪ {B}Deshacer Cambios / Máquina del Tiempo (30 Días){RST} (Historial y restaurar)")
+        print(f"  {R}[0]{RST} ↩️  Volver al Panel Principal The Vincel")
+        op = input(f"\n{C}[Escudo Vincel] Elige una opción: {RST}").strip()
+        if op == "1":
+            if os.path.exists(MAINT_LOCK): os.remove(MAINT_LOCK)
+            set_lock(False); n = sync_hashes()
+            subprocess.run("systemctl daemon-reload && systemctl enable --now vincel-shield-sentinel.service", shell=True, stderr=subprocess.DEVNULL)
+            set_lock(True); print(f"{G}{B}✅ ESCUDO MILITAR ACTIVADO ({n} archivos sellados).{RST}"); input(f"\n{C}Enter...{RST}")
+        elif op == "2":
+            open(MAINT_LOCK, "w").write(time.strftime("%Y-%m-%d %H:%M:%S"))
+            subprocess.run("systemctl stop vincel-shield-sentinel.service", shell=True, stderr=subprocess.DEVNULL)
+            set_lock(False); print(f"{Y}{B}🔓 ESCUDO PAUSADO (MODO MANTENIMIENTO).{RST}"); input(f"\n{C}Enter...{RST}")
+        elif op == "3": show_status()
+        elif op == "4": rules_menu()
+        elif op == "5":
+            desc = input(f"\n{W}📝 Describe los cambios o novedades aplicadas: {RST}")
+            sid, smb = create_snap(desc, "Admin")
+            print(f"{G}✅ Punto guardado: {B}{sid}{RST} ({smb} MB)"); input(f"\n{C}Enter...{RST}")
+        elif op == "6": restore_menu()
+        elif op == "0": break
+
+if __name__ == "__main__":
+    if len(sys.argv) > 1 and sys.argv[1] == "--init":
+        sid, smb = create_snap("V28.5 [110 Módulos]: Escudo Militar Global (62 servicios + SHA-256), Capizzz & Capizzz Chats blindados, Vincel WhatsApp 203 & Pipoll Chats con multimedia y respuestas sin deslizar.", "Sistema")
+        print(f"📸 Punto #1 creado: {sid} ({smb} MB)")
+    else: main_menu()

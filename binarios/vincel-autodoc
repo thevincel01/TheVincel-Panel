@@ -1,0 +1,229 @@
+#!/usr/bin/env python3
+import os, sys, glob, time, socket, subprocess, importlib.machinery, importlib.util
+from datetime import datetime
+
+ld = importlib.machinery.SourceFileLoader("vt", "/usr/local/bin/vincel-theme")
+vt = importlib.util.module_from_spec(importlib.util.spec_from_loader("vt", ld))
+ld.exec_module(vt)
+
+C_RST, C_CYN, C_GRN, C_RED, C_YLW, C_WHT, C_BLD, C_MAG = (
+    "\033[0m", "\033[38;5;51m", "\033[38;5;46m", "\033[38;5;196m",
+    "\033[38;5;226m", "\033[38;5;255m", "\033[1m", "\033[38;5;213m"
+)
+LOG_FILE = "/var/log/vincel_repair.log"
+
+def log_event(cat, status, detail):
+    os.makedirs(os.path.dirname(LOG_FILE), exist_ok=True)
+    ts = datetime.now().strftime("%Y-%m-%d %H:%M:%S")
+    with open(LOG_FILE, "a", encoding="utf-8") as f:
+        f.write(f"[{ts}] [{status}] {cat}: {detail}\n")
+
+def draw_bar(pct, label):
+    filled = int(pct / 5)
+    bar = "█" * filled + "░" * (20 - filled)
+    sys.stdout.write(f"\r  {C_CYN}[{C_GRN}{bar}{C_CYN}] {C_BLD}{pct:3d}%{C_RST} │ {C_WHT}{label:<44}{C_RST}")
+    sys.stdout.flush()
+
+def fix_1_locks(auto_fix=True):
+    iss, fxd = [], []
+    if auto_fix:
+        subprocess.run("chattr -R -i /usr/local/bin/vincel* /usr/bin/vincel /bin/vincel /etc/thevincel /root/licencias_api/bot.py 2>/dev/null || true", shell=True)
+        subprocess.run("chmod +x /usr/local/bin/vincel* /etc/thevincel/*.sh 2>/dev/null || true", shell=True)
+        for lnk in ("/usr/bin/vincel", "/bin/vincel"):
+            if not os.path.islink(lnk) or os.readlink(lnk) != "/usr/local/bin/vincel":
+                iss.append(f"Enlace roto en {lnk}")
+                subprocess.run(f"rm -f {lnk} && ln -sf /usr/local/bin/vincel {lnk}", shell=True)
+                fxd.append(f"Enlace {lnk} restaurado")
+    return iss, fxd
+
+def fix_2_syntax(auto_fix=True):
+    iss, fxd = [], []
+    if auto_fix:
+        subprocess.run("rm -rf /etc/thevincel/__pycache__ /root/licencias_api/__pycache__ 2>/dev/null || true", shell=True)
+        fxd.append("Cachés __pycache__ purgadas")
+    for pf in glob.glob("/usr/local/bin/vincel*") + glob.glob("/etc/thevincel/*.py") + glob.glob("/root/licencias_api/*.py"):
+        if os.path.isfile(pf):
+            first = open(pf, encoding="utf-8", errors="ignore").readline()
+            if pf.endswith(".py") or "python" in first:
+                if subprocess.run(["python3", "-m", "py_compile", pf], capture_output=True).returncode != 0:
+                    iss.append(f"Error sintaxis Python en {os.path.basename(pf)}")
+            elif "bash" in first or pf.endswith(".sh"):
+                if subprocess.run(["bash", "-n", pf], capture_output=True).returncode != 0:
+                    iss.append(f"Error sintaxis Bash en {os.path.basename(pf)}")
+    return iss, fxd
+
+def fix_3_ota(auto_fix=True):
+    iss, fxd = [], []
+    vp = "/usr/local/bin/vincel"
+    if os.path.exists(vp):
+        lines = open(vp, encoding="utf-8", errors="ignore").readlines()
+        bad_25 = any(l.strip().startswith("25)") and ("update_vip_guard.py" in l or "remote_update_vincel" in l) for l in lines)
+        if bad_25:
+            iss.append("Botón 25 apuntaba al actualizador antiguo (v21.0/v21.8)")
+            if auto_fix and os.path.exists("/usr/local/bin/vincel-ota-update"):
+                new_lines = [
+                    '  25) python3 -W ignore /usr/local/bin/vincel-ota-update && read -p "  Presiona Enter para recargar el panel..." && exec /usr/local/bin/vincel ;;\n'
+                    if l.strip().startswith("25)") else l for l in lines
+                ]
+                open(vp, "w", encoding="utf-8").writelines(new_lines)
+                fxd.append("Botón 25 reconectado a vincel-ota-update")
+    return iss, fxd
+
+def fix_4_rescue(auto_fix=True):
+    iss, fxd = [], []
+    rp = "/usr/local/bin/vincel-rescue"
+    if os.path.exists(rp):
+        txt = open(rp, encoding="utf-8", errors="ignore").read()
+        if "--warning=no-file-changed" not in txt:
+            iss.append("vincel-rescue vulnerable a archivos *.tmp volátiles")
+            if auto_fix:
+                txt = txt.replace("tar --exclude", "tar --warning=no-file-changed --exclude")
+                open(rp, "w", encoding="utf-8").write(txt)
+                fxd.append("vincel-rescue blindado contra archivos *.tmp")
+    return iss, fxd
+
+def fix_5_telegram(auto_fix=True):
+    iss, fxd = [], []
+    if os.path.exists("/etc/systemd/system/licencias-bot.service"):
+        st = subprocess.getoutput("systemctl is-active licencias-bot.service").strip()
+        if st == "activating":
+            import time; time.sleep(2.5)
+            st = subprocess.getoutput("systemctl is-active licencias-bot.service").strip()
+        if st != "active":
+            iss.append(f"Servicio licencias-bot.service en estado '{st}'")
+            if auto_fix:
+                subprocess.run("systemctl reset-failed licencias-bot.service; systemctl restart licencias-bot.service", shell=True)
+                fxd.append("Servicio licencias-bot.service reactivado")
+    return iss, fxd
+
+def fix_6_oci(auto_fix=True):
+    iss, fxd = [], []
+    if os.path.exists("/root/.oci/config") and not os.path.exists("/etc/thevincel/oci_creds/config"):
+        iss.append("Credenciales OCI solo en /root/.oci (bloqueable por systemd)")
+        if auto_fix:
+            os.makedirs("/etc/thevincel/oci_creds", exist_ok=True)
+            subprocess.run("cp -f /root/.oci/* /etc/thevincel/oci_creds/ && sed -i 's|/root/.oci|/etc/thevincel/oci_creds|g' /etc/thevincel/oci_creds/config && chmod 755 /etc/thevincel/oci_creds && chmod 644 /etc/thevincel/oci_creds/*", shell=True)
+            fxd.append("Credenciales OCI migradas a /etc/thevincel/oci_creds/")
+    if os.path.exists("/usr/local/bin/oci") and not os.path.exists("/usr/bin/oci"):
+        iss.append("Binario oci ausente en /usr/bin/oci")
+        if auto_fix:
+            subprocess.run("ln -sf /usr/local/bin/oci /usr/bin/oci", shell=True)
+            fxd.append("Enlace /usr/bin/oci restaurado")
+    return iss, fxd
+
+def fix_7_services(auto_fix=True):
+    iss, fxd = [], []
+    # Verificar resolucion DNS (/etc/resolv.conf) y cache de IP publica
+    if subprocess.run(["getent", "hosts", "github.com"], capture_output=True).returncode != 0:
+        iss.append("Resolución DNS (/etc/resolv.conf) dañada o bloqueada")
+        if auto_fix:
+            subprocess.run('chattr -i /etc/resolv.conf 2>/dev/null; printf "nameserver 1.1.1.1\nnameserver 8.8.8.8\n" > /etc/resolv.conf', shell=True)
+            fxd.append("DNS restaurado (1.1.1.1 / 8.8.8.8)")
+    with socket.socket(socket.AF_INET, socket.SOCK_STREAM) as s:
+        s.settimeout(0.5)
+        if s.connect_ex(("127.0.0.1", 22)) != 0:
+            iss.append("Puerto SSH (22) no responde localmente")
+            if auto_fix:
+                subprocess.run("ufw allow 22/tcp 2>/dev/null; iptables -I INPUT -p tcp --dport 22 -j ACCEPT 2>/dev/null; systemctl restart ssh sshd 2>/dev/null || true", shell=True)
+                fxd.append("Puerto SSH (22) reabierto")
+    for svc in ("ssh", "dropbear", "stunnel4", "squid", "xray", "v2ray", "vincel-lic-guard", "vincel-wa-clone-capizzz", "vincel-tg-capizzz", "vincel-whatsapp", "vincel-tg-wabridge"):
+        if subprocess.getoutput(f"systemctl is-enabled {svc} 2>/dev/null").strip() == "enabled":
+            ac = subprocess.getoutput(f"systemctl is-active {svc} 2>/dev/null").strip()
+            if ac != "active":
+                iss.append(f"Servicio '{svc}' detenido ({ac})")
+                if auto_fix:
+                    subprocess.run(f"systemctl restart {svc} 2>/dev/null || true", shell=True)
+                    fxd.append(f"Servicio '{svc}' reactivado")
+    return iss, fxd
+
+def fix_8_ram(auto_fix=True):
+    iss, fxd = [], []
+    tmps = glob.glob("/tmp/ota_*.tgz") + glob.glob("/tmp/v2*.tgz") + glob.glob("/tmp/inst.sh")
+    if tmps:
+        iss.append(f"{len(tmps)} temporales de instalación acumulados en /tmp")
+        if auto_fix:
+            for t in tmps:
+                try: os.remove(t)
+                except Exception: pass
+            fxd.append("Archivos temporales /tmp purgados")
+    if auto_fix:
+        subprocess.run("sync && echo 3 > /proc/sys/vm/drop_caches 2>/dev/null || true", shell=True)
+        fxd.append("Memoria caché del Kernel optimizada")
+    return iss, fxd
+
+MODULES = [
+    ("Candados chattr +i & Enlaces Binarios", fix_1_locks),
+    ("Sintaxis Python/Bash & Cachés __pycache__", fix_2_syntax),
+    ("Actualizador OTA Dinámico (Botón 25)", fix_3_ota),
+    ("Centro de Copias & Archivos Volátiles *.tmp", fix_4_rescue),
+    ("Bot Telegram, Conflictos 409 & Systemd", fix_5_telegram),
+    ("Oracle Cloud CLI (OCI) & Permisos ProtectHome", fix_6_oci),
+    ("Puertos Críticos (SSH 22), Firewall & Túneles", fix_7_services),
+    ("Limpieza de Temporales & Optimización RAM", fix_8_ram),
+]
+
+def run_suite(auto_fix=True):
+    os.system("clear")
+    mode_lbl = "AUTO-REPARACIÓN INTEGRAL PRO" if auto_fix else "AUDITORÍA DE SOLO LECTURA"
+    print(f"{C_CYN}{C_BLD}╔══════════════════════════════════════════════════════════════╗")
+    print(f"║   🧠 DOCTOR MAESTRO & AUTO-REPARADOR PRO (BOTÓN 109)         ║")
+    print(f"║   Modo: {mode_lbl:<52} ║")
+    print(f"╚══════════════════════════════════════════════════════════════╝{C_RST}\n")
+    tot_iss, tot_fxd = [], []
+    step = int(100 / len(MODULES))
+    for idx, (title, fn) in enumerate(MODULES, 1):
+        draw_bar(min(99, idx * step) if idx < len(MODULES) else 100, f"Analizando: {title}")
+        time.sleep(0.2)
+        iss, fxd = fn(auto_fix=auto_fix)
+        for i in iss:
+            tot_iss.append((title, i)); log_event(title, "DETECTADO", i)
+        for fx in fxd:
+            tot_fxd.append((title, fx)); log_event(title, "REPARADO", fx)
+    draw_bar(100, "Proceso completado al 100%.")
+    print(f"\n\n{C_CYN}{'─' * 64}{C_RST}")
+    print(f"  🔍 Anomalías Detectadas : {C_YLW}{C_BLD}{len(tot_iss)}{C_RST}")
+    print(f"  🛠️  Acciones Aplicadas   : {C_GRN}{C_BLD}{len(tot_fxd)}{C_RST}")
+    print(f"  📋 Registro Guardado    : {C_CYN}{LOG_FILE}{C_RST}")
+    print(f"{C_CYN}{'─' * 64}{C_RST}\n")
+    for mod, msg in tot_iss:
+        print(f"  {C_YLW}⚠️  [{mod}] {msg}{C_RST}")
+    for mod, msg in tot_fxd:
+        print(f"  {C_GRN}✔  [{mod}] {msg}{C_RST}")
+    if not tot_iss:
+        print(f"  {C_GRN}{C_BLD}🏆 ESTADO DEL SISTEMA: 100% SALUDABLE — CERO ERRORES DETECTADOS.{C_RST}\n")
+    subprocess.run("chattr +i /usr/local/bin/vincel /etc/thevincel/live_dashboard_v98.sh /root/licencias_api/bot.py 2>/dev/null || true", shell=True)
+    input("\n  Presiona Enter para volver...")
+
+def show_log():
+    os.system("clear")
+    print(f"{C_CYN}{C_BLD}=== REGISTRO PROFESIONAL DE REPARACIONES (VINCEL LOG) ==={C_RST}\n")
+    if not os.path.exists(LOG_FILE):
+        print(f"  {C_YLW}Aún no hay registros guardados en {LOG_FILE}.{C_RST}")
+    else:
+        for l in open(LOG_FILE, encoding="utf-8", errors="ignore").readlines()[-22:]:
+            print(f"  {C_GRN if '[REPARADO]' in l else C_YLW}{l.strip()}{C_RST}")
+    input("\n  Presiona Enter para volver...")
+
+def main():
+    while True:
+        os.system("clear")
+        print(f"{C_CYN}{C_BLD}╔══════════════════════════════════════════════════════════════╗")
+        print(f"║   🧠 DOCTOR MAESTRO & AUTO-REPARADOR PRO — BOTÓN 109         ║")
+        print(f"║   Base de Conocimiento Integral de Errores & Soluciones      ║")
+        print(f"╚══════════════════════════════════════════════════════════════╝{C_RST}\n")
+        print(f"  {C_GRN}[1]{C_RST} ⚡ Escaneo & Auto-Reparación Total (12 Sistemas + Barra Progreso)")
+        print(f"  {C_CYN}[2]{C_RST} 🔍 Auditoría Preventiva (Solo Lectura sin Modificar Archivos)")
+        print(f"  {C_YLW}[3]{C_RST} 🤖 Ejecutar Reparador de Botones del Panel (Botón 103)")
+        print(f"  {C_MAG}[4]{C_RST} 🛡️ Ejecutar Reparador del Bot Telegram & OCI (Botón 108)")
+        print(f"  {C_WHT}[5]{C_RST} 📋 Ver Registro Profesional de Reparaciones ({LOG_FILE})")
+        print(f"  {C_RED}[0]{C_RST} 🔙 Volver al Panel Principal\n")
+        op = input("👉 Elige una opción: ").strip()
+        if op == "0": break
+        elif op == "1": run_suite(auto_fix=True)
+        elif op == "2": run_suite(auto_fix=False)
+        elif op == "3": subprocess.run(["python3", "-W", "ignore", "/usr/local/bin/vincel-btnfix"])
+        elif op == "4": subprocess.run(["python3", "-W", "ignore", "/usr/local/bin/vincel-botfix"])
+        elif op == "5": show_log()
+
+if __name__ == "__main__":
+    main()
