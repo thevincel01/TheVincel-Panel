@@ -128,6 +128,21 @@ bash <(curl -sL https://raw.githubusercontent.com/thevincel01/TheVincel-Panel/ma
 
 ---
 
+## 🚀 Novedades Versión v28.6 [110 MÓDULOS] (OTA Botón 25 & Instalación Limpia)
+
+### 🛡️ Botón 110 — Escudo Guardián Militar Global & Máquina del Tiempo (30 Días)
+* **Protección Comercial Autónoma 24/7 (Cero Falsos Positivos):** Vigila en tiempo real todos los servicios críticos (`SSH :22`, `Nginx`, túneles `Xray`/`BadVPN`/`Sing-Box`, servidor de licencias y puentes `WhatsApp`/`Telegram`), reiniciándolos automáticamente en `<2 segundos` ante caídas o señales externas sin interferir con paradas manuales.
+* **Bóveda Criptográfica SHA-256 & Inmutabilidad (`chattr +i`):** Sella los binarios y scripts maestros del sistema para auto-restaurarlos al instante si sufren alteraciones accidentales.
+* **Máquina del Tiempo con Historial de 30 Días:** Crea puntos de restauración con descripción detallada de novedades y deshace cambios seleccionando cualquier fecha de los últimos 30 días.
+
+### 📸 Capturas Nuevos Módulos v28.6
+
+| Menú Principal [110 MÓDULOS] | Doctor Maestro [Botón 109] | Escudo Militar & 30d [Botón 110] |
+| :---: | :---: | :---: |
+| ![Menú 110 Módulos](screenshots/menu23_110_modulos.png) | ![Doctor Maestro 109](screenshots/boton_109_doctor_maestro.png) | ![Escudo Militar 110](screenshots/boton_110_escudo_militar.png) |
+
+---
+
 ## 🔥 Nuevas Herramientas y Actualizaciones Integradas (v5.0 — v6.3)
 
 ### 🔌 Protocolos Ultra-Avanzados y Gestor Multi-Usuario (Módulo 27)

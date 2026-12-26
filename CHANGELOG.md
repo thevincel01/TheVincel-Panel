@@ -1,3 +1,8 @@
+## [v28.6] - 2026-12-26
+- **Botón 110:** Escudo Militar Global (Bóveda SHA-256, inmutabilidad chattr +i, cero falsos positivos) & Máquina del Tiempo (30 días).
+- **Puentes WA/TG:** Entrega multimedia dual, traducción @lid y respuestas sin deslizar.
+- **OTA & Instalador:** Paquetes `vincel_core.tar.gz`, `vincel_master_full.tar.gz` e `install.sh` actualizados a `v28.6 [110 MÓDULOS]`.
+
 # 📜 Historial Completo de Versiones — The Vincel Panel Pro
 
 ![The Vincel Pro](banner.png)
