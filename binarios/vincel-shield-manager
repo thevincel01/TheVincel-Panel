@@ -24,7 +24,36 @@ def create_snap(desc, author="Manual"):
     open(T_DB, "w", encoding="utf-8").write(json.dumps(items, indent=2, ensure_ascii=False))
     return sid, smb
 
+def ensure_shield_installed():
+    os.makedirs(VAULT, exist_ok=True)
+    if not os.path.exists(MANIFEST):
+        cands = ["/usr/local/bin/vincel", "/usr/local/bin/menu", "/usr/local/bin/vincel-shield-sentinel", "/usr/local/bin/vincel-shield-manager", "/usr/local/bin/vincel-autodoc"] + glob.glob("/etc/thevincel/*.py") + glob.glob("/etc/thevincel/*.sh")
+        m = {}
+        for i, p in enumerate(cands):
+            if os.path.isfile(p) and not os.path.islink(p):
+                k = f"item_{i}_{os.path.basename(p)}"
+                v = f"{VAULT}/{k}.bak"
+                shutil.copy2(p, v)
+                m[k] = {"path": p, "vault": v, "sha256": hashlib.sha256(open(p, "rb").read()).hexdigest()}
+        open(MANIFEST, "w", encoding="utf-8").write(json.dumps(m, indent=2))
+    if not os.path.exists(SVCS_FILE):
+        svcs = []
+        for pat in ("/etc/systemd/system/vincel-*.service", "/etc/systemd/system/thevincel-*.service", "/etc/systemd/system/badvpn*.service", "/etc/systemd/system/stunnel*.service", "/etc/systemd/system/xray*.service"):
+            for sp in sorted(glob.glob(pat)):
+                sn = os.path.basename(sp)
+                if sn not in svcs: svcs.append(sn)
+        for core in ("ssh.service", "dropbear.service", "nginx.service"):
+            if os.path.exists(f"/etc/systemd/system/{core}") or os.path.exists(f"/lib/systemd/system/{core}"):
+                if core not in svcs: svcs.append(core)
+        open(SVCS_FILE, "w", encoding="utf-8").write(json.dumps(svcs, indent=2))
+    svc_unit = "/etc/systemd/system/vincel-shield-sentinel.service"
+    if not os.path.exists(svc_unit):
+        open(svc_unit, "w", encoding="utf-8").write("[Unit]\nDescription=Escudo Guardian Militar Autonomo TheVincel\nAfter=network.target\nStartLimitIntervalSec=0\n\n[Service]\nType=simple\nExecStart=/usr/bin/python3 /usr/local/bin/vincel-shield-sentinel\nRestart=always\nRestartSec=2\nOOMScoreAdjust=-900\nNice=-10\n\n[Install]\nWantedBy=multi-user.target\n")
+    if not load_hist():
+        create_snap("Punto Inicial Automático: Escudo Militar Global activado en servidor.", "Sistema")
+
 def sync_hashes():
+    ensure_shield_installed()
     if not os.path.exists(MANIFEST): return 0
     m = json.loads(open(MANIFEST, encoding="utf-8").read())
     for k, info in m.items():
