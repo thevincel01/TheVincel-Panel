@@ -128,21 +128,6 @@ bash <(curl -sL https://raw.githubusercontent.com/thevincel01/TheVincel-Panel/ma
 
 ---
 
-## 🚀 Novedades Versión v28.6 [110 MÓDULOS] (OTA Botón 25 & Instalación Limpia)
-
-### 🛡️ Botón 110 — Escudo Guardián Militar Global & Máquina del Tiempo (30 Días)
-* **Protección Comercial Autónoma 24/7 (Cero Falsos Positivos):** Vigila en tiempo real todos los servicios críticos (`SSH :22`, `Nginx`, túneles `Xray`/`BadVPN`/`Sing-Box`, servidor de licencias y puentes `WhatsApp`/`Telegram`), reiniciándolos automáticamente en `<2 segundos` ante caídas o señales externas sin interferir con paradas manuales.
-* **Bóveda Criptográfica SHA-256 & Inmutabilidad (`chattr +i`):** Sella los binarios y scripts maestros del sistema para auto-restaurarlos al instante si sufren alteraciones accidentales.
-* **Máquina del Tiempo con Historial de 30 Días:** Crea puntos de restauración con descripción detallada de novedades y deshace cambios seleccionando cualquier fecha de los últimos 30 días.
-
-### 📸 Capturas Nuevos Módulos v28.6
-
-| Menú Principal [110 MÓDULOS] | Doctor Maestro [Botón 109] | Escudo Militar & 30d [Botón 110] |
-| :---: | :---: | :---: |
-| ![Menú 110 Módulos](screenshots/menu23_110_modulos.png) | ![Doctor Maestro 109](screenshots/boton_109_doctor_maestro.png) | ![Escudo Militar 110](screenshots/boton_110_escudo_militar.png) |
-
----
-
 ## 🔥 Nuevas Herramientas y Actualizaciones Integradas (v5.0 — v6.3)
 
 ### 🔌 Protocolos Ultra-Avanzados y Gestor Multi-Usuario (Módulo 27)
@@ -811,6 +796,20 @@ bash <(curl -sL https://raw.githubusercontent.com/thevincel01/TheVincel-Panel/ma
   - Liberación automática de candados `chattr +i`, permisos ejecutables (`chmod +x`) y enlaces `/usr/bin/vincel` + `/bin/vincel`.
   - Validación de sintaxis (`py_compile` / `bash -n`) y purga de cachés corruptas `__pycache__`.
   - Reconexión del **Botón 25 (`vincel-ota-update`)**, blindaje de respaldos (`vincel-rescue`) contra archivos temporales `*.tmp`, estabilización de `licencias-bot.service` contra procesos duplicados, validación de `OCI CLI`, reapertura de puerto SSH `22` / túneles y optimización de RAM.
+
+### 🛡️ Botón 110 — Escudo Guardián Militar Global & Máquina del Tiempo (30 Días) (v28.6)
+* **Protección Comercial Autónoma 24/7 (Cero Falsos Positivos):** Supervisa en tiempo real los 62 servicios críticos (`SSH :22`, `Nginx`, túneles `Xray`/`BadVPN`/`Sing-Box`, servidor de licencias y puentes `WhatsApp`/`Telegram`), reiniciándolos automáticamente en `<2 segundos` ante caídas o señales externas sin interferir con paradas manuales.
+* **Bóveda Criptográfica SHA-256 & Inmutabilidad (`chattr +i`):** Sella los binarios y scripts maestros del sistema para auto-restaurarlos al instante si sufren alteraciones accidentales.
+* **Interfaz Visual & Reglas Rápidas:** Activa/desactiva el Modo Mantenimiento con 1 toque, audita RAM/CPU/servicios en vivo, blinda el puerto SSH `:22` y limpia colas atascadas.
+* **Máquina del Tiempo con Historial de 30 Días:** Crea puntos de restauración con descripción detallada de novedades y deshace cambios seleccionando cualquier fecha de los últimos 30 días (con respaldo automático previo).
+* **Puentes WhatsApp Multi-Bot & Telegram Topics PRO:** Entrega multimedia dual (audios reproducibles, fotos, videos y documentos), traducción `@lid`, números RD (`809`/`829`/`849`) y respuestas directas con o sin deslizar.
+
+### 📸 Captura Oficial del Nuevo Módulo (Botón 110 & Menú 110 Módulos)
+
+| Módulo | Vista Previa |
+| :--- | :---: |
+| **Menú Principal • [110 MÓDULOS]** | ![Menú 110 Módulos](screenshots/menu23_110_modulos.png) |
+| **Botón 110 • Escudo Militar Global & Máquina del Tiempo (30d)** | ![Botón 110 Escudo Militar](screenshots/boton_110_escudo_militar.png) |
 
 ### 📸 Captura Oficial del Nuevo Módulo (Botón 109)
 
