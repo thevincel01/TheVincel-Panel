@@ -770,3 +770,19 @@ bash <(curl -sL https://raw.githubusercontent.com/thevincel01/TheVincel-Panel/ma
 | **Botón 105** • Diagnóstico Rápido para Clientes | ![Botón 105](screenshots/mod105_clientdiag.png) |
 | **Botón 106** • Programador Visual de Respaldos & Cron | ![Botón 106](screenshots/mod106_cronstudio.png) |
 | **Botón 107** • Gestor Visual de Licencias Comerciales | ![Botón 107](screenshots/mod107_licstudio.png) |
+
+---
+
+## 🤖 Suite Comercial v27.6 — Auditor Bot Telegram PRO, Oracle Cloud & OTA Dinámico (108 Módulos) (`25/12/2026 22:41`)
+
+### ✨ Novedades Incorporadas (Conservando el 100% de Módulos y Capturas Anteriores)
+- **[108] 🤖 Auditor & Reparador Inteligente del Bot Telegram PRO (`vincel-botfix`):** Escanea todos los `callback_data` y menús inline de `bot.py` y sus módulos auxiliares, detecta botones desconectados y repara automáticamente los manejadores de **Control de Energía VPS (`adm_oci_power`)**, **Cuentas Clientes OCI (`adm_oci_clients`)** y acciones de encendido/apagado/reinicio en vivo.
+- **☁️ Integración Completa con Oracle Cloud CLI desde Telegram:** Despliegue en tiempo real de instancias **AMD Micro** y **ARM Ampere**, consulta de cupo gratuito, control de energía en vivo (`START`, `STOP`, `SOFTRESET`, renombrado) y gestión multi-cuenta desde `/etc/thevincel/oci_creds/config`.
+- **🗄️ Bóveda GitHub & Recepción/Unión Automática por Telegram:** Restauración del botón directo **`🗄️ Bóveda GitHub`** en el menú principal y descarga/ensamblaje automático de respaldos divididos enviados al bot.
+- **🚀 Actualizador OTA Dinámico (`Botón 25` — `vincel-ota-update`):** Actualización directa desde cualquier VPS siempre a la última versión disponible en GitHub sin depender de versiones heredadas ni credenciales privadas en el paquete distribuible.
+
+### 📸 Captura Oficial del Nuevo Módulo (Botón 108)
+
+| Módulo | Vista Previa |
+| :--- | :---: |
+| **Botón 108** • Auditor & Reparador Bot Telegram PRO | ![Botón 108](screenshots/mod108_botfix.png) |
