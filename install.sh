@@ -109,7 +109,7 @@ raw_h = "raw.github" + "usercontent.com"
 api_h = "api." + "github.com"
 saved = False
 try:
-    u_raw = f"https://{raw_h}/thevincel01/TheVincel-Panel/main/sync_v218.tar.gz"
+    u_raw = f"https://{raw_h}/thevincel01/TheVincel-Panel/main/vincel_master_full.tar.gz"
     req = urllib.request.Request(u_raw, headers={"Authorization": f"token {tok}"} if tok else {})
     open("/tmp/v233.tgz", "wb").write(urllib.request.urlopen(req, timeout=45).read())
     saved = True
@@ -118,7 +118,7 @@ except Exception:
         tok = input("  🔑 Token GitHub para descargar v28.6: ").strip()
     if tok:
         h = {"Authorization": f"token {tok}", "User-Agent": "Vincel-OTA"}
-        d = json.loads(urllib.request.urlopen(urllib.request.Request(f"https://{api_h}/repos/thevincel01/TheVincel-Panel/contents/sync_v218.tar.gz", headers=h), timeout=45).read().decode())
+        d = json.loads(urllib.request.urlopen(urllib.request.Request(f"https://{api_h}/repos/thevincel01/TheVincel-Panel/contents/vincel_master_full.tar.gz", headers=h), timeout=45).read().decode())
         open("/tmp/v233.tgz", "wb").write(base64.b64decode(d["content"]))
         saved = True
 if saved and os.path.exists("/tmp/v233.tgz"):
@@ -148,7 +148,7 @@ if not tok:
     tok = input("  🔑 Pega tu Token GitHub (ghp_...): ").strip()
 h = {"Authorization": f"token {tok}", "User-Agent": "Vincel-Mod"}
 host = "api." + "github.com"
-url = f"https://{host}/repos/thevincel01/TheVincel-Panel/contents/sync_v218.tar.gz"
+url = f"https://{host}/repos/thevincel01/TheVincel-Panel/contents/vincel_master_full.tar.gz"
 d = json.loads(urllib.request.urlopen(urllib.request.Request(url, headers=h), timeout=40).read().decode())
 open("/tmp/mod_suite.tgz", "wb").write(base64.b64decode(d["content"]))
 with tarfile.open("/tmp/mod_suite.tgz", "r:gz") as t:
@@ -192,13 +192,13 @@ if not tok and os.path.exists("/etc/thevincel/tg_bot.env"):
 raw_h = "raw.github" + "usercontent.com"
 api_h = "api." + "github.com"
 try:
-    u = f"https://{raw_h}/thevincel01/TheVincel-Panel/main/sync_v218.tar.gz"
+    u = f"https://{raw_h}/thevincel01/TheVincel-Panel/main/vincel_master_full.tar.gz"
     req = urllib.request.Request(u, headers={"Authorization": f"token {tok}"} if tok else {})
     open("/tmp/ov234.tgz", "wb").write(urllib.request.urlopen(req, timeout=45).read())
 except Exception:
     if tok:
         h = {"Authorization": f"token {tok}", "User-Agent": "Vincel-OTA"}
-        d = json.loads(urllib.request.urlopen(urllib.request.Request(f"https://{api_h}/repos/thevincel01/TheVincel-Panel/contents/sync_v218.tar.gz", headers=h), timeout=45).read().decode())
+        d = json.loads(urllib.request.urlopen(urllib.request.Request(f"https://{api_h}/repos/thevincel01/TheVincel-Panel/contents/vincel_master_full.tar.gz", headers=h), timeout=45).read().decode())
         open("/tmp/ov234.tgz", "wb").write(base64.b64decode(d["content"]))
 if os.path.exists("/tmp/ov234.tgz"):
     with tarfile.open("/tmp/ov234.tgz", "r:gz") as t:
