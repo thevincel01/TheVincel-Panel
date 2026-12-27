@@ -14,17 +14,6 @@ def load_cfg():
 def save_cfg(c):
     open(CFG_P, "w", encoding="utf-8").write(json.dumps(c, indent=2))
 
-def get_mirror_creds(bot_src=""):
-    src_p = "/etc/thevincel/capizzz_bridge/wa_to_tg_mirror.py" if "Capizzz" in bot_src else "/etc/thevincel/wa_to_tg_mirror.py"
-    for fp in (src_p, "/etc/thevincel/wa_to_tg_mirror.py"):
-        if os.path.exists(fp):
-            head = "".join(open(fp, encoding="utf-8", errors="ignore").readlines()[:90])
-            mt = re.search(r'[0-9]{8,12}:[A-Za-z0-9_-]{30,}', head)
-            mc = re.search(r'[-0-9]{9,15}', head)
-            if mt:
-                return mt.group(0), (mc.group(0) if mc else "902139704")
-    return "", "902139704"
-
 def send_alert(bot_src, jid, ev_type, verbose=False):
     cfg = load_cfg()
     if not cfg.get("enabled", True) and not verbose: return False
@@ -36,29 +25,24 @@ def send_alert(bot_src, jid, ev_type, verbose=False):
     num = str(jid).split("@")[0]
     ts = time.strftime("%H:%M:%S")
     labels = {
-        "online": f"🟢 *EN LÍNEA AHORA* (`+{num}`) — [{bot_src}]",
-        "typing": f"✍️ *ESCRIBIÉNDOTE...* (`+{num}`) — [{bot_src}]",
-        "recording": f"🎙️ *GRABANDO AUDIO...* (`+{num}`) — [{bot_src}]",
-        "read": f"👁️ *MENSAJE VISTO / LEÍDO* (`+{num}`) — [{bot_src}]",
-        "played": f"🎧 *AUDIO REPRODUCIDO* (`+{num}`) — [{bot_src}]",
+        "online": f"🟢 EN LÍNEA AHORA (+{num}) — [{bot_src}]",
+        "typing": f"✍️ ESCRIBIÉNDOTE... (+{num}) — [{bot_src}]",
+        "recording": f"🎙️ GRABANDO AUDIO... (+{num}) — [{bot_src}]",
+        "read": f"👁️ MENSAJE VISTO / LEÍDO (+{num}) — [{bot_src}]",
+        "played": f"🎧 AUDIO REPRODUCIDO (+{num}) — [{bot_src}]",
     }
     msg = labels.get(ev_type, f"📡 {ev_type} (+{num})")
     open(LOG_P, "a", encoding="utf-8").write(f"[{time.strftime('%Y-%m-%d')} {ts}] [{bot_src}] +{num} -> {ev_type.upper()}\n")
 
-    tok, cid = get_mirror_creds(bot_src)
-    if not tok:
-        if verbose: print(f"{R}❌ No se encontró token activo.{RST}")
-        return False
-    for target_id in dict.fromkeys(["902139704", str(cid)]):
-        try:
-            base = urllib.parse.urlunparse(("https", "api." + "telegram.org", f"/bot{tok}/sendMessage", "", "", ""))
-            data = json.dumps({"chat_id": target_id, "text": f"📡 *RADAR WA:* {msg}", "parse_mode": "Markdown"}).encode()
-            resp = urllib.request.urlopen(urllib.request.Request(base, data=data, headers={"Content-Type": "application/json"}), timeout=6).read().decode()
-            if '"ok":true' in resp:
-                return True
-        except Exception as e:
-            last_err = e
-    if verbose: print(f"{R}❌ Error enviando alerta a Telegram: {last_err}{RST}")
+    mirror_script = "/etc/thevincel/capizzz_bridge/wa_to_tg_mirror.py" if "Capizzz" in bot_src else "/etc/thevincel/wa_to_tg_mirror.py"
+    res = subprocess.run(
+        ["python3", "-W", "ignore", mirror_script, num, f"📡 RADAR WA ({bot_src})", str(jid), msg, "text", ""],
+        capture_output=True, text=True, timeout=10
+    )
+    if res.returncode == 0:
+        return True
+    if verbose:
+        print(f"{R}❌ Error del puente: {res.stderr.strip()}{RST}")
     return False
 
 def menu():
