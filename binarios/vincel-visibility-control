@@ -1,0 +1,62 @@
+#!/usr/bin/env python3
+import os, json, time, shutil, subprocess
+
+C, G, Y, R, M, W, B, RST = "\033[96m", "\033[92m", "\033[93m", "\033[91m", "\033[95m", "\033[97m", "\033[1m", "\033[0m"
+CFG_P = "/etc/thevincel/wa_visibility_shield.json"
+LOG_P = "/var/log/vincel_wa_presence_live.log"
+
+def load_cfg():
+    if os.path.exists(CFG_P):
+        try: return json.loads(open(CFG_P, encoding="utf-8").read())
+        except Exception: pass
+    return {"hide_my_online": True, "watch_others_online": True}
+
+def save_cfg(c):
+    open(CFG_P, "w", encoding="utf-8").write(json.dumps(c, indent=2))
+
+def apply_and_restart():
+    subprocess.run("systemctl restart --no-block vincel-whatsapp.service vincel-wa-clone-capizzz.service", shell=True)
+
+def main():
+    if not os.path.exists(CFG_P): save_cfg(load_cfg())
+    while True:
+        os.system("clear")
+        c = load_cfg()
+        hide_on = c.get("hide_my_online", True)
+        watch_on = c.get("watch_others_online", True)
+        print(f"{C}{B}╔══════════════════════════════════════════════════════════════════════╗")
+        print(f"║   👁️  BOTÓN 111: CONTROL MILITAR DE VISIBILIDAD (FANTASMA / EN LÍNEA) ║")
+        print(f"╠══════════════════════════════════════════════════════════════════════╣")
+        print(f"║{RST}  Puentes: {G}Vincel WhatsApp 203{RST} & {G}Capizzz{RST} │ Estado: {M}CERO INTERFERENCIAS{RST} {C}{B}║")
+        print(f"╚══════════════════════════════════════════════════════════════════════╝{RST}")
+        print(f"  Tu Estado Saliente ('En línea') : {G + '🥷 OCULTO (Nadie te ve En Línea)' + RST if hide_on else Y + '🟢 VISIBLE (Te ven En Línea)' + RST}")
+        print(f"  Ver Presencia de Contactos      : {G + '👁️  ACTIVO (Protocolo Real Meta)' + RST if watch_on else Y + '⚪ PAUSADO' + RST}\n")
+        print(f"  {G}[1]{RST} 🥷 {B}OCULTAR mi 'En Línea' en Vincel 203 y Capizzz{RST} (Modo Fantasma)")
+        print(f"  {Y}[2]{RST} 🟢 {B}MOSTRAR mi 'En Línea' en Vincel 203 y Capizzz{RST} (Modo Visible)")
+        print(f"  {C}[3]{RST} 👁️  {B}Activar / Pausar Detección de Contactos 'En Línea'{RST}")
+        print(f"  {M}[4]{RST} 📜 {B}Ver Registro Real de Contactos Detectados 'En Línea'{RST} (Sin falsos positivos)")
+        print(f"  {R}[0]{RST} ↩️  Volver al Panel Principal The Vincel")
+
+        op = input(f"\n{C}[Visibilidad 111] Elige una opción: {RST}").strip()
+        if op == "1":
+            c["hide_my_online"] = True; save_cfg(c); apply_and_restart()
+            print(f"{G}{B}✅ Modo Fantasma ACTIVADO: Nadie te verá 'En línea' en Vincel 203 ni en Capizzz.{RST}")
+            time.sleep(1.5)
+        elif op == "2":
+            c["hide_my_online"] = False; save_cfg(c); apply_and_restart()
+            print(f"{Y}{B}✅ Modo Visible ACTIVADO: Ahora te verán 'En línea' normalmente.{RST}")
+            time.sleep(1.5)
+        elif op == "3":
+            c["watch_others_online"] = not watch_on; save_cfg(c)
+            print(f"{G}✅ Detección de contactos actualizada.{RST}"); time.sleep(1.1)
+        elif op == "4":
+            os.system("clear")
+            print(f"{C}{B}📜 CONTACTOS REALES DETECTADOS 'EN LÍNEA' (PROTOCOLO OFICIAL META):{RST}")
+            print(f"{Y}Nota: Si un contacto ocultó su 'En línea' en su WhatsApp, Meta no emite evento (cero falsos positivos).{RST}\n")
+            print(open(LOG_P, encoding="utf-8", errors="ignore").read()[-3500:] if os.path.exists(LOG_P) else "Aún no hay registros de presencia entrante desde la activación.")
+            input(f"\n{C}Presiona Enter para volver...{RST}")
+        elif op == "0":
+            break
+
+if __name__ == "__main__":
+    main()
