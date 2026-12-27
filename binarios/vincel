@@ -1521,6 +1521,7 @@ main_menu() {
   108) python3 -W ignore /usr/local/bin/vincel-botfix ;;
   109) python3 -W ignore /usr/local/bin/vincel-autodoc ;;
   110) python3 -W ignore /usr/local/bin/vincel-shield-manager ;;
+  111) python3 -W ignore /usr/local/bin/vincel-visibility-control ;;
       0)
           printf "\033[r\033[2J\033[H"
           echo -e "\n  ${C_CYAN}Saliendo de The Vincel Pro... ¡Hasta pronto!${C_RESET}\n"
