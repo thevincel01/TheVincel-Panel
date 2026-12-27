@@ -132,22 +132,40 @@ def search_items(items):
     os.system("clear")
     q = input(f"{C}{B}🔍 BUSCADOR MILITAR (Servicio, Protocolo, Puerto, Binario o Dependencia):{RST}\n{W}Escribe lo que deseas buscar: {RST}").strip().lower()
     if not q: return
-    print(f"\n{C}Buscando '{W}{q}{C}' en unidades, puertos TCP/UDP, binarios y dependencias...{RST}\n")
-    hits = []
+    hits, trace = [], []
+    total = max(1, len(items))
     for idx, it in enumerate(items, 1):
         u = it["unit"]
+        pct = int(idx * 100 / total)
         meta = subprocess.getoutput(f"systemctl show -p ExecStart,Requires,Wants,Description {u} 2>/dev/null").lower()
         ps_cmd = subprocess.getoutput(f"ps -eo unit,args --no-headers 2>/dev/null | grep '^{u} '").lower()
         hay = f"{u.lower()} {it['proto'].lower()} {meta} {ps_cmd}"
-        if q in hay:
-            hits.append((idx, it, meta))
+        matched = q in hay
+        if matched:
+            hits.append((idx, it))
+            trace.append(f"{G}[{pct:>3}%] ✔ COINCIDENCIA #{idx:<3} -> {B}{u}{RST} ({it['proto']})")
+        else:
+            trace.append(f"{C}[{pct:>3}%]{RST} · Auditando: {u} ({it['proto']})")
+
+        if idx == 1 or idx == total or matched or idx % 3 == 0:
+            os.system("clear")
+            f = int(32 * pct / 100)
+            print(f"{C}{B}🔍 ESCANEO DE BÚSQUEDA: '{W}{q}{C}'{RST}")
+            print(f"  Progreso: [{G}{'█'*f}{W}{'░'*(32-f)}{RST}] {G}{B}{pct:>3}%{RST}  ({idx}/{total})")
+            print(f"{C}──────────────────────────────────────────────────────────────────────{RST}")
+            for line in trace[-7:]:
+                print(f"  {line}")
+            time.sleep(0.025)
+
+    os.system("clear")
+    print(f"{C}{B}🔍 RESULTADOS DE BÚSQUEDA PARA '{W}{q}{C}' [100% COMPLETADO]:{RST}\n")
     if not hits:
         print(f"{R}❌ No se encontraron coincidencias para '{q}'.{RST}")
     else:
         print(f"{G}{B}✅ Coincidencias encontradas ({len(hits)}):{RST}\n")
         print(f"{W}{B}  #  │ SERVICIO / PROTOCOLO                 │ ESTADO   │  CPU% │   RAM   │ CUOTA{RST}")
         print(f"{C}─────┼──────────────────────────────────────┼──────────┼───────┼─────────┼─────────────{RST}")
-        for idx, it, _ in hits:
+        for idx, it in hits:
             st_c = G if it["state"] == "active" else R
             u_disp = f"{it['unit'].replace('.service','')} ({it['proto']})"[:36]
             print(f" {Y}{B}{idx:>3}{RST} │ {W}{u_disp:<36}{RST} │ {st_c}{it['state']:<8}{RST} │ {Y}{it['cpu']:>4.1f}%{RST} │ {G}{it['ram']:>5.1f}M{RST} │ {M}{it['quota']:<11}{RST}")
