@@ -103,7 +103,6 @@ def rules_menu():
         elif op == "3": subprocess.run("sync && echo 3 > /proc/sys/vm/drop_caches 2>/dev/null || true", shell=True); print(f"{G}✅ RAM optimizada.{RST}"); time.sleep(1.2)
         elif op == "4": set_lock(False); n = sync_hashes(); set_lock(True); print(f"{G}✅ Bóveda SHA-256 sincronizada ({n} archivos).{RST}"); time.sleep(1.2)
         elif op == "7": subprocess.run(["python3", "-W", "ignore", "/usr/local/bin/vincel-wa-guardian-audit"])
-        elif op == "8": cpu_ram_manual_menu()
         elif op == "0": break
 
 def restore_menu():
@@ -142,7 +141,7 @@ def main_menu():
         print(f"  {C}[4]{RST} ⚙️  {B}Aplicar Reglas Rápidas de Seguridad y Red{RST} (SSH, Colas, RAM, Bóveda)")
         print(f"  {M}[5]{RST} 📸 {B}Crear Punto de Restauración con Descripción{RST} (Guardar novedades)")
         print(f"  {M}[6]{RST} ⏪ {B}Deshacer Cambios / Máquina del Tiempo (30 Días){RST} (Historial y restaurar)")
-        print(f"  {G}[7]{RST} 🩺 {B}Detector de Interferencias & Reparador Puentes WA/TG{RST} (Detecta módulos conflictivos)\n  {C}[8]{RST} ⚙️  {B}Asignar Manualmente % de CPU y RAM Exclusiva (WA/TG){RST} (Defecto: 90% / 90%)\n  {R}[0]{RST} ↩️  Volver al Panel Principal The Vincel")
+        print(f"  {G}[7]{RST} 🩺 {B}Detector de Interferencias & Reparador Puentes WA/TG{RST} (Detecta módulos conflictivos)\n  {G}[7]{RST} 🩺 {B}Detector de Interferencias & Reparador Puentes WA/TG{RST}\n  {C}[8]{RST} ⚙️  {B}Asignar Manualmente % de CPU y RAM Exclusiva (WA/TG){RST} (Defecto: 90% / 90%)\n  {R}[0]{RST} ↩️  Volver al Panel Principal The Vincel")
         op = input(f"\n{C}[Escudo Vincel] Elige una opción: {RST}").strip()
         if op == "1":
             if os.path.exists(MAINT_LOCK): os.remove(MAINT_LOCK)
@@ -161,6 +160,8 @@ def main_menu():
             print(f"{G}✅ Punto guardado: {B}{sid}{RST} ({smb} MB)"); input(f"\n{C}Enter...{RST}")
         elif op == "6": restore_menu()
         elif op == "7": subprocess.run(["python3", "-W", "ignore", "/usr/local/bin/vincel-wa-guardian-audit"])
+        elif op == "8": cpu_ram_manual_menu()
+        elif op == "7": subprocess.run(["python3", "-W", "ignore", "/usr/local/bin/vincel-wa-guardian-audit"])
         elif op == "0": break
 
 def cpu_ram_manual_menu():
@@ -170,58 +171,39 @@ def cpu_ram_manual_menu():
         for l in open("/proc/meminfo"):
             if l.startswith("MemTotal:"): tot_mb = max(256, int(l.split()[1]) // 1024)
     except Exception: pass
-    if os.path.exists(cfg_p):
-        try: q = json.loads(open(cfg_p).read())
-        except Exception: q = {"cpu_pct": 90, "ram_pct": 90}
-    else:
-        q = {"cpu_pct": 90, "ram_pct": 90}
-        open(cfg_p, "w").write(json.dumps(q, indent=2))
-
+    q = json.loads(open(cfg_p).read()) if os.path.exists(cfg_p) else {"cpu_pct": 90, "ram_pct": 90}
     while True:
         os.system("clear")
-        cpu_p = int(q.get("cpu_pct", 90))
-        ram_p = int(q.get("ram_pct", 90))
+        cpu_p, ram_p = int(q.get("cpu_pct", 90)), int(q.get("ram_pct", 90))
         wa_ram_mb = max(128, int(tot_mb * ram_p / 100))
-        bg_ram_mb = max(96, tot_mb - wa_ram_mb)
-        print(f"{C}{B}╔══════════════════════════════════════════════════════════════╗\n║   ⚙️  ASIGNACIÓN MANUAL DE CPU Y RAM EXCLUSIVA (WA / TG)      ║\n╠══════════════════════════════════════════════════════════════╣\n║{RST}  RAM Total VPS: {W}{tot_mb} MB{RST} │ WA/TG: {G}{cpu_p}% CPU / {ram_p}% RAM ({wa_ram_mb} MB){RST}   {C}{B}║\n╚══════════════════════════════════════════════════════════════╝{RST}")
-        print(f"  {G}[1]{RST} 🎛️  {B}Cambiar Porcentaje de CPU y RAM manualmente{RST} (Actual: {G}{cpu_p}% CPU / {ram_p}% RAM{RST})")
-        print(f"  {C}[2]{RST} 🔄 {B}Restaurar Valores Óptimos por Defecto{RST} (90% CPU / 90% RAM)")
-        print(f"  {R}[0]{RST} ↩️  Volver al Escudo Militar")
-        op = input(f"\n{C}[Recursos WA/TG] Elige una opción: {RST}").strip()
+        print(f"{C}{B}╔══════════════════════════════════════════════════════════════╗\n║   ⚙️  ASIGNACIÓN MANUAL DE CPU Y RAM EXCLUSIVA (WA / TG)      ║\n╠══════════════════════════════════════════════════════════════╣\n║{RST}  RAM Total: {W}{tot_mb} MB{RST} │ WA/TG: {G}{cpu_p}% CPU / {ram_p}% RAM ({wa_ram_mb} MB){RST}       {C}{B}║\n╚══════════════════════════════════════════════════════════════╝{RST}")
+        print(f"  {G}[1]{RST} 🎛️  Cambiar % de CPU y RAM manualmente (Actual: {G}{cpu_p}% / {ram_p}%{RST})")
+        print(f"  {C}[2]{RST} 🔄 Restaurar Valores por Defecto (90% CPU / 90% RAM)")
+        print(f"  {R}[0]{RST} ↩️  Volver")
+        op = input(f"\n{C}[Recursos WA/TG] Elige: {RST}").strip()
         if op in ("1", "2"):
             if op == "1":
                 try:
-                    nc = int(input(f"{W}Nuevo % de CPU exclusivo para WhatsApp/Telegram (10-95) [actual {cpu_p}]: {RST}").strip() or cpu_p)
-                    nr = int(input(f"{W}Nuevo % de RAM exclusivo para WhatsApp/Telegram (10-95) [actual {ram_p}]: {RST}").strip() or ram_p)
-                    cpu_p = max(10, min(95, nc))
-                    ram_p = max(10, min(95, nr))
+                    cpu_p = max(10, min(95, int(input(f"{W}Nuevo % CPU (10-95) [{cpu_p}]: {RST}").strip() or cpu_p)))
+                    ram_p = max(10, min(95, int(input(f"{W}Nuevo % RAM (10-95) [{ram_p}]: {RST}").strip() or ram_p)))
                 except ValueError:
-                    print(f"{R}❌ Ingresa solo números enteros entre 10 y 95.{RST}"); time.sleep(1.3); continue
+                    print(f"{R}❌ Solo números entre 10 y 95.{RST}"); time.sleep(1.2); continue
             else:
                 cpu_p, ram_p = 90, 90
-
             q = {"cpu_pct": cpu_p, "ram_pct": ram_p}
             open(cfg_p, "w").write(json.dumps(q, indent=2))
             wa_ram_mb = max(128, int(tot_mb * ram_p / 100))
             wa_min_mb = max(96, int(wa_ram_mb * 0.72))
             bg_ram_mb = max(96, tot_mb - wa_ram_mb)
-            wa_w = cpu_p * 10
-            bg_w = max(50, (100 - cpu_p) * 10)
-
-            open("/etc/systemd/system/vincel-wa-exclusive.slice", "w").write(
-                f"[Unit]\nDescription=Reserva Exclusiva {cpu_p}% CPU y {ram_p}% RAM WA/TG\nBefore=slices.target\n\n[Slice]\nCPUWeight={wa_w}\nIOWeight={wa_w}\nMemoryMin={wa_min_mb}M\nMemoryLow={wa_ram_mb}M\n"
-            )
+            wa_w, bg_w = cpu_p * 10, max(50, (100 - cpu_p) * 10)
+            open("/etc/systemd/system/vincel-wa-exclusive.slice", "w").write(f"[Unit]\nDescription=Reserva {cpu_p}% CPU y {ram_p}% RAM WA/TG\nBefore=slices.target\n\n[Slice]\nCPUWeight={wa_w}\nIOWeight={wa_w}\nMemoryMin={wa_min_mb}M\nMemoryLow={wa_ram_mb}M\n")
             for bg in ("udp-custom.service", "badvpn-udpgw.service", "openvpn@server.service", "openvpn.service"):
-                d_bg = f"/etc/systemd/system/{bg}.d"
-                if os.path.exists(d_bg):
-                    open(f"{d_bg}/10-limit.conf", "w").write(
-                        f"[Service]\nCPUWeight={bg_w}\nIOWeight={bg_w}\nMemoryMax={bg_ram_mb}M\nNice=15\n"
-                    )
+                if os.path.exists(f"/etc/systemd/system/{bg}.d"):
+                    open(f"/etc/systemd/system/{bg}.d/10-limit.conf", "w").write(f"[Service]\nCPUWeight={bg_w}\nIOWeight={bg_w}\nMemoryMax={bg_ram_mb}M\nNice=15\n")
             subprocess.run("systemctl daemon-reload && systemctl restart vincel-whatsapp.service vincel-tg-wabridge.service vincel-wa-clone-capizzz.service vincel-tg-capizzz.service", shell=True)
-            print(f"{G}{B}✅ ¡Aplicado en vivo! WhatsApp/Telegram ahora tiene {cpu_p}% CPU y {ram_p}% RAM ({wa_ram_mb} MB) reservados.{RST}")
-            time.sleep(1.6)
-        elif op == "0":
-            break
+            print(f"{G}{B}✅ Aplicado: {cpu_p}% CPU y {ram_p}% RAM ({wa_ram_mb} MB) para WA/TG.{RST}"); time.sleep(1.5)
+        elif op == "0": break
+
 
 if __name__ == "__main__":
     if len(sys.argv) > 1 and sys.argv[1] == "--init":
