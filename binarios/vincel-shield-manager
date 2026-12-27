@@ -141,6 +141,8 @@ def main_menu():
         print(f"  {C}[4]{RST} ⚙️  {B}Aplicar Reglas Rápidas de Seguridad y Red{RST} (SSH, Colas, RAM, Bóveda)")
         print(f"  {M}[5]{RST} 📸 {B}Crear Punto de Restauración con Descripción{RST} (Guardar novedades)")
         print(f"  {M}[6]{RST} ⏪ {B}Deshacer Cambios / Máquina del Tiempo (30 Días){RST} (Historial y restaurar)")
+        print(f"  {G}[7]{RST} 🧠 {B}Cerebro Reparador WA/TG (10 Reglas Maestras & Privacidad){RST}")
+        print(f"  {C}[8]{RST} ⚙️  {B}Asignar Manualmente % de CPU y RAM Exclusiva (WA/TG){RST} (Defecto: 90% / 90%)")
         op = input(f"\n{C}[Escudo Vincel] Elige una opción: {RST}").strip()
         if op == "1":
             if os.path.exists(MAINT_LOCK): os.remove(MAINT_LOCK)
