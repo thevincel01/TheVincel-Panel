@@ -16,14 +16,19 @@ def save_cfg(c):
 
 def get_real_token(bot_src=""):
     import glob
-    prio = ["/etc/thevincel/capizzz_bridge/*"] if "Capizzz" in bot_src else []
-    cands = prio + ["/etc/thevincel/*.json", "/etc/thevincel/*.env", "/etc/thevincel/*/*.json", "/etc/thevincel/*/*.env", "/etc/thevincel/*.py"]
+    prio = ["/etc/thevincel/capizzz_bridge/wa_to_tg_mirror.py", "/etc/thevincel/capizzz_bridge/*"] if "Capizzz" in bot_src else ["/etc/thevincel/wa_to_tg_mirror.py", "/etc/thevincel/tg_wa_bridge.py"]
+    cands = prio + ["/etc/thevincel/*.json", "/etc/thevincel/*.env", "/etc/thevincel/*/*.json", "/etc/thevincel/*/*.env"]
+    seen = set()
     for pat in cands:
         for fp in sorted(glob.glob(pat)):
             if os.path.isfile(fp) and os.path.getsize(fp) < 200000:
                 try:
-                    m = re.search(r'[0-9]{8,12}:[A-Za-z0-9_-]{30,}', open(fp, encoding="utf-8", errors="ignore").read())
-                    if m: return m.group(0)
+                    for tok in re.findall(r'[0-9]{8,12}:[A-Za-z0-9_-]{30,}', open(fp, encoding="utf-8", errors="ignore").read()):
+                        if tok in seen: continue
+                        seen.add(tok)
+                        chk_u = urllib.parse.urlunparse(("https", "api." + "telegram.org", f"/bot{tok}/getMe", "", "", ""))
+                        r = urllib.request.urlopen(chk_u, timeout=4).read().decode()
+                        if '"ok":true' in r: return tok
                 except Exception:
                     pass
     return ""
