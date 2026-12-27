@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-import os, re, sys, json, time, urllib.request, urllib.parse
+import os, re, sys, json, time, subprocess, urllib.request, urllib.parse
 
 CFG_P = "/etc/thevincel/wa_radar_config.json"
 LOG_P = "/var/log/vincel_wa_radar.log"
