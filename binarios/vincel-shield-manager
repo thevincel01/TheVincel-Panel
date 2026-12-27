@@ -102,6 +102,7 @@ def rules_menu():
         elif op == "2": subprocess.run("rm -f /var/spool/vincel_wa_outbox/* /var/spool/vincel_wa_outbox_3014/* 2>/dev/null || true", shell=True); print(f"{G}✅ Colas limpiadas.{RST}"); time.sleep(1.2)
         elif op == "3": subprocess.run("sync && echo 3 > /proc/sys/vm/drop_caches 2>/dev/null || true", shell=True); print(f"{G}✅ RAM optimizada.{RST}"); time.sleep(1.2)
         elif op == "4": set_lock(False); n = sync_hashes(); set_lock(True); print(f"{G}✅ Bóveda SHA-256 sincronizada ({n} archivos).{RST}"); time.sleep(1.2)
+        elif op == "7": subprocess.run(["python3", "-W", "ignore", "/usr/local/bin/vincel-wa-guardian-audit"])
         elif op == "0": break
 
 def restore_menu():
@@ -140,7 +141,7 @@ def main_menu():
         print(f"  {C}[4]{RST} ⚙️  {B}Aplicar Reglas Rápidas de Seguridad y Red{RST} (SSH, Colas, RAM, Bóveda)")
         print(f"  {M}[5]{RST} 📸 {B}Crear Punto de Restauración con Descripción{RST} (Guardar novedades)")
         print(f"  {M}[6]{RST} ⏪ {B}Deshacer Cambios / Máquina del Tiempo (30 Días){RST} (Historial y restaurar)")
-        print(f"  {R}[0]{RST} ↩️  Volver al Panel Principal The Vincel")
+        print(f"  {G}[7]{RST} 🩺 {B}Detector de Interferencias & Reparador Puentes WA/TG{RST} (Detecta módulos conflictivos)\n  {R}[0]{RST} ↩️  Volver al Panel Principal The Vincel")
         op = input(f"\n{C}[Escudo Vincel] Elige una opción: {RST}").strip()
         if op == "1":
             if os.path.exists(MAINT_LOCK): os.remove(MAINT_LOCK)

@@ -1,0 +1,88 @@
+#!/usr/bin/env python3
+import os, json, time, shutil, subprocess
+
+C, G, Y, R, M, W, B, RST = "\033[96m", "\033[92m", "\033[93m", "\033[91m", "\033[95m", "\033[97m", "\033[1m", "\033[0m"
+VAULT_M = "/etc/thevincel/.vault_shield/manifest.json"
+
+def bar(pct, msg, logs):
+    os.system("clear")
+    f = int(34 * pct / 100)
+    print(f"{C}{B}╔══════════════════════════════════════════════════════════════╗\n║   🩺 AUDITOR & REPARADOR INTELIGENTE WA/TG (CERO CONFLICTOS)  ║\n╚══════════════════════════════════════════════════════════════╝{RST}")
+    print(f"\n  Progreso: [{G}{'█'*f}{W}{'░'*(34-f)}{RST}] {G}{B}{pct:>3}%{RST}\n  Estado  : {C}{msg}{RST}\n{C}────────────────────────────────────────────────────────────────{RST}")
+    for l in logs[-10:]: print(f"  {l}")
+    time.sleep(0.25)
+
+def run_audit():
+    logs, culpables = [], []
+    bar(10, "Buscando módulos o hooks externos interfiriendo con WhatsApp...", logs)
+    # Detectar modulos conflictivos conocidos (ej. vincel-turbo-relay o hooks no autorizados en index.js)
+    if subprocess.getoutput("systemctl is-active vincel-turbo-relay.service 2>/dev/null").strip() == "active" or os.path.exists("/usr/local/bin/vincel-turbo-relay"):
+        culpables.append(("Módulo vincel-turbo-relay (Botón 111 antiguo)", "Bloquea el disparo nativo de Baileys hacia Telegram"))
+    for idx_p, nombre in (("/etc/thevincel/whatsapp_bot/index.js", "Vincel WhatsApp 203"), ("/etc/thevincel/whatsapp_bot_clone_capizzz/index.js", "Capizzz WhatsApp")):
+        if os.path.exists(idx_p):
+            s = open(idx_p, encoding="utf-8", errors="ignore").read()
+            if "_sendToTurboSock" in s or "_isHypBlocked" in s or "_vTurboMirror" in s:
+                culpables.append((f"Inyección residual en {nombre} ({os.path.basename(idx_p)})", "Hook externo interceptando mensajes entrantes"))
+            if subprocess.run(["node", "--check", idx_p], stderr=subprocess.DEVNULL).returncode != 0:
+                culpables.append((f"Error de sintaxis en {nombre}", "Archivo index.js dañado"))
+
+    bar(40, "Auditando sesiones Baileys (401/440) y conflictos HTTP 409...", logs)
+    for svc, label in (("vincel-whatsapp.service", "Vincel WhatsApp 203"), ("vincel-wa-clone-capizzz.service", "Capizzz WhatsApp")):
+        jl = subprocess.getoutput(f"journalctl -u {svc} -n 20 --no-pager 2>/dev/null")
+        if "401" in jl or "loggedOut" in jl:
+            culpables.append((f"Sesión cerrada (401) en {label}", "Requiere volver a escanear el código QR"))
+        elif "440" in jl:
+            culpables.append((f"Conflicto de sesión duplicada (440) en {label}", "Otra instancia abierta usando la misma sesión"))
+
+    bar(70, "Verificando los 4 servicios activos y colas de envío...", logs)
+    for svc, label in (("vincel-whatsapp.service", "Vincel 203"), ("vincel-tg-wabridge.service", "Pipoll Chats"), ("vincel-wa-clone-capizzz.service", "Capizzz"), ("vincel-tg-capizzz.service", "Capizzz Chats")):
+        st = subprocess.getoutput(f"systemctl is-active {svc}").strip()
+        logs.append(f"{G if st=='active' else R}● {label:<16}: {st.upper()}{RST}")
+        if st != "active":
+            culpables.append((f"Servicio detenido: {label} ({svc})", "El puente está apagado"))
+
+    if culpables:
+        logs.append(f"{R}{B}⚠️ INTERFERENCIAS DETECTADAS ({len(culpables)}):{RST}")
+        for mod, motivo in culpables:
+            logs.append(f"  {Y}❌ Módulo/Causa: {B}{mod}{RST} -> {W}{motivo}{RST}")
+    else:
+        logs.append(f"{G}{B}✅ CERO INTERFERENCIAS: Ningún módulo externo bloquea WhatsApp/Telegram.{RST}")
+
+    bar(100, "Auditoría finalizada.", logs)
+    if culpables:
+        if input(f"\n{Y}¿Deseas reparar automáticamente todas las interferencias detectadas ahora? (s/n): {RST}").strip().lower() == "s":
+            subprocess.run("systemctl disable --now vincel-turbo-relay.service 2>/dev/null; rm -f /usr/local/bin/vincel-turbo-relay /etc/systemd/system/vincel-turbo-relay.service /run/vincel_turbo_relay.sock", shell=True)
+            m = json.loads(open(VAULT_M).read()) if os.path.exists(VAULT_M) else {}
+            for v in m.values():
+                if "index.js" in v.get("path", "") and os.path.exists(v.get("vault", "")):
+                    subprocess.run(["chattr", "-i", v["path"]], stderr=subprocess.DEVNULL)
+                    shutil.copy2(v["vault"], v["path"])
+                    subprocess.run(["chattr", "+i", v["path"]], stderr=subprocess.DEVNULL)
+            subprocess.run("pkill -9 -f 'python3.*tg_wa_bridge.py' 2>/dev/null || true", shell=True)
+            subprocess.run("find /var/spool/vincel_wa_outbox* -type f -mmin +5 -delete 2>/dev/null || true", shell=True)
+            subprocess.run("systemctl daemon-reload && systemctl restart vincel-whatsapp.service vincel-tg-wabridge.service vincel-wa-clone-capizzz.service vincel-tg-capizzz.service", shell=True)
+            print(f"{G}{B}✅ ¡Reparación aplicada! Módulos conflictivos eliminados y los 4 puentes reiniciados en limpio.{RST}")
+    input(f"\n{C}Presiona Enter para continuar...{RST}")
+
+def qr_menu():
+    os.system("clear")
+    print(f"{C}{B}📷 REPARADOR DE ESCANEO QR WHATSAPP:{RST}\n  {G}[1]{RST} Regenerar QR limpio en Vincel WhatsApp 203\n  {G}[2]{RST} Regenerar QR limpio en Capizzz WhatsApp\n  {R}[0]{RST} Volver")
+    op = input(f"\n{C}Elige: {RST}").strip()
+    if op in ("1", "2"):
+        svc = "vincel-whatsapp.service" if op == "1" else "vincel-wa-clone-capizzz.service"
+        ad = "/etc/thevincel/whatsapp_bot/auth_info*" if op == "1" else "/etc/thevincel/whatsapp_bot_clone_capizzz/auth_info*"
+        if input(f"{Y}¿Reiniciar sesión y generar QR nuevo? (s/n): {RST}").strip().lower() == "s":
+            subprocess.run(f"systemctl stop {svc} && rm -rf {ad} && systemctl start {svc}", shell=True)
+            subprocess.run(f"journalctl -u {svc} -n 30 -f", shell=True)
+
+if __name__ == "__main__":
+    while True:
+        os.system("clear")
+        print(f"{C}{B}╔══════════════════════════════════════════════════════════════╗\n║   🩺 DETECTOR DE INTERFERENCIAS & REPARADOR PUENTES WA/TG    ║\n╚══════════════════════════════════════════════════════════════╝{RST}")
+        print(f"  {G}[1]{RST} 🔍 {B}Escanear Interferencias y Reparar Puentes WA/TG (1% → 100%){RST}")
+        print(f"  {Y}[2]{RST} 📷 {B}Reparador de Escaneo QR WhatsApp{RST} (203 / Capizzz)")
+        print(f"  {R}[0]{RST} ↩️  Volver")
+        c = input(f"\n{C}Elige una opción: {RST}").strip()
+        if c == "1": run_audit()
+        elif c == "2": qr_menu()
+        elif c == "0": break
