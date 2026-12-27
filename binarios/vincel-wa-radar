@@ -65,7 +65,7 @@ def menu():
         print(f"  {G}[3]{RST} Alerta {B}'Mensaje Visto / Audio'{RST}    : {st(c.get('alert_read'))}")
         print(f"  {M}[4]{RST} 🔄 {B}Activar / Pausar Radar Completo{RST}")
         print(f"  {C}[5]{RST} 📜 {B}Ver Registro en Vivo de Actividad Detectada{RST}")
-        print(f"  {R}[0]{RST} ↩️  Volver al Escudo Militar")
+        print(f"  {G}[6]{RST} 🧪 {B}Enviar Alerta de Prueba a Telegram Ahora{RST}\n  {R}[0]{RST} ↩️  Volver al Escudo Militar")
         op = input(f"\n{C}[Radar WA] Elige una opción: {RST}").strip()
         if op == "1": c["alert_online"] = not c.get("alert_online"); save_cfg(c)
         elif op == "2": c["alert_typing"] = not c.get("alert_typing"); save_cfg(c)
@@ -76,6 +76,7 @@ def menu():
             print(f"{C}{B}📜 ÚLTIMOS EVENTOS DETECTADOS POR EL RADAR:{RST}\n")
             print(open(LOG_P).read()[-3500:] if os.path.exists(LOG_P) else "Aún no hay eventos registrados.")
             input(f"\n{C}Presiona Enter para volver...{RST}")
+        elif op == "6": send_alert("Prueba Radar", "18090000000@s.whatsapp.net", "typing"); print(f"{G}✅ Alerta de prueba enviada a tu Telegram.{RST}"); time.sleep(1.3)
         elif op == "0": break
 
 if __name__ == "__main__":
