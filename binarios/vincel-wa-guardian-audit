@@ -26,6 +26,10 @@ def run_audit():
             if subprocess.run(["node", "--check", idx_p], stderr=subprocess.DEVNULL).returncode != 0:
                 culpables.append((f"Error de sintaxis en {nombre}", "Archivo index.js dañado"))
 
+    if "api.telegram.org" in open("/etc/hosts", encoding="utf-8", errors="ignore").read():
+        culpables.append(("Entrada IP fija en /etc/hosts (api.telegram.org)", "Dejada por módulo Turbo antiguo; puede bloquear IPv6/CDN de Telegram"))
+    if os.path.exists("/etc/sysctl.d/99-vincel-turbo-latency.conf"):
+        culpables.append(("Perfil de red residual 99-vincel-turbo-latency.conf", "Ajuste TCP antiguo que interfiere con sockets WebSocket"))
     bar(40, "Auditando sesiones Baileys (401/440) y conflictos HTTP 409...", logs)
     for svc, label in (("vincel-whatsapp.service", "Vincel WhatsApp 203"), ("vincel-wa-clone-capizzz.service", "Capizzz WhatsApp")):
         jl = subprocess.getoutput(f"journalctl -u {svc} -n 20 --no-pager 2>/dev/null")
@@ -67,6 +71,8 @@ def run_audit():
                     subprocess.run(["chattr", "+i", v["path"]], stderr=subprocess.DEVNULL)
             subprocess.run("pkill -9 -f 'python3.*tg_wa_bridge.py' 2>/dev/null || true", shell=True)
             subprocess.run("find /var/spool/vincel_wa_outbox* -type f -mmin +5 -delete 2>/dev/null || true", shell=True)
+            subprocess.run("sed -i '/api\\.telegram\\.org/d' /etc/hosts && rm -f /etc/sysctl.d/99-vincel-turbo-latency.conf && sysctl --system >/dev/null 2>&1", shell=True)
+            open("/var/log/vincel_wa_repair.log", "a", encoding="utf-8").write(f"[{time.strftime('%Y-%m-%d %H:%M:%S')}] REPARACIÓN EJECUTADA: " + "; ".join([f"{m} ({r})" for m, r in culpables]) + "\n")
             subprocess.run("systemctl daemon-reload && systemctl restart vincel-whatsapp.service vincel-tg-wabridge.service vincel-wa-clone-capizzz.service vincel-tg-capizzz.service", shell=True)
             print(f"{G}{B}✅ ¡Reparación aplicada! Módulos conflictivos eliminados y los 4 puentes reiniciados en limpio.{RST}")
     input(f"\n{C}Presiona Enter para continuar...{RST}")
@@ -88,8 +94,13 @@ if __name__ == "__main__":
         print(f"{C}{B}╔══════════════════════════════════════════════════════════════╗\n║   🩺 DETECTOR DE INTERFERENCIAS & REPARADOR PUENTES WA/TG    ║\n╚══════════════════════════════════════════════════════════════╝{RST}")
         print(f"  {G}[1]{RST} 🔍 {B}Escanear Interferencias y Reparar Puentes WA/TG (1% → 100%){RST}")
         print(f"  {Y}[2]{RST} 📷 {B}Reparador de Escaneo QR WhatsApp{RST} (203 / Capizzz)")
-        print(f"  {R}[0]{RST} ↩️  Volver")
+        print(f"  {C}[3]{RST} 📜 {B}Ver Registro Detallado de Todas las Reparaciones Realizadas{RST}\n  {R}[0]{RST} ↩️  Volver")
         c = input(f"\n{C}Elige una opción: {RST}").strip()
         if c == "1": run_audit()
         elif c == "2": qr_menu()
+        elif c == "3":
+            os.system("clear")
+            print(f"{C}{B}📜 REGISTRO HISTÓRICO DE REPARACIONES WA/TG:{RST}\n")
+            print(open("/var/log/vincel_wa_repair.log").read() if os.path.exists("/var/log/vincel_wa_repair.log") else "Sin incidencias registradas aún.")
+            input(f"\n{C}Enter para volver...{RST}")
         elif c == "0": break
