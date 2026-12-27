@@ -1,0 +1,85 @@
+#!/usr/bin/env python3
+import os, sys, json, time, urllib.request, subprocess
+
+CFG_P = "/etc/thevincel/wa_radar_config.json"
+LOG_P = "/var/log/vincel_wa_radar.log"
+C, G, Y, R, M, W, B, RST = "\033[96m", "\033[92m", "\033[93m", "\033[91m", "\033[95m", "\033[97m", "\033[1m", "\033[0m"
+
+def load_cfg():
+    if os.path.exists(CFG_P):
+        try: return json.loads(open(CFG_P, encoding="utf-8").read())
+        except Exception: pass
+    return {"enabled": True, "alert_online": True, "alert_typing": True, "alert_read": True, "chat_id": "902139704"}
+
+def save_cfg(c):
+    open(CFG_P, "w", encoding="utf-8").write(json.dumps(c, indent=2))
+
+def send_alert(bot_src, jid, ev_type):
+    cfg = load_cfg()
+    if not cfg.get("enabled", True): return
+    if ev_type == "online" and not cfg.get("alert_online", True): return
+    if ev_type in ("typing", "recording") and not cfg.get("alert_typing", True): return
+    if ev_type in ("read", "played") and not cfg.get("alert_read", True): return
+
+    num = str(jid).split("@")[0]
+    ts = time.strftime("%H:%M:%S")
+    labels = {
+        "online": f"🟢 *EN LÍNEA AHORA* (`+{num}`) — [{bot_src}]",
+        "typing": f"✍️ *ESCRIBIÉNDOTE...* (`+{num}`) — [{bot_src}]",
+        "recording": f"🎙️ *GRABANDO AUDIO...* (`+{num}`) — [{bot_src}]",
+        "read": f"👁️ *MENSAJE VISTO / LEÍDO* (`+{num}`) — [{bot_src}]",
+        "played": f"🎧 *AUDIO REPRODUCIDO* (`+{num}`) — [{bot_src}]",
+    }
+    msg = labels.get(ev_type, f"📡 {ev_type} (+{num})")
+    open(LOG_P, "a", encoding="utf-8").write(f"[{time.strftime('%Y-%m-%d')} {ts}] [{bot_src}] +{num} -> {ev_type.upper()}\n")
+
+    env_p = "/etc/thevincel/capizzz_bridge/.env" if "Capizzz" in bot_src else "/etc/thevincel/.env"
+    tok = ""
+    if os.path.exists(env_p):
+        for l in open(env_p, encoding="utf-8", errors="ignore"):
+            if "BOT_TOKEN" in l and "=" in l: tok = l.split("=", 1)[1].strip().strip('"').strip("'"); break
+    if not tok:
+        for l in open("/etc/thevincel/wa_to_tg_mirror.py", encoding="utf-8", errors="ignore"):
+            if ":AA" in l:
+                import re
+                m = re.search(r'[0-9]{8,12}:[A-Za-z0-9_-]{30,}', l)
+                if m: tok = m.group(0); break
+    if tok:
+        try:
+            url = f"https://telegram.org{tok}/sendMessage"
+            data = json.dumps({"chat_id": cfg.get("chat_id", "902139704"), "text": f"📡 *RADAR WA:* {msg}", "parse_mode": "Markdown", "disable_notification": False}).encode()
+            urllib.request.urlopen(urllib.request.Request(url, data=data, headers={"Content-Type": "application/json"}), timeout=5)
+        except Exception:
+            pass
+
+def menu():
+    if not os.path.exists(CFG_P): save_cfg(load_cfg())
+    while True:
+        os.system("clear")
+        c = load_cfg()
+        st = lambda v: f"{G}🟢 ACTIVO{RST}" if v else f"{Y}⚪ PAUSADO{RST}"
+        print(f"{C}{B}╔══════════════════════════════════════════════════════════════╗\n║   📡 RADAR DE PRESENCIA, ESCRITURA Y LECTURA WA (BOTÓN 110)  ║\n╚══════════════════════════════════════════════════════════════╝{RST}")
+        print(f"  Estado General Radar     : {st(c.get('enabled'))}")
+        print(f"  {G}[1]{RST} Alerta {B}'En Línea' (available){RST}        : {st(c.get('alert_online'))}")
+        print(f"  {G}[2]{RST} Alerta {B}'Escribiendo / Grabando'{RST}   : {st(c.get('alert_typing'))}")
+        print(f"  {G}[3]{RST} Alerta {B}'Mensaje Visto / Audio'{RST}    : {st(c.get('alert_read'))}")
+        print(f"  {M}[4]{RST} 🔄 {B}Activar / Pausar Radar Completo{RST}")
+        print(f"  {C}[5]{RST} 📜 {B}Ver Registro en Vivo de Actividad Detectada{RST}")
+        print(f"  {R}[0]{RST} ↩️  Volver al Escudo Militar")
+        op = input(f"\n{C}[Radar WA] Elige una opción: {RST}").strip()
+        if op == "1": c["alert_online"] = not c.get("alert_online"); save_cfg(c)
+        elif op == "2": c["alert_typing"] = not c.get("alert_typing"); save_cfg(c)
+        elif op == "3": c["alert_read"] = not c.get("alert_read"); save_cfg(c)
+        elif op == "4": c["enabled"] = not c.get("enabled"); save_cfg(c)
+        elif op == "5":
+            os.system("clear")
+            print(f"{C}{B}📜 ÚLTIMOS EVENTOS DETECTADOS POR EL RADAR:{RST}\n")
+            print(open(LOG_P).read()[-3500:] if os.path.exists(LOG_P) else "Aún no hay eventos registrados.")
+            input(f"\n{C}Presiona Enter para volver...{RST}")
+        elif op == "0": break
+
+if __name__ == "__main__":
+    if len(sys.argv) >= 4 and sys.argv[1] == "--emit":
+        send_alert(sys.argv[2], sys.argv[3], sys.argv[4] if len(sys.argv) > 4 else "online")
+    else:
+        menu()
