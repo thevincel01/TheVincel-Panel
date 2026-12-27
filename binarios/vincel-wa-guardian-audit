@@ -31,7 +31,7 @@ def run_audit():
     udev_cpu = subprocess.getoutput("ps -C systemd-udevd -o %cpu= 2>/dev/null | awk '{s+=$1} END {print s+0}'").strip()
     if float(udev_cpu or 0) > 15.0 or subprocess.getoutput("pgrep -f 'openvpn --config'").strip():
         culpables.append(("Bucle OpenVPN / saturación systemd-udevd", f"udev al {udev_cpu}% CPU creando/borrando interfaces tun en bucle"))
-    if subprocess.getoutput("pgrep -f '/etc/thevincel/wa_bot/index.js|/etc/thevincel/whatsapp_bot_clone_1/index.js|/etc/thevincel/parental_portal.py|/etc/thevincel/custom_bots/store/bot.py'").strip():
+    if subprocess.getoutput("pgrep -f '[/]etc/thevincel/(wa_bot|whatsapp_bot_clone_1|parental_portal|custom_bots/store)'").strip():
         culpables.append(("Clones viejos / scripts zombis activos (vincel-wabot / clone_1 / parental)", "Consumen CPU/RAM y compiten con Vincel 203 y Capizzz"))
     if load1 > 6.0:
         culpables.append((f"Carga alta de procesador (Load: {load1:.2f})", "Contención de CPU afectando latencia en milisegundos"))
@@ -87,7 +87,7 @@ def run_audit():
         # 1. Apagar bucles OpenVPN y clones zombis (nunca Capizzz ni Vincel 203)
         subprocess.run("systemctl disable --now vincel-openvpn.service openvpn.service openvpn@server.service openvpn-server@server.service vincel-wabot.service vincel-turbo-relay.service 2>/dev/null; systemctl mask vincel-openvpn.service 2>/dev/null", shell=True)
         subprocess.run("pkill -9 -f 'openvpn --config|/etc/thevincel/wa_bot/index.js|/etc/thevincel/whatsapp_bot_clone_1/index.js|/etc/thevincel/parental_portal.py|/etc/thevincel/custom_bots/store/bot.py' 2>/dev/null || true", shell=True)
-        subprocess.run("systemctl restart systemd-udevd 2>/dev/null || true", shell=True)
+        subprocess.run("systemctl restart --no-block systemd-udevd 2>/dev/null || true", shell=True)
         rep_steps.append("Bucles OpenVPN/udev y clones zombis neutralizados")
 
         # 2. Limpiar services.json
@@ -106,7 +106,7 @@ def run_audit():
         rep_steps.append("Red IPv4, colas outbox y caché RAM limpiadas")
 
         # 5. Reaplicar Slice 90% CPU/RAM y reiniciar los 4 puentes
-        subprocess.run("systemctl daemon-reload && systemctl restart vincel-whatsapp.service vincel-tg-wabridge.service vincel-wa-clone-capizzz.service vincel-tg-capizzz.service", shell=True)
+        subprocess.run("systemctl daemon-reload && systemctl restart --no-block vincel-whatsapp.service vincel-tg-wabridge.service vincel-wa-clone-capizzz.service vincel-tg-capizzz.service", shell=True)
         rep_steps.append("Slice 90% CPU/RAM y los 4 puentes reiniciados")
 
         entry = f"[{time.strftime('%Y-%m-%d %H:%M:%S')}] DETECTADOS: {'; '.join(m for m, _ in culpables)} | SOLUCIONES: {'; '.join(rep_steps)}\n"
