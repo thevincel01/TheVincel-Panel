@@ -14,24 +14,16 @@ def load_cfg():
 def save_cfg(c):
     open(CFG_P, "w", encoding="utf-8").write(json.dumps(c, indent=2))
 
-def get_real_token(bot_src=""):
-    import glob
-    prio = ["/etc/thevincel/capizzz_bridge/wa_to_tg_mirror.py", "/etc/thevincel/capizzz_bridge/*"] if "Capizzz" in bot_src else ["/etc/thevincel/wa_to_tg_mirror.py", "/etc/thevincel/tg_wa_bridge.py"]
-    cands = prio + ["/etc/thevincel/*.json", "/etc/thevincel/*.env", "/etc/thevincel/*/*.json", "/etc/thevincel/*/*.env"]
-    seen = set()
-    for pat in cands:
-        for fp in sorted(glob.glob(pat)):
-            if os.path.isfile(fp) and os.path.getsize(fp) < 200000:
-                try:
-                    for tok in re.findall(r'[0-9]{8,12}:[A-Za-z0-9_-]{30,}', open(fp, encoding="utf-8", errors="ignore").read()):
-                        if tok in seen: continue
-                        seen.add(tok)
-                        chk_u = urllib.parse.urlunparse(("https", "api." + "telegram.org", f"/bot{tok}/getMe", "", "", ""))
-                        r = urllib.request.urlopen(chk_u, timeout=4).read().decode()
-                        if '"ok":true' in r: return tok
-                except Exception:
-                    pass
-    return ""
+def get_mirror_creds(bot_src=""):
+    src_p = "/etc/thevincel/capizzz_bridge/wa_to_tg_mirror.py" if "Capizzz" in bot_src else "/etc/thevincel/wa_to_tg_mirror.py"
+    for fp in (src_p, "/etc/thevincel/wa_to_tg_mirror.py"):
+        if os.path.exists(fp):
+            head = "".join(open(fp, encoding="utf-8", errors="ignore").readlines()[:90])
+            mt = re.search(r'[0-9]{8,12}:[A-Za-z0-9_-]{30,}', head)
+            mc = re.search(r'[-0-9]{9,15}', head)
+            if mt:
+                return mt.group(0), (mc.group(0) if mc else "902139704")
+    return "", "902139704"
 
 def send_alert(bot_src, jid, ev_type, verbose=False):
     cfg = load_cfg()
@@ -53,18 +45,21 @@ def send_alert(bot_src, jid, ev_type, verbose=False):
     msg = labels.get(ev_type, f"📡 {ev_type} (+{num})")
     open(LOG_P, "a", encoding="utf-8").write(f"[{time.strftime('%Y-%m-%d')} {ts}] [{bot_src}] +{num} -> {ev_type.upper()}\n")
 
-    tok = get_real_token(bot_src)
+    tok, cid = get_mirror_creds(bot_src)
     if not tok:
-        if verbose: print(f"{R}❌ No se encontró token de Telegram.{RST}")
+        if verbose: print(f"{R}❌ No se encontró token activo.{RST}")
         return False
-    try:
-        base = urllib.parse.urlunparse(("https", "api." + "telegram.org", f"/bot{tok}/sendMessage", "", "", ""))
-        data = json.dumps({"chat_id": str(cfg.get("chat_id", "902139704")), "text": f"📡 *RADAR WA:* {msg}", "parse_mode": "Markdown"}).encode()
-        resp = urllib.request.urlopen(urllib.request.Request(base, data=data, headers={"Content-Type": "application/json"}), timeout=6).read().decode()
-        return '"ok":true' in resp
-    except Exception as e:
-        if verbose: print(f"{R}❌ Error enviando alerta a Telegram: {e}{RST}")
-        return False
+    for target_id in dict.fromkeys(["902139704", str(cid)]):
+        try:
+            base = urllib.parse.urlunparse(("https", "api." + "telegram.org", f"/bot{tok}/sendMessage", "", "", ""))
+            data = json.dumps({"chat_id": target_id, "text": f"📡 *RADAR WA:* {msg}", "parse_mode": "Markdown"}).encode()
+            resp = urllib.request.urlopen(urllib.request.Request(base, data=data, headers={"Content-Type": "application/json"}), timeout=6).read().decode()
+            if '"ok":true' in resp:
+                return True
+        except Exception as e:
+            last_err = e
+    if verbose: print(f"{R}❌ Error enviando alerta a Telegram: {last_err}{RST}")
+    return False
 
 def menu():
     if not os.path.exists(CFG_P): save_cfg(load_cfg())
