@@ -31,6 +31,8 @@ def run_audit():
         jl = subprocess.getoutput(f"journalctl -u {svc} -n 20 --no-pager 2>/dev/null")
         if "401" in jl or "loggedOut" in jl:
             culpables.append((f"Sesión cerrada (401) en {label}", "Requiere volver a escanear el código QR"))
+        elif "408" in jl or "Pre-key upload timeout" in jl or "Conexion cerrada" in jl or "Connection was lost" in jl:
+            culpables.append((f"Saturación de Pre-Keys / Timeout 408 en {label}", "Exceso de pre-keys bloqueando reconexión WebSocket con Meta"))
         elif "440" in jl:
             culpables.append((f"Conflicto de sesión duplicada (440) en {label}", "Otra instancia abierta usando la misma sesión"))
 
@@ -51,6 +53,11 @@ def run_audit():
     bar(100, "Auditoría finalizada.", logs)
     if culpables:
         if input(f"\n{Y}¿Deseas reparar automáticamente todas las interferencias detectadas ahora? (s/n): {RST}").strip().lower() == "s":
+            for ad in __import__("glob").glob("/etc/thevincel/*/auth_info*"):
+                pks = sorted(__import__("glob").glob(f"{ad}/pre-key-*.json"), key=os.path.getmtime)
+                for old_pk in pks[:-30]:
+                    try: os.remove(old_pk)
+                    except Exception: pass
             subprocess.run("systemctl disable --now vincel-turbo-relay.service 2>/dev/null; rm -f /usr/local/bin/vincel-turbo-relay /etc/systemd/system/vincel-turbo-relay.service /run/vincel_turbo_relay.sock", shell=True)
             m = json.loads(open(VAULT_M).read()) if os.path.exists(VAULT_M) else {}
             for v in m.values():
