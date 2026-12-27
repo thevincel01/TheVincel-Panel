@@ -143,6 +143,7 @@ def main_menu():
         print(f"  {M}[6]{RST} ⏪ {B}Deshacer Cambios / Máquina del Tiempo (30 Días){RST} (Historial y restaurar)")
         print(f"  {G}[7]{RST} 🧠 {B}Cerebro Reparador WA/TG (10 Reglas Maestras & Privacidad){RST}")
         print(f"  {C}[8]{RST} ⚙️  {B}Asignar Manualmente % de CPU y RAM Exclusiva (WA/TG){RST} (Defecto: 90% / 90%)")
+        print(f"  {M}[9]{RST} 👑 {B}Overlord Militar: Control Total Servicios, Protocolos, CPU y RAM{RST}")
         op = input(f"\n{C}[Escudo Vincel] Elige una opción: {RST}").strip()
         if op == "1":
             if os.path.exists(MAINT_LOCK): os.remove(MAINT_LOCK)
@@ -162,6 +163,7 @@ def main_menu():
         elif op == "6": restore_menu()
         elif op == "7": subprocess.run(["python3", "-W", "ignore", "/usr/local/bin/vincel-wa-guardian-audit"])
         elif op == "8": cpu_ram_manual_menu()
+        elif op == "9": subprocess.run(["python3", "-W", "ignore", "/usr/local/bin/vincel-resource-overlord"])
         elif op == "7": subprocess.run(["python3", "-W", "ignore", "/usr/local/bin/vincel-wa-guardian-audit"])
         elif op == "0": break
 
