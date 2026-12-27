@@ -15,11 +15,17 @@ def save_cfg(c):
     open(CFG_P, "w", encoding="utf-8").write(json.dumps(c, indent=2))
 
 def get_real_token(bot_src=""):
-    src_file = "/etc/thevincel/capizzz_bridge/wa_to_tg_mirror.py" if "Capizzz" in bot_src else "/etc/thevincel/wa_to_tg_mirror.py"
-    for fp in (src_file, "/etc/thevincel/wa_to_tg_mirror.py", "/etc/thevincel/.env"):
-        if os.path.exists(fp):
-            m = re.search(r'[0-9]{8,12}:[A-Za-z0-9_-]{30,}', open(fp, encoding="utf-8", errors="ignore").read())
-            if m: return m.group(0)
+    import glob
+    prio = ["/etc/thevincel/capizzz_bridge/*"] if "Capizzz" in bot_src else []
+    cands = prio + ["/etc/thevincel/*.json", "/etc/thevincel/*.env", "/etc/thevincel/*/*.json", "/etc/thevincel/*/*.env", "/etc/thevincel/*.py"]
+    for pat in cands:
+        for fp in sorted(glob.glob(pat)):
+            if os.path.isfile(fp) and os.path.getsize(fp) < 200000:
+                try:
+                    m = re.search(r'[0-9]{8,12}:[A-Za-z0-9_-]{30,}', open(fp, encoding="utf-8", errors="ignore").read())
+                    if m: return m.group(0)
+                except Exception:
+                    pass
     return ""
 
 def send_alert(bot_src, jid, ev_type, verbose=False):
