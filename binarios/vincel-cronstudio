@@ -1,0 +1,54 @@
+#!/usr/bin/env python3
+import os, time, subprocess, importlib.machinery, importlib.util
+
+ld = importlib.machinery.SourceFileLoader("vt", "/usr/local/bin/vincel-theme")
+vt = importlib.util.module_from_spec(importlib.util.spec_from_loader("vt", ld))
+ld.exec_module(vt)
+
+C_RST, C_CYN, C_GRN, C_RED, C_YLW, C_BLD = "\033[0m", "\033[38;5;51m", "\033[38;5;46m", "\033[38;5;196m", "\033[38;5;226m", "\033[1m"
+CRON_FILE = "/etc/cron.d/thevincel_auto"
+
+def show_tasks():
+    if not os.path.exists(CRON_FILE):
+        return []
+    return [l.strip() for l in open(CRON_FILE) if l.strip() and not l.startswith("#")]
+
+def add_cron(line, label):
+    cur = show_tasks()
+    if line not in cur:
+        cur.append(line)
+    open(CRON_FILE, "w").write("SHELL=/bin/bash\nPATH=/usr/local/sbin:/usr/local/bin:/sbin:/bin:/usr/sbin:/usr/bin\n" + "\n".join(cur) + "\n")
+    os.chmod(CRON_FILE, 0o644)
+    vt.slide_animation(1.0)
+    print(f"\n  {C_GRN}✅ Tarea programada: {label}{C_RST}")
+    time.sleep(1.2)
+
+def main():
+    while True:
+        os.system("clear")
+        tasks = show_tasks()
+        print(f"{C_CYN}{C_BLD}╔══════════════════════════════════════════════════╗")
+        print(f"║   ⏱️ PROGRAMADOR VISUAL DE RESPALDOS & CRON (106) ║")
+        print(f"╚══════════════════════════════════════════════════╝{C_RST}\n")
+        print(f"  📋 Tareas Automáticas Activas: {C_GRN}{len(tasks)}{C_RST}\n")
+        for idx, t in enumerate(tasks, 1):
+            print(f"  {C_YLW}{idx}.{C_RST} {t[:54]}")
+        print(f"\n  {C_GRN}[1]{C_RST} 📦 Backup Automático Diario (03:00 AM)")
+        print(f"  {C_CYN}[2]{C_RST} 🧹 Limpieza Automática de RAM & Caché (Cada 6h)")
+        print(f"  {C_YLW}[3]{C_RST} 🔄 Reinicio Preventivo de Túneles (04:30 AM)")
+        print(f"  {C_RED}[4]{C_RST} 🗑️  Eliminar Todas las Tareas Programadas")
+        print(f"  {C_RED}[0]{C_RST} 🔙 Volver\n")
+        op = input("👉 Elige opción: ").strip()
+        if op == "0": break
+        elif op == "1":
+            add_cron("0 3 * * * root mkdir -p /root/vincel_backups && tar -czf /root/vincel_backups/AutoBackup_$(date +\\%F).tar.gz /etc/thevincel /root/licencias_api 2>/dev/null", "Backup Diario 03:00 AM")
+        elif op == "2":
+            add_cron("0 */6 * * * root sync && echo 3 > /proc/sys/vm/drop_caches 2>/dev/null", "Limpieza RAM cada 6 horas")
+        elif op == "3":
+            add_cron("30 4 * * * root systemctl restart xray v2ray stunnel4 squid 2>/dev/null", "Reinicio Preventivo 04:30 AM")
+        elif op == "4":
+            if os.path.exists(CRON_FILE): os.remove(CRON_FILE)
+            print(f"\n  {C_YLW}🧹 Tareas automáticas eliminadas.{C_RST}"); time.sleep(1.1)
+
+if __name__ == "__main__":
+    main()

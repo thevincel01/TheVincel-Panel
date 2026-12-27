@@ -1,0 +1,121 @@
+#!/usr/bin/env python3
+import os, re, sys, time, glob, subprocess, importlib.machinery, importlib.util
+
+ld = importlib.machinery.SourceFileLoader("vt", "/usr/local/bin/vincel-theme")
+vt = importlib.util.module_from_spec(importlib.util.spec_from_loader("vt", ld))
+ld.exec_module(vt)
+
+C_RST, C_CYN, C_GRN, C_RED, C_YLW, C_MAG, C_WHT, C_BLD = (
+    "\033[0m", "\033[38;5;51m", "\033[38;5;46m", "\033[38;5;196m",
+    "\033[38;5;226m", "\033[38;5;201m", "\033[38;5;255m", "\033[1m"
+)
+
+SEARCH_DIRS = ["/tmp", "/root", "/root/vincel_backups", "/root/vault_exports", os.getcwd()]
+
+def scan_part_groups():
+    groups = {}
+    for d in dict.fromkeys(SEARCH_DIRS):
+        if not os.path.isdir(d):
+            continue
+        for f in glob.glob(os.path.join(d, "*.part[0-9]*")):
+            m = re.match(r'^(.+)\.part(\d+)$', f)
+            if m:
+                base = m.group(1)
+                groups.setdefault(base, []).append(f)
+    res = []
+    for base, files in sorted(groups.items()):
+        sfiles = sorted(files)
+        tot_mb = sum(os.path.getsize(x) for x in sfiles if os.path.isfile(x)) / (1024 * 1024)
+        res.append({"base": base, "name": os.path.basename(base), "dir": os.path.dirname(base), "parts": sfiles, "mb": tot_mb})
+    return res
+
+def draw_bar(pct, step, logs):
+    os.system("clear")
+    f = int(round((pct / 100.0) * 30))
+    bar = f"{C_GRN}{'▰'*f}{C_CYN}{'▱'*(30-f)}{C_RST}"
+    print(f"{C_CYN}{C_BLD}╭──────────────────────────────────────────────╮")
+    print(f"│ ✦ THE VINCEL • UNIFICADOR DE PARTES PRO    ✦ │")
+    print(f"╰──────────────────────────────────────────────╯{C_RST}\n")
+    print(f"  {C_WHT}Progreso:{C_RST} [{bar}] {C_YLW}{C_BLD}{pct:3d}%{C_RST}")
+    print(f"  {C_MAG}▸ Proceso:{C_RST}  {C_WHT}{step[:38]}{C_RST}\n")
+    print(f"  {C_CYN}┌─ REGISTRO DE ENSAMBLAJE ────────────────────┐{C_RST}")
+    for ln in logs[-8:]:
+        print(f"  {C_CYN}│{C_RST} {ln}")
+    for _ in range(max(0, 8 - len(logs[-8:]))):
+        print(f"  {C_CYN}│{C_RST}")
+    print(f"  {C_CYN}└─────────────────────────────────────────────┘{C_RST}")
+    sys.stdout.flush()
+
+def join_group(grp):
+    parts = grp["parts"]
+    out_file = grp["base"]
+    tot = len(parts)
+    logs = [f"{C_CYN}[01%]{C_RST} Iniciando ensamblaje de {grp['name']} ({tot} partes)..."]
+    draw_bar(1, "Preparando archivo destino...", logs)
+    time.sleep(0.15)
+
+    with open(out_file, "wb") as out_f:
+        for idx, pt in enumerate(parts, 1):
+            pct = min(92, max(5, int((idx / tot) * 90)))
+            pt_mb = os.path.getsize(pt) / (1024 * 1024)
+            logs.append(f"{C_GRN}[{pct:2d}%]{C_RST} Uniendo {os.path.basename(pt)} ({pt_mb:.1f} MB)...")
+            draw_bar(pct, f"Ensamblando parte {idx}/{tot}...", logs)
+            with open(pt, "rb") as in_f:
+                while True:
+                    chunk = in_f.read(1024 * 1024)
+                    if not chunk:
+                        break
+                    out_f.write(chunk)
+            time.sleep(0.1)
+
+    logs.append(f"{C_YLW}[95%]{C_RST} Verificando integridad del archivo reconstruido...")
+    draw_bar(95, "Validando integridad...", logs)
+    if out_file.endswith((".tar.gz", ".tgz")):
+        chk = subprocess.run(["tar", "-tzf", out_file], stdout=subprocess.DEVNULL, stderr=subprocess.DEVNULL)
+        st_txt = "Archivo .tar.gz íntegro y válido" if chk.returncode == 0 else "Advertencia: archivo incompleto"
+    else:
+        st_txt = f"Archivo reconstruido ({grp['mb']:.1f} MB)"
+
+    logs.append(f"{C_GRN}{C_BLD}[100%] ¡{grp['name']} listo! ({st_txt}){C_RST}")
+    draw_bar(100, "¡Ensamblaje completado al 100%!", logs)
+    vt.slide_animation(1.0)
+
+    print(f"\n  {C_GRN}✅ Archivo guardado en:{C_RST} {C_WHT}{out_file}{C_RST}")
+    clean = input(f"\n  {C_YLW}¿Eliminar los {tot} fragmentos .part* temporales para ahorrar espacio? [S/n]: {C_RST}").strip().lower()
+    if clean != "n":
+        for pt in parts:
+            try:
+                os.remove(pt)
+            except Exception:
+                pass
+        print(f"  {C_GRN}🧹 Fragmentos temporales eliminados.{C_RST}")
+
+def main():
+    while True:
+        os.system("clear")
+        groups = scan_part_groups()
+        print(f"{C_CYN}{C_BLD}╔══════════════════════════════════════════════════╗")
+        print(f"║   🧩 UNIFICADOR GRÁFICO DE ARCHIVOS DIVIDIDOS    ║")
+        print(f"╚══════════════════════════════════════════════════╝{C_RST}\n")
+        print(f"  {C_WHT}Rutas escaneadas:{C_RST} /tmp, /root, /root/vincel_backups\n")
+
+        if not groups:
+            print(f"  {C_YLW}ℹ️  No se detectaron archivos divididos (.part00, .part01...) en este momento.{C_RST}")
+            print(f"  {C_CYN}💡 Sube o descarga tus partes en /tmp o /root y pulsa [R] para detectarlas.{C_RST}\n")
+        else:
+            for i, g in enumerate(groups, 1):
+                print(f"  {C_GRN}[{i}]{C_RST} {C_BLD}{g['name']}{C_RST}")
+                print(f"      📦 Partes: {C_YLW}{len(g['parts'])}{C_RST}  │  💾 Tamaño Total: {C_CYN}{g['mb']:.1f} MB{C_RST}  │  📂 {g['dir']}\n")
+
+        print(f"  {C_CYN}[R]{C_RST} 🔄 Re-escanear carpetas   {C_RED}[0]{C_RST} 🔙 Volver\n")
+        op = input("👉 Elige el número de archivo a unir (o R / 0): ").strip().lower()
+        if op == "0":
+            break
+        elif op == "r":
+            continue
+        elif op.isdigit() and 1 <= int(op) <= len(groups):
+            join_group(groups[int(op) - 1])
+            input("\n  Presiona Enter para continuar...")
+
+if __name__ == "__main__":
+    main()

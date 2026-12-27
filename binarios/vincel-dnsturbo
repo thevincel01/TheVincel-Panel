@@ -1,0 +1,43 @@
+#!/usr/bin/env python3
+import os, time, socket, subprocess
+C_RST, C_CYN, C_GRN, C_RED, C_YLW, C_BLD = "\033[0m", "\033[96m", "\033[92m", "\033[91m", "\033[93m", "\033[1m"
+PROVIDERS = {
+    "1": ("Cloudflare DNS", "1.1.1.1", "1.0.0.1"),
+    "2": ("Google Public DNS", "8.8.8.8", "8.8.4.4"),
+    "3": ("Quad9 Security DNS", "9.9.9.9", "149.112.112.112"),
+    "4": ("OpenDNS Cisco", "208.67.222.222", "208.67.220.220")
+}
+
+def ping_dns(ip):
+    t0 = time.time()
+    try:
+        s = socket.create_connection((ip, 53), timeout=2)
+        s.close()
+        return f"{C_GRN}{int((time.time() - t0) * 1000)} ms{C_RST}"
+    except Exception:
+        return f"{C_RED}Timeout{C_RST}"
+
+def main():
+    while True:
+        os.system("clear")
+        cur = subprocess.getoutput("grep '^nameserver' /etc/resolv.conf | awk '{print $2}'").splitlines()
+        print(f"{C_CYN}{C_BLD}╔══════════════════════════════════════════════════════════════════════╗")
+        print(f"║         🌐 CAMBIADOR RÁPIDO DE DNS & ACELERADOR DE RESOLUCIÓN        ║")
+        print(f"╚══════════════════════════════════════════════════════════════════════╝{C_RST}\n")
+        print(f"  📡 DNS Actuales en /etc/resolv.conf: {C_GRN}{', '.join(cur) or 'Sistema'}{C_RST}\n")
+        for k, (nm, d1, d2) in PROVIDERS.items():
+            print(f"  {C_BLD}[{k}]{C_RST} {nm:22s} ({d1:15s}) -> Latencia: {ping_dns(d1)}")
+        print(f"\n  {C_YLW}[0]{C_RST} 🔙 Volver\n")
+        op = input(f"{C_BLD}👉 Elige proveedor DNS (1-4) para aplicar: {C_RST}").strip()
+        if op == "0":
+            break
+        elif op in PROVIDERS:
+            nm, d1, d2 = PROVIDERS[op]
+            subprocess.run("chattr -i /etc/resolv.conf 2>/dev/null || true", shell=True)
+            open("/etc/resolv.conf", "w").write(f"# TheVincel DNS Turbo ({nm})\nnameserver {d1}\nnameserver {d2}\noptions timeout:1 attempts:2\n")
+            subprocess.run("chattr +i /etc/resolv.conf 2>/dev/null || true", shell=True)
+            print(f"  {C_GRN}✅ DNS cambiado a {nm} ({d1}, {d2}) y bloqueado contra sobrescritura.{C_RST}")
+            input("  Enter...")
+
+if __name__ == "__main__":
+    main()

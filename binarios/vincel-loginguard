@@ -1,0 +1,78 @@
+#!/usr/bin/env python3
+import os, sys, json, urllib.request, urllib.parse, subprocess
+from datetime import datetime
+
+C_RST, C_CYN, C_GRN, C_RED, C_YLW, C_BLD = "\033[0m", "\033[96m", "\033[92m", "\033[91m", "\033[93m", "\033[1m"
+ENV_F = "/etc/thevincel/tg_bot.env"
+PAM_F = "/etc/pam.d/sshd"
+HOOK_LINE = "session optional pam_exec.so /usr/local/bin/vincel-loginguard --alert"
+
+def send_tg(msg):
+    if not os.path.exists(ENV_F):
+        return
+    d = dict(l.strip().split("=", 1) for l in open(ENV_F) if "=" in l and not l.startswith("#"))
+    tok = (d.get("BOT_TOKEN") or d.get("LIC_BOT_TOKEN") or "").strip('"').strip("'")
+    cid = (d.get("ADMIN_ID") or d.get("CHAT_ID") or "").strip('"').strip("'")
+    if tok and cid:
+        u = "https://api." + "telegram" + f".org/bot{tok}/sendMessage"
+        try:
+            urllib.request.urlopen(urllib.request.Request(u, data=urllib.parse.urlencode({"chat_id": cid, "text": msg, "parse_mode": "HTML"}).encode()), timeout=8)
+        except Exception:
+            pass
+
+def trigger_alert():
+    if os.environ.get("PAM_TYPE") != "open_session":
+        return
+    usr = os.environ.get("PAM_USER", "root")
+    rhost = os.environ.get("PAM_RHOST", "Desconocida")
+    host = subprocess.getoutput("hostname").strip()
+    now = datetime.now().strftime("%d/%m/%Y %H:%M:%S")
+    geo = ""
+    if rhost and rhost != "127.0.0.1":
+        try:
+            g = json.loads(urllib.request.urlopen(f"http://ip-api.com{rhost}?fields=country,city,isp", timeout=4).read().decode())
+            if g.get("country"):
+                geo = f"\n🌍 <b>Ubicación:</b> <code>{g.get('city', '')}, {g.get('country', '')}</code> ({g.get('isp', '')})"
+        except Exception:
+            pass
+    send_tg(f"🔔 <b>ACCESO SSH DETECTADO EN VPS</b>\n\n🖥️ <b>Servidor:</b> <code>{host}</code>\n👤 <b>Usuario:</b> <code>{usr}</code>\n🌐 <b>IP Origen:</b> <code>{rhost}</code>{geo}\n🕒 <b>Fecha:</b> <code>{now}</code>")
+
+def main():
+    while True:
+        os.system("clear")
+        pam_txt = open(PAM_F).read() if os.path.exists(PAM_F) else ""
+        active = HOOK_LINE in pam_txt
+        print(f"{C_CYN}{C_BLD}╔══════════════════════════════════════════════════════════════════════╗")
+        print(f"║         🔔 ALERTA INSTANTÁNEA DE ACCESOS SSH (LOGINGUARD)            ║")
+        print(f"╚══════════════════════════════════════════════════════════════════════╝{C_RST}\n")
+        print(f"  ● Estado Alerta SSH -> Telegram: {(C_GRN + 'ACTIVA (Tiempo Real)') if active else (C_YLW + 'INACTIVA')}{C_RST}\n")
+        print(f"  {C_BLD}Últimos 5 Inicios de Sesión Registrados:{C_RST}")
+        print(subprocess.getoutput("last -n 5 -a") + "\n")
+        print(f"  {C_GRN}[1]{C_RST} ⚡ Activar Alertas Automáticas al Entrar por SSH")
+        print(f"  {C_CYN}[2]{C_RST} 📲 Enviar Alerta de Prueba a Telegram Ahora")
+        print(f"  {C_RED}[3]{C_RST} ⏹️ Desactivar Alertas SSH")
+        print(f"  {C_YLW}[0]{C_RST} 🔙 Volver\n")
+        op = input(f"{C_BLD}👉 Opción: {C_RST}").strip()
+        if op == "0":
+            break
+        elif op == "1":
+            if not active and os.path.exists(PAM_F):
+                with open(PAM_F, "a") as f:
+                    f.write("\n" + HOOK_LINE + "\n")
+            print(f"  {C_GRN}✅ Alertas instantáneas SSH activadas.{C_RST}")
+            input("  Enter...")
+        elif op == "2":
+            send_tg(f"🔔 <b>Prueba LoginGuard:</b> Las alertas de acceso SSH en <code>{subprocess.getoutput('hostname').strip()}</code> funcionan al 100%.")
+            print(f"  {C_GRN}✅ Alerta de prueba enviada.{C_RST}")
+            input("  Enter...")
+        elif op == "3":
+            if active:
+                open(PAM_F, "w").write(pam_txt.replace(HOOK_LINE, ""))
+            print(f"  {C_YLW}⏹️ Alertas desactivadas.{C_RST}")
+            input("  Enter...")
+
+if __name__ == "__main__":
+    if "--alert" in sys.argv:
+        trigger_alert()
+    else:
+        main()

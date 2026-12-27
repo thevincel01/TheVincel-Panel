@@ -1,0 +1,333 @@
+#!/usr/bin/env python3
+import os, re, sys, json, time, base64, tarfile, zipfile, shutil, subprocess
+from datetime import datetime
+
+sys.path.insert(0, "/etc/thevincel")
+import vincel_gh_vault as v
+import vincel_vault_auth as v_auth
+
+C_RST, C_CYN, C_GRN, C_RED, C_YLW, C_BLU, C_BLD = "\033[0m", "\033[96m", "\033[92m", "\033[91m", "\033[93m", "\033[94m", "\033[1m"
+EXPORT_DIR = "/root/vault_exports"
+os.makedirs(EXPORT_DIR, exist_ok=True)
+
+def bar_str(pct):
+    f = int(round(pct / 5))
+    return f"{C_GRN}{'█' * f}{C_RST}{'░' * (20 - f)} {pct:3d}%"
+
+def banner(sub=""):
+    os.system("clear")
+    print(f"{C_CYN}{C_BLD}╔══════════════════════════════════════════════════════════════════════╗")
+    print(f"║       🛡️  THEVINCEL BÓVEDA MULTI-VPS PRO — CONSOLA TERMIUS CLI        ║")
+    print(f"╚══════════════════════════════════════════════════════════════════════╝{C_RST}")
+    if sub:
+        print(f"  {C_YLW}▶ {sub}{C_RST}\n")
+
+def menu_scope():
+    while True:
+        s = v.load_scope()
+        cnt = sum(1 for val in s.values() if val)
+        banner(f"SELECTOR DE CONTENIDO DE COPIA ({cnt}/6 módulos activos)")
+        print(f"  {C_GRN}[A]{C_RST} 🌟 Activar TODO (Clonación Total VPS)")
+        print(f"  {C_CYN}[B]{C_RST} ⚡ Solo Código Básico (Sin claves ni sesión WA)\n")
+        for idx, (k, lbl) in enumerate(v.MODULES_DEF, 1):
+            st = f"{C_GRN}[✔]{C_RST}" if s.get(k) else f"{C_RED}[ ]{C_RST}"
+            print(f"  {C_BLD}[{idx}]{C_RST} {st} {lbl}")
+        print(f"\n  {C_YLW}[0]{C_RST} 🔙 Volver")
+        op = input(f"\n{C_BLD}👉 Elige opción para alternar: {C_RST}").strip().lower()
+        if op == "0":
+            break
+        elif op == "a":
+            v.toggle_scope("ALL")
+        elif op == "k":
+            v_auth.security_menu()
+        elif op == "b":
+            v.toggle_scope("CODE_ONLY")
+        elif op.isdigit() and 1 <= int(op) <= len(v.MODULES_DEF):
+            v.toggle_scope(v.MODULES_DEF[int(op) - 1][0])
+
+def cli_backup(slot):
+    slot = str(slot)
+    nodes = v.load_nodes()
+    n = nodes.get(slot, {})
+    ip, pw, vname = n.get("ip", ""), n.get("pass", ""), n.get("name", f"VPS {slot}")
+    now_tag = datetime.now().strftime("%Y%m%d_%H%M%S")
+    date_lbl = datetime.now().strftime("%d/%m/%Y %H:%M")
+    gh_file = f"backups/vps{slot}_{now_tag}.tar.gz"
+    scope = v.load_scope()
+    cnt_m = sum(1 for val in scope.values() if val)
+    scope_lbl = "Clonación Total (6/6)" if cnt_m == len(v.MODULES_DEF) else f"Personalizado ({cnt_m}/6)"
+
+    banner(f"CREANDO COPIA DE SEGURIDAD — {vname} ({date_lbl})")
+    try:
+        if slot == "1" or ip == "LOCAL":
+            ex = v.collect_paths_for_scope(scope)
+            pkg = f"/tmp/cli_bkp_{now_tag}.tgz"
+            with tarfile.open(pkg, "w:gz") as t:
+                for i, f in enumerate(ex, 1):
+                    pct = int((i / max(len(ex), 1)) * 80)
+                    print(f"\r  {bar_str(pct)}  Empaquetando: {os.path.basename(f):28s}", end="", flush=True)
+                    t.add(f)
+                    time.sleep(0.05)
+            pkg_kb = round(os.path.getsize(pkg) / 1024, 1)
+            print(f"\r  {bar_str(90)}  Subiendo a GitHub ({pkg_kb} KB)...         ", end="", flush=True)
+            b64 = base64.b64encode(open(pkg, "rb").read()).decode()
+            os.remove(pkg)
+            r_gh = v._gh(gh_file, "PUT", {"message": f"CLI Backup {vname} [{date_lbl}]", "content": b64})
+            sha = r_gh.get("content", {}).get("sha", "")[:10]
+            v._register_backup_history(slot, gh_file, date_lbl, pkg_kb, scope_lbl)
+            print(f"\r  {bar_str(100)}  {C_GRN}✅ Completado (SHA: {sha}){C_RST}          \n")
+        else:
+            tok = v._env().get("GH_TOKEN", "")
+            print(f"  {bar_str(40)}  Conectando por SSH a root@{ip}...")
+            gh_u = "https://api." + "github" + f".com/repos/{v.REPO}/contents/{gh_file}"
+            rpy = (
+                "python3 -c 'import os,json,base64,tarfile,urllib.request; p=\"/tmp/bs.tgz\"; "
+                f"sc={json.dumps(scope)}; fs=[]; "
+                "fs+=['/root/licencias_api/bot.py','/etc/thevincel/vincel_ai_doctor.py','/etc/thevincel/vincel_gh_vault.py'] if sc.get('core') else None; "
+                "fs+=['/etc/thevincel/tg_wa_bridge.py','/etc/thevincel/wa_to_tg_mirror.py','/etc/thevincel/wa_topics_engine.py','/etc/thevincel/wa_live_status.py','/etc/thevincel/wa_contacts_ui.py','/etc/thevincel/whatsapp_bot/index.js','/etc/thevincel/whatsapp_bot/package.json'] if sc.get('wa_code') else None; "
+                "fs+=['/etc/thevincel/vincel_oci_creator.py','/etc/thevincel/vincel_modem_ctrl.py'] if sc.get('adv_code') else None; "
+                "fs+=['/root/licencias_api/licencias.txt','/etc/thevincel/wa_topics_config.json'] if sc.get('db_cfg') else None; "
+                "fs+=['/etc/thevincel/tg_bot.env','/etc/thevincel/wa_bridge.env','/root/.ssh/authorized_keys'] if sc.get('env_sys') else None; "
+                "fs+=[d for d in ('/etc/thevincel/whatsapp_bot/auth_info','/etc/thevincel/whatsapp_bot/auth_info_baileys') if os.path.exists(d)] if sc.get('wa_sess') else None; "
+                "t=tarfile.open(p,\"w:gz\"); [t.add(f) for f in fs if os.path.exists(f)]; t.close(); "
+                "sz=round(os.path.getsize(p)/1024,1); b=base64.b64encode(open(p,\"rb\").read()).decode(); os.remove(p); "
+                f"u=\"{gh_u}\"; h={{\"Authorization\":\"token {tok}\",\"User-Agent\":\"VCLI\",\"Content-Type\":\"application/json\"}}; "
+                f"pl={{\"message\":\"CLI Backup {vname} [{date_lbl}]\",\"content\":b}}; "
+                "urllib.request.urlopen(urllib.request.Request(u,data=json.dumps(pl).encode(),headers=h,method=\"PUT\"),timeout=40); print(\"SIZE_KB:\"+str(sz))'"
+            )
+            cmd = (["sshpass", "-p", pw, "ssh", "-o", "StrictHostKeyChecking=no", "-o", "ConnectTimeout=15", f"root@{ip}", rpy] if pw else ["ssh", "-o", "StrictHostKeyChecking=no", "-o", "ConnectTimeout=15", f"root@{ip}", rpy])
+            r = subprocess.run(cmd, capture_output=True, text=True, timeout=65)
+            if r.returncode == 0:
+                m_sz = re.search(r"SIZE_KB:([0-9.]+)", r.stdout)
+                pkg_kb = float(m_sz.group(1)) if m_sz else 0.0
+                v._register_backup_history(slot, gh_file, date_lbl, pkg_kb, scope_lbl)
+                print(f"  {bar_str(100)}  {C_GRN}✅ Copia remota guardada ({pkg_kb} KB){C_RST}\n")
+            else:
+                print(f"\n  {C_RED}❌ Error SSH: {(r.stderr or r.stdout)[:200]}{C_RST}\n")
+    except Exception as e:
+        print(f"\n  {C_RED}❌ Error: {e}{C_RST}\n")
+    input("  Presiona Enter para continuar...")
+
+def cli_restore_from_gh(slot, idx):
+    slot, idx = str(slot), int(idx)
+    nodes = v.load_nodes()
+    n = nodes.get(slot, {})
+    bkps = n.get("backups", [])
+    if idx < 0 or idx >= len(bkps):
+        return
+    sel = bkps[idx]
+    ip, pw, vname = n.get("ip", ""), n.get("pass", ""), n.get("name", f"VPS {slot}")
+    banner(f"RESTAURANDO COPIA DEL {sel['date']} EN {vname}")
+    try:
+        print(f"  {bar_str(30)}  Descargando {sel['file']} desde GitHub...")
+        data = v._gh(sel["file"])
+        pkg = f"/tmp/cli_rst_{int(time.time())}.tgz"
+        open(pkg, "wb").write(base64.b64decode(data["content"]))
+        if slot == "1" or ip == "LOCAL":
+            subprocess.run("chattr -i /root/licencias_api/bot.py /etc/thevincel/*.py /etc/thevincel/whatsapp_bot/index.js /root/install_boveda_github.sh 2>/dev/null || true", shell=True)
+            with tarfile.open(pkg, "r:gz") as t:
+                t.extractall("/")
+            os.remove(pkg)
+            subprocess.run("systemctl daemon-reload && systemctl enable vincel-tg-wabridge.service vincel-whatsapp.service licencias-bot.service 2>/dev/null || true", shell=True)
+            subprocess.run("chattr +i /root/licencias_api/bot.py /etc/thevincel/tg_lic_bot.py /etc/thevincel/vincel_gh_vault.py /etc/thevincel/vincel_ai_doctor.py 2>/dev/null || true", shell=True)
+            subprocess.run("systemctl restart vincel-tg-wabridge.service vincel-whatsapp.service licencias-bot.service 2>/dev/null || true", shell=True)
+            print(f"  {bar_str(100)}  {C_GRN}✅ Restaurado, servicios reiniciados y blindaje activo.{C_RST}\n")
+        else:
+            scp_cmd = (["sshpass", "-p", pw, "scp", "-o", "StrictHostKeyChecking=no", pkg, f"root@{ip}:/tmp/r_cli.tgz"] if pw else ["scp", "-o", "StrictHostKeyChecking=no", pkg, f"root@{ip}:/tmp/r_cli.tgz"])
+            subprocess.run(scp_cmd, check=True, timeout=45)
+            os.remove(pkg)
+            r_cmd = "tar -xzf /tmp/r_cli.tgz -C / && rm -f /tmp/r_cli.tgz && systemctl daemon-reload && systemctl enable vincel-tg-wabridge.service vincel-whatsapp.service licencias-bot.service 2>/dev/null; systemctl restart vincel-tg-wabridge.service vincel-whatsapp.service licencias-bot.service 2>/dev/null"
+            ssh_cmd = (["sshpass", "-p", pw, "ssh", "-o", "StrictHostKeyChecking=no", f"root@{ip}", r_cmd] if pw else ["ssh", "-o", "StrictHostKeyChecking=no", f"root@{ip}", r_cmd])
+            subprocess.run(ssh_cmd, check=True, timeout=50)
+            print(f"  {bar_str(100)}  {C_GRN}✅ Clonación desplegada en {vname}.{C_RST}\n")
+    except Exception as e:
+        print(f"  {C_RED}❌ Error: {e}{C_RST}\n")
+    input("  Presiona Enter para continuar...")
+
+def cli_export_local(slot, idx):
+    slot, idx = str(slot), int(idx)
+    n = v.load_nodes().get(slot, {})
+    bkps = n.get("backups", [])
+    if idx < 0 or idx >= len(bkps):
+        return
+    b = bkps[idx]
+    fmt = input("  Formato de exportación [1=.tar.gz | 2=.zip | 3=.tar.xz]: ").strip()
+    f_code = {"1": "tgz", "2": "zip", "3": "xz"}.get(fmt, "tgz")
+    base_n = f"TheVincel_VPS{slot}_{re.sub(r'[^0-9]', '', b['date']) or 'bkp'}"
+    try:
+        data = v._gh(b["file"])
+        src_tgz = f"/tmp/{base_n}.tar.gz"
+        open(src_tgz, "wb").write(base64.b64decode(data["content"]))
+        out_p = os.path.join(EXPORT_DIR, f"{base_n}.tar.gz")
+        if f_code == "tgz":
+            shutil.move(src_tgz, out_p)
+        else:
+            ext_d = f"/tmp/cli_ext_{base_n}"
+            shutil.rmtree(ext_d, ignore_errors=True)
+            os.makedirs(ext_d, exist_ok=True)
+            with tarfile.open(src_tgz, "r:gz") as t: t.extractall(ext_d)
+            os.remove(src_tgz)
+            if f_code == "zip":
+                out_p = os.path.join(EXPORT_DIR, f"{base_n}.zip")
+                with zipfile.ZipFile(out_p, "w", zipfile.ZIP_DEFLATED) as zf:
+                    for rd, _, fns in os.walk(ext_d):
+                        for fn in fns:
+                            fp = os.path.join(rd, fn)
+                            zf.write(fp, os.path.relpath(fp, ext_d))
+            else:
+                out_p = os.path.join(EXPORT_DIR, f"{base_n}.tar.xz")
+                with tarfile.open(out_p, "w:xz") as tx:
+                    for it in os.listdir(ext_d):
+                        tx.add(os.path.join(ext_d, it), arcname=it)
+            shutil.rmtree(ext_d, ignore_errors=True)
+        print(f"  {C_GRN}✅ Exportado en: {out_p} ({round(os.path.getsize(out_p)/1024, 1)} KB){C_RST}")
+    except Exception as e:
+        print(f"  {C_RED}❌ Error exportando: {e}{C_RST}")
+    input("  Presiona Enter para continuar...")
+
+def cli_restore_local_file(slot):
+    slot = str(slot)
+    n = v.load_nodes().get(slot, {})
+    ip, pw, vname = n.get("ip", ""), n.get("pass", ""), n.get("name", f"VPS {slot}")
+    path = input(f"  Ruta del archivo (.tar.gz / .zip / .tar.xz) [Enter para listar {EXPORT_DIR}]: ").strip()
+    if not path:
+        files = sorted(os.listdir(EXPORT_DIR))
+        if not files:
+            print(f"  {C_YLW}⚠️ No hay archivos en {EXPORT_DIR}{C_RST}")
+            input("  Presiona Enter...")
+            return
+        for i, fn in enumerate(files, 1):
+            print(f"    [{i}] {fn}")
+        sel_i = input("  Elige número: ").strip()
+        if not sel_i.isdigit() or not (1 <= int(sel_i) <= len(files)):
+            return
+        path = os.path.join(EXPORT_DIR, files[int(sel_i) - 1])
+    if not os.path.exists(path):
+        print(f"  {C_RED}❌ Archivo no encontrado.{C_RST}")
+        input("  Presiona Enter...")
+        return
+    try:
+        ext_d = f"/tmp/cli_up_{int(time.time())}"
+        shutil.rmtree(ext_d, ignore_errors=True)
+        os.makedirs(ext_d, exist_ok=True)
+        if path.lower().endswith(".zip"):
+            with zipfile.ZipFile(path, "r") as zf: zf.extractall(ext_d)
+        elif path.lower().endswith((".tar.xz", ".txz")):
+            with tarfile.open(path, "r:xz") as tx: tx.extractall(ext_d)
+        else:
+            with tarfile.open(path, "r:*") as tg: tg.extractall(ext_d)
+        clean_tgz = f"/tmp/cli_clean_{int(time.time())}.tar.gz"
+        with tarfile.open(clean_tgz, "w:gz") as tout:
+            for it in os.listdir(ext_d):
+                tout.add(os.path.join(ext_d, it), arcname=it)
+        shutil.rmtree(ext_d, ignore_errors=True)
+        if slot == "1" or ip == "LOCAL":
+            subprocess.run("chattr -i /root/licencias_api/bot.py /etc/thevincel/*.py /etc/thevincel/whatsapp_bot/index.js /root/install_boveda_github.sh 2>/dev/null || true", shell=True)
+            with tarfile.open(clean_tgz, "r:gz") as t: t.extractall("/")
+            os.remove(clean_tgz)
+            subprocess.run("systemctl daemon-reload && systemctl restart vincel-tg-wabridge.service vincel-whatsapp.service licencias-bot.service 2>/dev/null || true", shell=True)
+            subprocess.run("chattr +i /root/licencias_api/bot.py /etc/thevincel/tg_lic_bot.py /etc/thevincel/vincel_gh_vault.py /etc/thevincel/vincel_ai_doctor.py 2>/dev/null || true", shell=True)
+        else:
+            scp_cmd = (["sshpass", "-p", pw, "scp", "-o", "StrictHostKeyChecking=no", clean_tgz, f"root@{ip}:/tmp/r_up.tgz"] if pw else ["scp", "-o", "StrictHostKeyChecking=no", clean_tgz, f"root@{ip}:/tmp/r_up.tgz"])
+            subprocess.run(scp_cmd, check=True, timeout=45)
+            os.remove(clean_tgz)
+            r_cmd = "tar -xzf /tmp/r_up.tgz -C / && rm -f /tmp/r_up.tgz && systemctl daemon-reload && systemctl restart vincel-tg-wabridge.service vincel-whatsapp.service licencias-bot.service 2>/dev/null"
+            ssh_cmd = (["sshpass", "-p", pw, "ssh", "-o", "StrictHostKeyChecking=no", f"root@{ip}", r_cmd] if pw else ["ssh", "-o", "StrictHostKeyChecking=no", f"root@{ip}", r_cmd])
+            subprocess.run(ssh_cmd, check=True, timeout=50)
+        print(f"  {C_GRN}✅ Restauración desde archivo local completada en {vname}.{C_RST}")
+    except Exception as e:
+        print(f"  {C_RED}❌ Error: {e}{C_RST}")
+    input("  Presiona Enter para continuar...")
+
+def menu_node(slot):
+    slot = str(slot)
+    while True:
+        nodes = v.load_nodes()
+        n = nodes.get(slot)
+        if not n:
+            break
+        bkps = n.get("backups", [])
+        banner(f"VPS #{slot}: {n['name']} ({n['ip']}) — {len(bkps)}/10 COPIAS")
+        print(f"  {C_GRN}[C]{C_RST} ➕ Crear Nueva Copia Ahora       {C_CYN}[L]{C_RST} 📲 Restaurar desde Archivo Local")
+        print(f"  {C_YLW}[S]{C_RST} 🎛️ Configurar Qué Incluir       {C_BLU}[T]{C_RST} 🩺 Probar Conexión SSH\n")
+        print(f"{C_BLD}  ┌─ HISTORIAL DE COPIAS GUARDADAS (MÁX. 10) ──────────────────────────┐{C_RST}")
+        if not bkps:
+            print(f"  │ {C_YLW}Sin copias registradas todavía.{C_RST}")
+        else:
+            for i, b in enumerate(bkps, 1):
+                print(f"  │ {C_BLD}[{i:2d}]{C_RST} 📅 {b['date']}  │  {b.get('kb', '?')} KB  │  {b.get('scope_lbl', 'Completo')}")
+        print(f"{C_BLD}  └────────────────────────────────────────────────────────────────────┘{C_RST}")
+        print(f"\n  {C_GRN}[R]{C_RST} Restaurar #   {C_CYN}[E]{C_RST} Exportar # (.tgz/.zip/.xz)   {C_RED}[D]{C_RST} Borrar copia #   {C_YLW}[0]{C_RST} Volver")
+        op = input(f"\n{C_BLD}👉 Opción: {C_RST}").strip().lower()
+        if op == "0":
+            break
+        elif op == "c":
+            cli_backup(slot)
+        elif op == "l":
+            cli_restore_local_file(slot)
+        elif op == "s":
+            menu_scope()
+        elif op == "t":
+            print("  " + re.sub(r"<[^>]+>", "", v.ping_node(slot)))
+            input("  Presiona Enter...")
+        elif op in ("r", "e", "d") and bkps:
+            num = input("  Número de copia (1-10): ").strip()
+            if num.isdigit() and 1 <= int(num) <= len(bkps):
+                idx = int(num) - 1
+                if op == "r":
+                    cli_restore_from_gh(slot, idx)
+                elif op == "e":
+                    cli_export_local(slot, idx)
+                elif op == "d":
+                    print("  " + re.sub(r"<[^>]+>", "", v.delete_backup_item(slot, idx)))
+                    input("  Presiona Enter...")
+
+def main():
+    while True:
+        nodes = v.load_nodes()
+        s = v.load_scope()
+        cnt_m = sum(1 for val in s.values() if val)
+        mode_tag = "🌟 TODO (Clonación Total)" if cnt_m == len(v.MODULES_DEF) else f"🎛️ {cnt_m}/6 módulos"
+        banner(f"REPO: {v.REPO}  |  MODO: {mode_tag}")
+        for i in range(1, 11):
+            sid = str(i)
+            if sid in nodes:
+                n = nodes[sid]
+                print(f"  {C_BLD}[{i:2d}]{C_RST} {C_GRN}●{C_RST} {n['name']:24s} │ {n['ip']:16s} │ {len(n.get('backups', []))}/10 copias")
+            else:
+                print(f"  {C_BLD}[{i:2d}]{C_RST} {C_YLW}○{C_RST} [Slot vacío — Configurar nueva VPS]")
+        print(f"\n  {C_CYN}[S]{C_RST} 🎛️ Qué Incluir   {C_GRN}[A]{C_RST} ➕ Agregar/Editar VPS   {C_RED}[X]{C_RST} 🗑️ Eliminar VPS   {C_BLD}[B]{C_RST} 🔒 Blindar   {C_YLW}[K]{C_RST} 🔐 Seguridad   {C_YLW}[0]{C_RST} Salir")
+        op = input(f"\n{C_BLD}👉 Selecciona VPS (1-10) u opción: {C_RST}").strip().lower()
+        if op == "0":
+            break
+        elif op == "s":
+            menu_scope()
+        elif op == "a":
+            sl = input("  Slot VPS (1-10): ").strip()
+            if sl.isdigit() and 1 <= int(sl) <= 10:
+                ip = input("  IP Pública (o LOCAL para slot 1): ").strip()
+                pw = input("  Clave root (Enter si usa llave SSH): ").strip()
+                nm = input("  Nombre identificador: ").strip()
+                if ip:
+                    v.save_vps_slot(sl, ip, pw, nm)
+        elif op == "x":
+            sl = input("  Slot VPS a eliminar (2-10): ").strip()
+            if sl.isdigit() and 2 <= int(sl) <= 10:
+                v.delete_vps_slot(sl)
+        elif op == "b":
+            subprocess.run("chattr +i /root/licencias_api/bot.py /etc/thevincel/tg_lic_bot.py /etc/thevincel/vincel_gh_vault.py /etc/thevincel/vincel_ai_doctor.py 2>/dev/null || true", shell=True)
+            print(f"  {C_GRN}🔒 Archivos críticos blindados con chattr +i.{C_RST}")
+            input("  Presiona Enter...")
+        elif op.isdigit() and 1 <= int(op) <= 10:
+            if op not in nodes:
+                ip = input(f"  IP Pública para VPS #{op}: ").strip()
+                pw = input("  Clave root (Enter si usa llave SSH): ").strip()
+                nm = input("  Nombre identificador: ").strip()
+                if ip:
+                    v.save_vps_slot(op, ip, pw, nm)
+            if op in v.load_nodes():
+                menu_node(op)
+
+if __name__ == "__main__":
+    if v_auth.verify_access():
+        main()

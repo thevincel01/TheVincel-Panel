@@ -1,0 +1,49 @@
+#!/usr/bin/env python3
+import os, re, subprocess
+from datetime import datetime, timedelta
+C_RST, C_CYN, C_GRN, C_RED, C_YLW, C_BLD = "\033[0m", "\033[96m", "\033[92m", "\033[91m", "\033[93m", "\033[1m"
+
+def main():
+    while True:
+        os.system("clear")
+        print(f"{C_CYN}{C_BLD}╔══════════════════════════════════════════════════════════════════════╗")
+        print(f"║        👥 GESTOR DE SUB-USUARIOS & PERMISOS SSH (TEAMACCESS)         ║")
+        print(f"╚══════════════════════════════════════════════════════════════════════╝{C_RST}\n")
+        users = subprocess.getoutput("awk -F: '$3 >= 1000 && $1 != \"nobody\" && $1 != \"ubuntu\" {print $1}' /etc/passwd").splitlines()
+        print(f"  {C_BLD}Sub-Usuarios SSH Activos ({len(users)}):{C_RST}")
+        if not users:
+            print(f"    {C_YLW}Sin sub-usuarios creados.{C_RST}")
+        else:
+            for u in users:
+                exp = subprocess.getoutput(f"chage -l {u} 2>/dev/null | grep 'Account expires' | cut -d: -f2").strip()
+                print(f"    👤 {C_GRN}{u:18s}{C_RST} │ Expira: {C_YLW}{exp}{C_RST}")
+        print(f"\n  {C_GRN}[1]{C_RST} ➕ Crear Sub-Usuario SSH con Expiración por Días")
+        print(f"  {C_RED}[2]{C_RST} 🗑️ Revocar y Eliminar Sub-Usuario")
+        print(f"  {C_CYN}[0]{C_RST} 🔙 Volver\n")
+        op = input(f"{C_BLD}👉 Opción: {C_RST}").strip()
+        if op == "0":
+            break
+        elif op == "1":
+            u = input("  Nombre de usuario (solo minúsculas/números): ").strip().lower()
+            pw = input("  Contraseña: ").strip()
+            days = input("  Días de vigencia (ej. 7, 30, 0=sin vencimiento): ").strip()
+            if not re.match(r"^[a-z0-9_]{3,20}$", u) or len(pw) < 4:
+                print(f"  {C_RED}⚠️ Usuario o clave inválidos.{C_RST}")
+                input("  Enter...")
+                continue
+            exp_flag = ""
+            if days.isdigit() and int(days) > 0:
+                exp_date = (datetime.now() + timedelta(days=int(days))).strftime("%Y-%m-%d")
+                exp_flag = f"-e {exp_date}"
+            subprocess.run(f"useradd -m -s /bin/bash {exp_flag} {u} && echo '{u}:{pw}' | chpasswd", shell=True)
+            print(f"  {C_GRN}✅ Usuario '{u}' creado exitosamente.{C_RST}")
+            input("  Enter...")
+        elif op == "2":
+            u = input("  Usuario exacto a eliminar: ").strip()
+            if u in users:
+                subprocess.run(f"pkill -u {u} 2>/dev/null || true; userdel -r {u} 2>/dev/null || true", shell=True)
+                print(f"  {C_RED}🚫 Usuario '{u}' revocado y eliminado.{C_RST}")
+            input("  Enter...")
+
+if __name__ == "__main__":
+    main()

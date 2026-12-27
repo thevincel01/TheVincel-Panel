@@ -1,0 +1,67 @@
+#!/usr/bin/env python3
+import os, json, base64, shutil, tarfile, urllib.request, subprocess, importlib.machinery, importlib.util
+
+ld = importlib.machinery.SourceFileLoader("vt", "/usr/local/bin/vincel-theme")
+vt = importlib.util.module_from_spec(importlib.util.spec_from_loader("vt", ld))
+ld.exec_module(vt)
+
+C_RST, C_CYN, C_GRN, C_RED, C_YLW, C_BLD = "\033[0m", "\033[38;5;51m", "\033[38;5;46m", "\033[38;5;196m", "\033[38;5;226m", "\033[1m"
+
+def full_clean_reinstall(skip_confirm=False):
+    os.system("clear")
+    print(f"{C_RED}{C_BLD}╔══════════════════════════════════════════════════════════════════════╗")
+    print(f"║     🧹 RESTABLECIMIENTO LIMPIO TOTAL — INSTALACIÓN DE FÁBRICA        ║")
+    print(f"╚══════════════════════════════════════════════════════════════════════╝{C_RST}\n")
+    print(f"  {C_YLW}Esta acción dejará el ecosistema TheVincel 100% limpio como en una VPS nueva:{C_RST}")
+    print(f"   • Detiene y limpia servicios antiguos de WhatsApp, Telegram y Watchdog.")
+    print(f"   • Elimina configuraciones viejas, sesiones residuales y archivos temporales.")
+    print(f"   • Descarga e instala desde cero la última versión limpia (v22.2).\n")
+
+    if not skip_confirm:
+        ans = input(f"  {C_RED}{C_BLD}Escribe LIMPIAR para confirmar (o Enter para cancelar): {C_RST}").strip()
+        if ans != "LIMPIAR":
+            print(f"\n  {C_YLW}Operación cancelada.{C_RST}")
+            return
+
+    # 1. Guardar temporalmente el token GH_TOKEN si ya existía para no pedirlo de nuevo
+    saved_tok = os.environ.get("GH_TOKEN", "")
+    if not saved_tok and os.path.exists("/etc/thevincel/tg_bot.env"):
+        for l in open("/etc/thevincel/tg_bot.env", encoding="utf-8", errors="ignore"):
+            if l.startswith("GH_TOKEN="):
+                saved_tok = l.split("=", 1)[1].strip().strip('"').strip("'")
+
+    # 2. Purga completa y reconstrucción virgen
+    purge_cmd = (
+        "chattr -R -i /etc/thevincel /usr/local/bin/vincel* /root/licencias_api 2>/dev/null || true; "
+        "systemctl stop vincel-whatsapp.service vincel-tg-wabridge.service licencias-bot.service vincel-watchdog.service vincel-proxy.service 2>/dev/null || true; "
+        "systemctl disable vincel-whatsapp.service vincel-tg-wabridge.service licencias-bot.service vincel-watchdog.service vincel-proxy.service 2>/dev/null || true; "
+        "rm -rf /etc/thevincel/* /root/licencias_api/* /tmp/vincel_* /tmp/cli_* /tmp/up_* /var/spool/vincel_wa_outbox/* 2>/dev/null || true; "
+        "mkdir -p /etc/thevincel /root/licencias_api /root/vault_exports /var/spool/vincel_wa_outbox; "
+        "chmod 700 /etc/thevincel"
+    )
+    print()
+    vt.run_with_slide(purge_cmd, "Purgando residuos y restableciendo VPS limpia")
+
+    if not saved_tok:
+        saved_tok = input(f"\n  {C_CYN}🔑 Pega tu Token GitHub (ghp_...) para descargar la base limpia: {C_RST}").strip()
+
+    if saved_tok:
+        open("/etc/thevincel/tg_bot.env", "w").write(f'GH_TOKEN="{saved_tok}"\n')
+        os.chmod("/etc/thevincel/tg_bot.env", 0o600)
+        dl_cmd = (
+            f"python3 -c 'import urllib.request,json,base64,tarfile,os; "
+            f"h={{\"Authorization\":\"token {saved_tok}\",\"User-Agent\":\"Vincel-Clean\"}}; "
+            f"d=json.loads(urllib.request.urlopen(urllib.request.Request(\"https://\"+\"https://github.com\",headers=h),timeout=45).read()); "
+            f"open(\"/tmp/clean_base.tgz\",\"wb\").write(base64.b64decode(d[\"content\"])); "
+            f"tarfile.open(\"/tmp/clean_base.tgz\").extractall(\"/\"); os.remove(\"/tmp/clean_base.tgz\")'"
+        )
+        vt.run_with_slide(dl_cmd, "Instalando base limpia desde GitHub (v22.2)")
+        subprocess.run("chmod +x /usr/local/bin/vincel*; chattr -i /usr/bin/vincel /bin/vincel /usr/local/bin/vincel 2>/dev/null || true; ln -sf /usr/local/bin/vincel /usr/bin/vincel; ln -sf /usr/local/bin/vincel /bin/vincel", shell=True)
+        vt.apply_theme("1")
+        print(f"\n  {C_GRN}{C_BLD}✅ ¡RESTABLECIMIENTO LIMPIO COMPLETADO AL 100%!{C_RST}")
+        sel = input(f"\n  {C_CYN}¿Deseas abrir ahora el Selector Modular para elegir tus botones? [S/n]: {C_RST}").strip().lower()
+        if sel != "n":
+            subprocess.run(["python3", "-W", "ignore", "/usr/local/bin/vincel-modular"])
+
+if __name__ == "__main__":
+    full_clean_reinstall("--force" in os.sys.argv)

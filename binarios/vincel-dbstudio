@@ -1,0 +1,53 @@
+#!/usr/bin/env python3
+import os, glob, sqlite3, subprocess
+from datetime import datetime
+C_RST, C_CYN, C_GRN, C_RED, C_YLW, C_BLD = "\033[0m", "\033[96m", "\033[92m", "\033[91m", "\033[93m", "\033[1m"
+
+def main():
+    while True:
+        os.system("clear")
+        print(f"{C_CYN}{C_BLD}╔══════════════════════════════════════════════════════════════════════╗")
+        print(f"║           🗄️  GESTOR VISUAL DE BASES DE DATOS (DB STUDIO)            ║")
+        print(f"╚══════════════════════════════════════════════════════════════════════╝{C_RST}\n")
+        my_ok = subprocess.getoutput("which mysql").strip()
+        pg_ok = subprocess.getoutput("which psql").strip()
+        sq_dbs = glob.glob("/etc/thevincel/*.db") + glob.glob("/root/**/*.db", recursive=True)
+        print(f"  ● MySQL/MariaDB: {(C_GRN + 'ACTIVO') if my_ok else (C_YLW + 'No inst.')}{C_RST}  │  PostgreSQL: {(C_GRN + 'ACTIVO') if pg_ok else (C_YLW + 'No inst.')}{C_RST}  │  SQLite: {C_CYN}{len(sq_dbs)} archivos{C_RST}\n")
+        print(f"  {C_GRN}[1]{C_RST} 🔍 Inspeccionar Base de Datos SQLite (.db)")
+        print(f"  {C_CYN}[2]{C_RST} 💾 Exportar Respaldo Completo MySQL/MariaDB (.sql.gz)")
+        print(f"  {C_YLW}[3]{C_RST} 💾 Exportar Respaldo Completo PostgreSQL (.sql.gz)")
+        print(f"  {C_RED}[0]{C_RST} 🔙 Volver\n")
+        op = input(f"{C_BLD}👉 Opción: {C_RST}").strip()
+        if op == "0":
+            break
+        elif op == "1":
+            for i, f in enumerate(sq_dbs[:10], 1):
+                print(f"    [{i}] {f}")
+            path = input("  Ruta o número de archivo .db: ").strip()
+            if path.isdigit() and 1 <= int(path) <= len(sq_dbs):
+                path = sq_dbs[int(path) - 1]
+            if os.path.exists(path):
+                con = sqlite3.connect(path)
+                tbls = [r[0] for r in con.execute("SELECT name FROM sqlite_master WHERE type='table'").fetchall()]
+                print(f"\n  {C_GRN}Tablas en {os.path.basename(path)}:{C_RST} {', '.join(tbls) or 'Vacía'}")
+                q = input("  Consulta SQL rápida (Enter para omitir): ").strip()
+                if q:
+                    for row in con.execute(q).fetchall()[:20]:
+                        print("   ", row)
+                con.close()
+            input("\n  Enter...")
+        elif op == "2" and my_ok:
+            out = f"/root/vault_exports/mysql_all_{datetime.now().strftime('%Y%m%d_%H%M')}.sql.gz"
+            os.makedirs("/root/vault_exports", exist_ok=True)
+            subprocess.run(f"mysqldump --all-databases | gzip > '{out}'", shell=True)
+            print(f"  {C_GRN}✅ Backup MySQL guardado en: {out}{C_RST}")
+            input("  Enter...")
+        elif op == "3" and pg_ok:
+            out = f"/root/vault_exports/pg_all_{datetime.now().strftime('%Y%m%d_%H%M')}.sql.gz"
+            os.makedirs("/root/vault_exports", exist_ok=True)
+            subprocess.run(f"su - postgres -c 'pg_dumpall' | gzip > '{out}'", shell=True)
+            print(f"  {C_GRN}✅ Backup PostgreSQL guardado en: {out}{C_RST}")
+            input("  Enter...")
+
+if __name__ == "__main__":
+    main()

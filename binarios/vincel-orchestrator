@@ -1,0 +1,114 @@
+#!/usr/bin/env python3
+import os, sys, time, subprocess
+from concurrent.futures import ThreadPoolExecutor, as_completed
+
+sys.path.insert(0, "/etc/thevincel")
+import vincel_gh_vault as v
+
+C_RST, C_CYN, C_GRN, C_RED, C_YLW, C_BLU, C_BLD = "\033[0m", "\033[96m", "\033[92m", "\033[91m", "\033[93m", "\033[94m", "\033[1m"
+
+def banner(sub=""):
+    os.system("clear")
+    print(f"{C_CYN}{C_BLD}╔══════════════════════════════════════════════════════════════════════╗")
+    print(f"║      ⚡ THEVINCEL ORQUESTADOR MULTI-VPS EN VIVO (10 SERVIDORES)       ║")
+    print(f"╚══════════════════════════════════════════════════════════════════════╝{C_RST}")
+    if sub:
+        print(f"  {C_YLW}▶ {sub}{C_RST}\n")
+
+def run_on_node(slot, node, remote_cmd, timeout=18):
+    ip, pw, name = node.get("ip", ""), node.get("pass", ""), node.get("name", f"VPS {slot}")
+    t0 = time.time()
+    try:
+        if str(slot) == "1" or ip == "LOCAL":
+            r = subprocess.run(remote_cmd, shell=True, capture_output=True, text=True, timeout=timeout)
+        else:
+            ssh_base = ["sshpass", "-p", pw, "ssh"] if pw else ["ssh"]
+            cmd = ssh_base + ["-o", "StrictHostKeyChecking=no", "-o", "ConnectTimeout=8", f"root@{ip}", remote_cmd]
+            r = subprocess.run(cmd, capture_output=True, text=True, timeout=timeout)
+        ms = int((time.time() - t0) * 1000)
+        return str(slot), name, ip, (r.returncode == 0), ms, (r.stdout or r.stderr or "").strip()
+    except Exception as e:
+        return str(slot), name, ip, False, int((time.time() - t0) * 1000), str(e)
+
+def parse_targets(nodes):
+    raw = input(f"  {C_BLD}Nodos objetivo [Enter = TODOS | ej: 1,2,3]: {C_RST}").strip()
+    if not raw:
+        return list(nodes.keys())
+    res = [p.strip() for p in raw.split(",") if p.strip() in nodes]
+    return res or list(nodes.keys())
+
+def telemetry_live():
+    nodes = v.load_nodes()
+    banner("TELEMETRÍA EN VIVO (CONSULTANDO NODOS EN PARALELO...)")
+    probe = "RAM=$(free -m | awk '/Mem:/ {printf \"%s/%sMB (%.0f%%)\", $3, $2, $3*100/$2}'); DISK=$(df -h / | awk 'NR==2 {print $3\"/\"$2\" (\"$5\")\"}'); UP=$(uptime -p | sed 's/up //'); echo \"$RAM | $DISK | $UP\""
+    results = []
+    with ThreadPoolExecutor(max_workers=10) as ex:
+        for f in as_completed([ex.submit(run_on_node, s, n, probe, 12) for s, n in nodes.items()]):
+            results.append(f.result())
+    results.sort(key=lambda x: int(x[0]))
+    banner(f"TELEMETRÍA EN VIVO — {len(results)} SERVIDORES")
+    for slot, name, ip, ok, ms, out in results:
+        st = f"{C_GRN}[{ms}ms]{C_RST}" if ok else f"{C_RED}[OFFLINE]{C_RST}"
+        info = out.splitlines()[-1] if (ok and out) else f"{C_RED}Sin respuesta SSH{C_RST}"
+        print(f"  {C_BLD}#{slot:2s}{C_RST} {name:18s} ({ip:15s}) {st} -> {info}")
+    input(f"\n  {C_CYN}Presiona Enter para continuar...{C_RST}")
+
+def broadcast_command(cmd_to_run, title):
+    nodes = v.load_nodes()
+    targets = parse_targets(nodes)
+    banner(f"{title} ({len(targets)} NODOS)")
+    results = []
+    with ThreadPoolExecutor(max_workers=10) as ex:
+        for f in as_completed([ex.submit(run_on_node, s, nodes[s], cmd_to_run, 25) for s in targets]):
+            results.append(f.result())
+    results.sort(key=lambda x: int(x[0]))
+    for slot, name, ip, ok, ms, out in results:
+        badge = f"{C_GRN}[OK - {ms}ms]{C_RST}" if ok else f"{C_RED}[ERR - {ms}ms]{C_RST}"
+        print(f"  {C_BLD}▶ VPS #{slot} ({name} - {ip}){C_RST} {badge}")
+        for line in (out or "(Sin salida)").splitlines()[:5]:
+            print(f"     {C_YLW}│{C_RST} {line[:78]}")
+    input(f"\n  {C_CYN}Presiona Enter para continuar...{C_RST}")
+
+def interactive_ssh():
+    nodes = v.load_nodes()
+    slot = input(f"  {C_BLD}Número de VPS para SSH directo (2-10): {C_RST}").strip()
+    n = nodes.get(slot)
+    if not n or slot == "1" or n.get("ip") == "LOCAL":
+        print(f"  {C_YLW}⚠️ Elige un nodo remoto válido (2-10).{C_RST}")
+        input("  Enter...")
+        return
+    ip, pw = n.get("ip", ""), n.get("pass", "")
+    subprocess.run((["sshpass", "-p", pw, "ssh", "-o", "StrictHostKeyChecking=no", f"root@{ip}"] if pw else ["ssh", "-o", "StrictHostKeyChecking=no", f"root@{ip}"]))
+
+def main():
+    while True:
+        nodes = v.load_nodes()
+        banner(f"RED ACTIVA: {len(nodes)} / 10 SERVIDORES REGISTRADOS")
+        for i in range(1, 11):
+            s = str(i)
+            if s in nodes:
+                print(f"  {C_GRN}●{C_RST} {C_BLD}VPS #{i:2d}{C_RST} — {nodes[s]['name']:22s} ({nodes[s]['ip']})")
+        print(f"\n  {C_GRN}[1]{C_RST} 📊 Telemetría en Vivo (RAM / Disco / Uptime / Latencia)")
+        print(f"  {C_CYN}[2]{C_RST} 🔄 Reiniciar WhatsApp y Bot en Todos los Nodos")
+        print(f"  {C_YLW}[3]{C_RST} 🧹 Limpiar Caché /tmp y Logs en Todos los Nodos")
+        print(f"  {C_BLU}[4]{C_RST} 💻 Ejecutar Comando Bash Personalizado en Paralelo")
+        print(f"  {C_BLD}[5]{C_RST} 🔌 Abrir Terminal SSH Directa a un Nodo")
+        print(f"  {C_RED}[0]{C_RST} 🔙 Volver\n")
+        op = input(f"{C_BLD}👉 Opción: {C_RST}").strip()
+        if op == "0":
+            break
+        elif op == "1":
+            telemetry_live()
+        elif op == "2":
+            broadcast_command("systemctl restart vincel-whatsapp.service vincel-tg-wabridge.service licencias-bot.service 2>/dev/null; echo 'Servicios reiniciados'", "REINICIO MASIVO")
+        elif op == "3":
+            broadcast_command("journalctl --vacuum-time=2d >/dev/null 2>&1; rm -rf /tmp/*.tgz /tmp/cli_* /tmp/up_* 2>/dev/null; df -h / | awk 'NR==2 {print \"Libre: \"$4\" (\"$5\" usado)\"}'", "LIMPIEZA EN FLOTA")
+        elif op == "4":
+            custom = input(f"\n  {C_BLD}💻 Comando Bash: {C_RST}").strip()
+            if custom:
+                broadcast_command(custom, "EJECUCIÓN SIMULTÁNEA")
+        elif op == "5":
+            interactive_ssh()
+
+if __name__ == "__main__":
+    main()

@@ -1,0 +1,145 @@
+#!/usr/bin/env python3
+import os, re, sys, getpass, subprocess
+
+sys.path.insert(0, "/etc/thevincel")
+try:
+    import vincel_gh_vault as v
+except Exception:
+    v = None
+
+C_RST, C_CYN, C_GRN, C_RED, C_YLW, C_BLD = "\033[0m", "\033[96m", "\033[92m", "\033[91m", "\033[93m", "\033[1m"
+
+ENABLE_OCI_BASH = r"""
+set -e
+# 1. Neutralizar overrides de Cloud-Init en sshd_config.d
+mkdir -p /etc/ssh/sshd_config.d
+for f in /etc/ssh/sshd_config.d/*.conf; do
+    [ -f "$f" ] && sed -i 's/^\s*PasswordAuthentication\s\+no/PasswordAuthentication yes/gi; s/^\s*PermitRootLogin\s\+.*/PermitRootLogin yes/gi; s/^\s*KbdInteractiveAuthentication\s\+no/KbdInteractiveAuthentication yes/gi' "$f"
+done
+
+# 2. Aplicar configuracion maestra prioritaria
+cat << 'EOCFG' > /etc/ssh/sshd_config.d/01-vincel-root-pass.conf
+PermitRootLogin yes
+PasswordAuthentication yes
+PubkeyAuthentication yes
+KbdInteractiveAuthentication yes
+ChallengeResponseAuthentication yes
+UsePAM yes
+EOCFG
+
+# 3. Asegurar parametros en /etc/ssh/sshd_config principal
+sed -i 's/^\s*#\?\s*PermitRootLogin\s\+.*/PermitRootLogin yes/gi' /etc/ssh/sshd_config
+sed -i 's/^\s*#\?\s*PasswordAuthentication\s\+.*/PasswordAuthentication yes/gi' /etc/ssh/sshd_config
+sed -i 's/^\s*#\?\s*KbdInteractiveAuthentication\s\+.*/KbdInteractiveAuthentication yes/gi' /etc/ssh/sshd_config
+
+# 4. Quitar bloqueo "Please login as the user ubuntu" en /root/.ssh/authorized_keys
+if [ -f /root/.ssh/authorized_keys ]; then
+    sed -i 's/^no-port-forwarding.*echo "Please login as the user[^"]*"[^s]*ssh-/ssh-/g' /root/.ssh/authorized_keys
+fi
+
+# 5. Validar sintaxis antes de recargar SSH (cero riesgo de corte)
+sshd -t
+systemctl reload sshd 2>/dev/null || systemctl reload ssh 2>/dev/null || systemctl restart sshd 2>/dev/null || systemctl restart ssh
+"""
+
+def check_status():
+    eff = subprocess.getoutput("sshd -T 2>/dev/null | grep -E '^(passwordauthentication|permitrootlogin) '").splitlines()
+    if not eff:
+        return f"{C_YLW}No detectado{C_RST}"
+    parts = []
+    for l in eff:
+        k, val = l.split()
+        col = C_GRN if val == "yes" else C_RED
+        parts.append(f"{k}: {col}{val.upper()}{C_RST}")
+    return "  │  ".join(parts)
+
+def ask_new_password(target_label):
+    print(f"\n  {C_CYN}🔐 Configurando contraseña root para: {C_BLD}{target_label}{C_RST}")
+    while True:
+        p1 = getpass.getpass(f"  {C_BLD}🔑 Escribe la nueva contraseña: {C_RST}").strip()
+        if len(p1) < 6:
+            print(f"  {C_RED}⚠️ Usa al menos 6 caracteres para mayor seguridad.{C_RST}")
+            continue
+        p2 = getpass.getpass(f"  {C_BLD}🔑 Confirma la nueva contraseña: {C_RST}").strip()
+        if p1 != p2:
+            print(f"  {C_RED}❌ Las contraseñas no coinciden. Intenta de nuevo.{C_RST}\n")
+            continue
+        return p1
+
+def apply_local(new_pwd=None):
+    print(f"\n  {C_CYN}⏳ Eliminando bloqueos de Cloud-Init y validando sshd -t...{C_RST}")
+    r = subprocess.run(["bash", "-c", ENABLE_OCI_BASH], capture_output=True, text=True)
+    if r.returncode != 0:
+        print(f"  {C_RED}❌ Error en validación SSH:{C_RST}\n{r.stderr}")
+        return False
+    if new_pwd:
+        p = subprocess.run(["chpasswd"], input=f"root:{new_pwd}\n", text=True, capture_output=True)
+        if p.returncode != 0:
+            print(f"  {C_RED}❌ Error cambiando contraseña: {p.stderr}{C_RST}")
+            return False
+        subprocess.run(["passwd", "-u", "root"], stdout=subprocess.DEVNULL, stderr=subprocess.DEVNULL)
+    print(f"  {C_GRN}✅ ¡Listo! Acceso SSH por contraseña y root activos sin errores.{C_RST}")
+    return True
+
+def apply_remote_node():
+    if not v:
+        print(f"  {C_YLW}⚠️ Módulo de bóveda no disponible.{C_RST}")
+        return
+    nodes = v.load_nodes()
+    print(f"\n  {C_BLD}Servidores registrados en tu Bóveda:{C_RST}")
+    for k, n in nodes.items():
+        if k != "1":
+            print(f"    [{k}] {n['name']} ({n['ip']})")
+    slot = input(f"\n  {C_BLD}Elige el número de VPS remota (2-10): {C_RST}").strip()
+    node = nodes.get(slot)
+    if not node or slot == "1":
+        return
+    ip, old_pw = node.get("ip", ""), node.get("pass", "")
+    new_pwd = ask_new_password(f"{node['name']} ({ip})")
+    remote_script = ENABLE_OCI_BASH + f"\necho 'root:{new_pwd}' | chpasswd && passwd -u root >/dev/null 2>&1 || true\n"
+    ssh_cmd = (["sshpass", "-p", old_pw, "ssh"] if old_pw else ["ssh"]) + ["-o", "StrictHostKeyChecking=no", "-o", "ConnectTimeout=10", f"root@{ip}", "bash -s"]
+    print(f"  {C_CYN}⏳ Aplicando desbloqueo Oracle Cloud y nueva clave en {ip}...{C_RST}")
+    r = subprocess.run(ssh_cmd, input=remote_script, text=True, capture_output=True)
+    if r.returncode == 0:
+        node["pass"] = new_pwd
+        v.save_nodes(nodes)
+        print(f"  {C_GRN}✅ Contraseña actualizada en {node['name']} ({ip}) y sincronizada en tu Bóveda.{C_RST}")
+    else:
+        print(f"  {C_RED}❌ Error conectando a {ip}:{C_RST}\n{r.stderr}")
+
+def main():
+    while True:
+        os.system("clear")
+        pub_ip = subprocess.getoutput("curl -s4 --max-time 3 ifconfig.me").strip() or "Local"
+        print(f"{C_CYN}{C_BLD}╔══════════════════════════════════════════════════════════════════════╗")
+        print(f"║     🔑 GESTOR DE CONTRASEÑAS & ACCESO ROOT ORACLE CLOUD (OCI)        ║")
+        print(f"╚══════════════════════════════════════════════════════════════════════╝{C_RST}\n")
+        print(f"  🌐 IP Servidor Actual: {C_GRN}{pub_ip}{C_RST}")
+        print(f"  🛡️  Estado Real SSHD:   {check_status()}\n")
+        print(f"  {C_GRN}[1]{C_RST} ⚡ Activar Acceso por Contraseña + Crear/Cambiar Clave Root (Esta VPS)")
+        print(f"  {C_CYN}[2]{C_RST} 🔑 Cambiar Solo la Contraseña Root Actual (Esta VPS)")
+        print(f"  {C_YLW}[3]{C_RST} 🚀 Activar/Cambiar Contraseña en Otra VPS de tu Bóveda (Nodos 2-10)")
+        print(f"  {C_BLD}[4]{C_RST} 🔍 Verificar Configuración Efectiva (sshd -T)")
+        print(f"  {C_RED}[0]{C_RST} 🔙 Volver al Menú Principal\n")
+
+        op = input(f"{C_BLD}👉 Elige una opción: {C_RST}").strip()
+        if op == "0":
+            break
+        elif op == "1":
+            pwd = ask_new_password(f"Esta VPS ({pub_ip})")
+            apply_local(pwd)
+            input("\n  Presiona Enter para continuar...")
+        elif op == "2":
+            pwd = ask_new_password(f"Esta VPS ({pub_ip})")
+            p = subprocess.run(["chpasswd"], input=f"root:{pwd}\n", text=True, capture_output=True)
+            print(f"  {C_GRN}✅ Contraseña root actualizada.{C_RST}" if p.returncode == 0 else f"  {C_RED}❌ {p.stderr}{C_RST}")
+            input("\n  Presiona Enter para continuar...")
+        elif op == "3":
+            apply_remote_node()
+            input("\n  Presiona Enter para continuar...")
+        elif op == "4":
+            print("\n" + subprocess.getoutput("sshd -T 2>/dev/null | grep -E '^(port|permitrootlogin|passwordauthentication|pubkeyauthentication|usepam) '"))
+            input("\n  Presiona Enter para continuar...")
+
+if __name__ == "__main__":
+    main()

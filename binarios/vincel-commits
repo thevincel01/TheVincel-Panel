@@ -1,0 +1,113 @@
+#!/usr/bin/env python3
+import os, glob, json, base64, tarfile, urllib.request, subprocess
+from datetime import datetime
+
+C_RST, C_CYN, C_GRN, C_RED, C_YLW, C_BLD = "\033[0m", "\033[96m", "\033[92m", "\033[91m", "\033[93m", "\033[1m"
+ENV_F = "/etc/thevincel/tg_bot.env"
+REPO = "thevincel01/TheVincel-Panel"
+
+def get_tok():
+    if os.path.exists(ENV_F):
+        for l in open(ENV_F, encoding="utf-8", errors="ignore"):
+            if l.startswith("GH_TOKEN="):
+                return l.split("=", 1)[1].strip().strip('"').strip("'")
+    return ""
+
+def gh_api(endpoint, method="GET", payload=None):
+    tok = get_tok()
+    host = "api." + "github.com"
+    url = f"https://{host}/repos/{REPO}/{endpoint}"
+    h = {"Authorization": f"token {tok}", "Accept": "application/vnd.github.v3+json", "User-Agent": "Vincel-TimeMachine", "Content-Type": "application/json"}
+    data = json.dumps(payload).encode("utf-8") if payload else None
+    with urllib.request.urlopen(urllib.request.Request(url, data=data, headers=h, method=method), timeout=35) as r:
+        return json.loads(r.read().decode("utf-8"))
+
+def list_commits(limit=15):
+    return gh_api(f"commits?per_page={limit}")
+
+def restore_file_from_commit(c_sha, remote_path, local_dest=None):
+    info = gh_api(f"contents/{remote_path}?ref={c_sha}")
+    raw = base64.b64decode(info["content"])
+    if local_dest:
+        os.makedirs(os.path.dirname(local_dest), exist_ok=True)
+        open(local_dest, "wb").write(raw)
+    cur = gh_api(f"contents/{remote_path}")
+    pl = {"message": f"Restaurar {remote_path} desde commit {c_sha[:7]}", "content": base64.b64encode(raw).decode(), "sha": cur.get("sha", "")}
+    res = gh_api(f"contents/{remote_path}", "PUT", pl)
+    return res.get("content", {}).get("sha", "")[:10]
+
+def restore_suite_from_commit(c_sha):
+    info = gh_api(f"contents/sync_v218.tar.gz?ref={c_sha}")
+    raw = base64.b64decode(info["content"])
+    pkg = "/tmp/tm_restore.tar.gz"
+    open(pkg, "wb").write(raw)
+    subprocess.run("chattr -i /usr/local/bin/vincel /root/licencias_api/bot.py /etc/thevincel/*.py 2>/dev/null || true", shell=True)
+    with tarfile.open(pkg, "r:gz") as t:
+        t.extractall("/")
+    os.remove(pkg)
+    subprocess.run("chmod +x /usr/local/bin/vincel* && chattr +i /usr/local/bin/vincel 2>/dev/null || true", shell=True)
+
+def create_commit_snapshot(note):
+    files = sorted(set(glob.glob("/usr/local/bin/vincel*") + glob.glob("/etc/thevincel/*.py") + ["/root/licencias_api/bot.py", "/etc/thevincel/whatsapp_bot/index.js"]))
+    pkg = "/tmp/tm_snap.tar.gz"
+    with tarfile.open(pkg, "w:gz") as t:
+        for f in files:
+            if os.path.isfile(f):
+                t.add(f)
+    cur = gh_api("contents/sync_v218.tar.gz")
+    ts = datetime.now().strftime("%d/%m/%Y %H:%M")
+    pl = {"message": f"{note} [{ts}]", "content": base64.b64encode(open(pkg, "rb").read()).decode(), "sha": cur.get("sha", "")}
+    res = gh_api("contents/sync_v218.tar.gz", "PUT", pl)
+    os.remove(pkg)
+    return res.get("content", {}).get("sha", "")[:10]
+
+def main():
+    while True:
+        os.system("clear")
+        print(f"{C_CYN}{C_BLD}╔══════════════════════════════════════════════════════════════════════╗")
+        print(f"║      🕰️  MÁQUINA DEL TIEMPO GITHUB & RESTAURADOR DE COMMITS PRO      ║")
+        print(f"╚══════════════════════════════════════════════════════════════════════╝{C_RST}\n")
+        try:
+            commits = list_commits(15)
+        except Exception as e:
+            print(f"  {C_RED}❌ Error conectando a GitHub: {e}{C_RST}")
+            input("  Enter...")
+            break
+        for idx, c in enumerate(commits, 1):
+            sha = c["sha"][:7]
+            dt = c["commit"]["author"]["date"][:16].replace("T", " ")
+            msg = c["commit"]["message"].splitlines()[0][:45]
+            print(f"  {C_BLD}[{idx:2d}]{C_RST} {C_YLW}{sha}{C_RST} │ {C_CYN}{dt}{C_RST} │ {msg}")
+        print(f"\n  {C_GRN}[1]{C_RST} 📄 Restaurar README.md desde Commit #")
+        print(f"  {C_CYN}[2]{C_RST} 📦 Restaurar Suite Completa desde Commit #")
+        print(f"  {C_YLW}[3]{C_RST} 🔍 Restaurar Archivo Específico desde Commit #")
+        print(f"  {C_BLD}[4]{C_RST} 📸 Crear Nuevo Punto de Guardado (Commit Now)")
+        print(f"  {C_RED}[0]{C_RST} 🔙 Volver\n")
+        op = input(f"{C_BLD}👉 Opción: {C_RST}").strip()
+        if op == "0":
+            break
+        elif op in ("1", "2", "3"):
+            sel = input(f"  Número de Commit (1-{len(commits)}): ").strip()
+            if not (sel.isdigit() and 1 <= int(sel) <= len(commits)):
+                continue
+            tsha = commits[int(sel) - 1]["sha"]
+            if op == "1":
+                ns = restore_file_from_commit(tsha, "README.md")
+                print(f"  {C_GRN}✅ README.md restaurado desde {tsha[:7]} (SHA: {ns}).{C_RST}")
+            elif op == "2":
+                restore_suite_from_commit(tsha)
+                print(f"  {C_GRN}✅ Suite completa restaurada desde {tsha[:7]}.{C_RST}")
+            elif op == "3":
+                rp = input("  Ruta en GitHub (ej. README.md): ").strip()
+                if rp:
+                    ns = restore_file_from_commit(tsha, rp)
+                    print(f"  {C_GRN}✅ {rp} restaurado (SHA: {ns}).{C_RST}")
+            input("  Enter...")
+        elif op == "4":
+            nt = input("  Descripción del punto de guardado: ").strip() or "Snapshot manual"
+            ns = create_commit_snapshot(nt)
+            print(f"  {C_GRN}✅ Commit creado (SHA: {ns}).{C_RST}")
+            input("  Enter...")
+
+if __name__ == "__main__":
+    main()

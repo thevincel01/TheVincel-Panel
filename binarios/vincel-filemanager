@@ -1,0 +1,83 @@
+import shutil
+#!/usr/bin/env python3
+import os, subprocess
+C_RST, C_CYN, C_GRN, C_RED, C_YLW, C_BLD = "\033[0m", "\033[96m", "\033[92m", "\033[91m", "\033[93m", "\033[1m"
+ENV_F = "/root/licencias_api/bot.py", "/etc/thevincel/tg_bot.env"
+
+def send_file_tg(filepath):
+    if not os.path.exists(ENV_F):
+        return False
+    d = dict(l.strip().split("=", 1) for l in open(ENV_F) if "=" in l and not l.startswith("#"))
+    tok = (d.get("BOT_TOKEN") or d.get("LIC_BOT_TOKEN") or "").strip('"').strip("'")
+    cid = (d.get("ADMIN_ID") or d.get("CHAT_ID") or "").strip('"').strip("'")
+    if not tok or not cid:
+        return False
+    u = "https://api." + "telegram" + f".org/bot{tok}/sendDocument"
+    sz_mb = os.path.getsize(filepath) / (1024 * 1024)
+    if sz_mb <= 48.0:
+        r = subprocess.run(["curl", "-#", "-f", "-F", f"chat_id={cid}", "-F", f"document=@{filepath}", u], stdout=subprocess.PIPE, text=True)
+        return '"ok":true' in r.stdout
+    print(f"  {C_YLW}[📦] Archivo de {sz_mb:.1f} MB (>48 MB). Dividiendo en partes de 19 MB...{C_RST}")
+    pdir = "/tmp/vincel_fm_parts"
+    shutil.rmtree(pdir, ignore_errors=True)
+    os.makedirs(pdir, exist_ok=True)
+    bname = os.path.basename(filepath)
+    subprocess.run(["split", "-b", "19M", "-d", "-a", "2", filepath, f"{pdir}/{bname}.part"], check=True)
+    parts = sorted(os.listdir(pdir))
+    all_ok = True
+    for idx, pt in enumerate(parts, 1):
+        print(f"  {C_CYN}[📤 {idx}/{len(parts)}]{C_RST} Enviando {pt} a Telegram...")
+        r = subprocess.run(["curl", "-#", "-f", "-F", f"chat_id={cid}", "-F", f"document=@{os.path.join(pdir, pt)}", u], stdout=subprocess.PIPE, text=True)
+        if '"ok":true' not in r.stdout:
+            all_ok = False
+    shutil.rmtree(pdir, ignore_errors=True)
+    return all_ok
+
+def main():
+    cur_dir = "/etc/thevincel"
+    while True:
+        os.system("clear")
+        entries = sorted(os.listdir(cur_dir)) if os.path.exists(cur_dir) else []
+        print(f"{C_CYN}{C_BLD}╔══════════════════════════════════════════════════════════════════════╗")
+        print(f"║        📂 EXPLORADOR DE ARCHIVOS & ENVÍO A TELEGRAM (MANAGER)        ║")
+        print(f"╚══════════════════════════════════════════════════════════════════════╝{C_RST}\n")
+        print(f"  📁 Ruta actual: {C_GRN}{cur_dir}{C_RST}\n")
+        for i, name in enumerate(entries[:25], 1):
+            full = os.path.join(cur_dir, name)
+            if os.path.isdir(full):
+                print(f"  {C_BLD}[{i:2d}]{C_RST} 📁 {C_CYN}{name}/{C_RST}")
+            else:
+                kb = round(os.path.getsize(full) / 1024, 1)
+                print(f"  {C_BLD}[{i:2d}]{C_RST} 📄 {name:34s} ({kb} KB)")
+        print(f"\n  {C_YLW}[..]{C_RST} Subir nivel   {C_GRN}[G]{C_RST} Ir a ruta   {C_CYN}[T]{C_RST} Enviar archivo # a Telegram   {C_RED}[0]{C_RST} Salir\n")
+        op = input(f"{C_BLD}👉 Elige número para abrir/ver u opción: {C_RST}").strip()
+        if op == "u":
+            subprocess.run(["python3", "-W", "ignore", "/usr/local/bin/vincel-join"])
+            continue
+        if op == "0":
+            break
+        elif op == "..":
+            cur_dir = os.path.dirname(cur_dir) or "/"
+        elif op.lower() == "g":
+            nd = input("  Ruta (ej. /root /var/log /etc/thevincel): ").strip()
+            if os.path.isdir(nd):
+                cur_dir = nd
+        elif op.lower() == "t":
+            idx = input("  Número de archivo a enviar a Telegram: ").strip()
+            if idx.isdigit() and 1 <= int(idx) <= len(entries):
+                fp = os.path.join(cur_dir, entries[int(idx) - 1])
+                if os.path.isfile(fp):
+                    ok = send_file_tg(fp)
+                    print(f"  {C_GRN}✅ Enviado a Telegram.{C_RST}" if ok else f"  {C_RED}❌ Error enviando.{C_RST}")
+                    input("  Enter...")
+        elif op.isdigit() and 1 <= int(op) <= len(entries):
+            target = os.path.join(cur_dir, entries[int(op) - 1])
+            if os.path.isdir(target):
+                cur_dir = target
+            elif os.path.isfile(target):
+                print(f"\n{C_YLW}--- Primeras 40 líneas de {os.path.basename(target)} ---{C_RST}\n")
+                print("".join(open(target, encoding="utf-8", errors="ignore").readlines()[:40]))
+                input(f"\n{C_CYN}Presiona Enter para volver...{C_RST}")
+
+if __name__ == "__main__":
+    main()

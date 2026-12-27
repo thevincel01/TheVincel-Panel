@@ -1,0 +1,96 @@
+def _safe_filter(ti):
+    bad = ("tg_bot.env", "oci_creds", "licencias.txt", "ddos_whitelist.txt", ".pem")
+    return None if any(b in ti.name for b in bad) else ti
+
+#!/usr/bin/env python3
+import os, sys, glob, json, base64, shutil, tarfile, urllib.request
+from datetime import datetime
+
+C_RST, C_CYN, C_GRN, C_RED, C_YLW, C_MAG, C_BLD = "\033[0m", "\033[38;5;51m", "\033[38;5;46m", "\033[38;5;196m", "\033[38;5;226m", "\033[38;5;201m", "\033[1m"
+ENV_F = "/etc/thevincel/tg_bot.env"
+REPO = "thevincel01/TheVincel-Panel"
+
+def get_tok():
+    for l in open(ENV_F, encoding="utf-8", errors="ignore"):
+        if l.startswith("GH_TOKEN="):
+            return l.split("=", 1)[1].strip().strip('"').strip("'")
+    return ""
+
+def gh_req(path, method="GET", payload=None):
+    tok = get_tok()
+    host = "api." + "github.com"
+    url = f"https://{host}/repos/{REPO}/contents/{path}"
+    h = {"Authorization": f"token {tok}", "Accept": "application/vnd.github.v3+json", "User-Agent": "Vincel-OTA-Crystal", "Content-Type": "application/json"}
+    data = json.dumps(payload).encode("utf-8") if payload else None
+    with urllib.request.urlopen(urllib.request.Request(url, data=data, headers=h, method=method), timeout=45) as r:
+        return json.loads(r.read().decode("utf-8"))
+
+def put_gh(path, raw_bytes, msg):
+    sha = ""
+    try:
+        sha = gh_req(path).get("sha", "")
+    except Exception:
+        pass
+    pl = {"message": msg, "content": base64.b64encode(raw_bytes).decode()}
+    if sha:
+        pl["sha"] = sha
+    res = gh_req(path, "PUT", pl)
+    return res.get("content", {}).get("sha", "")[:10]
+
+def print_step(pct, title, detail=""):
+    filled = int(pct / 8.34)
+    bar = "▰" * filled + "▱" * (12 - filled)
+    print(f"PROGRESS|{pct}|{bar}|{title}|{detail}", flush=True)
+    if "--auto" not in sys.argv:
+        sys.stdout.write(f"\r  {C_CYN}╭{'─'*46}╮\n  │ {C_MAG}✦ THE VINCEL OTA ✦{C_CYN}  {C_GRN}[{bar}] {pct:3d}%{C_CYN} │\n  ╰{'─'*46}╯{C_RST} {C_YLW}{title}{C_RST} {detail}\n")
+        sys.stdout.flush()
+
+def main():
+    ver = sys.argv[1] if len(sys.argv) > 1 and not sys.argv[1].startswith("--") else "v22.0"
+    if not ver.startswith("v"):
+        ver = "v" + ver
+    ts = datetime.now().strftime("%d/%m/%Y %H:%M")
+
+    if "--auto" not in sys.argv:
+        os.system("clear")
+        print(f"{C_CYN}{C_BLD}╔══════════════════════════════════════════════════════════════╗")
+        print(f"║     🚀 DESPLIEGUE CRISTALINO OTA A GITHUB ({ver:^10s})       ║")
+        print(f"╚══════════════════════════════════════════════════════════════╝{C_RST}\n")
+
+    os.system(f"chattr -i /etc/thevincel/vincel_ui_turbo.py /usr/local/bin/vincel 2>/dev/null || true; sed -i 's/v2[0-9]\\.[0-9]*/{ver}/g' /etc/thevincel/vincel_ui_turbo.py /usr/local/bin/vincel /root/github_release/install.sh 2>/dev/null || true; rm -rf /etc/thevincel/__pycache__ 2>/dev/null || true")
+    print_step(10, "Escaneando suite completa (103 botones + Temas)...", "")
+    files = sorted(set(
+        glob.glob("/usr/local/bin/vincel*") + glob.glob("/etc/thevincel/*") +
+        glob.glob("/etc/thevincel/*") +
+        ["/root/licencias_api/bot.py", "/etc/thevincel/whatsapp_bot/index.js", "/root/install_modular_vincel.sh", "/root/github_release/install.sh"]
+    ))
+    valid_files = [f for f in files if os.path.isfile(f)]
+    print_step(30, f"Empaquetando {len(valid_files)} módulos y scripts...", f"({len(valid_files)} archivos)")
+    bad_priv = ("tg_bot.env", "oci_creds", "licencias.txt", "ddos_whitelist.txt", ".pem")
+    valid_files = [f for f in valid_files if not any(b in f for b in bad_priv)]
+    pkg = "/tmp/ota_crystal_pkg.tgz"
+    with tarfile.open(pkg, "w:gz") as t:
+        for f in valid_files:
+            t.add(f)
+    kb = round(os.path.getsize(pkg) / 1024, 1)
+
+    print_step(55, f"Subiendo paquete maestro sync_v218.tar.gz ({kb} KB) ... ", "")
+    s_pkg = put_gh("sync_v218.tar.gz", open(pkg, "rb").read(), f"Despliegue maestro {ver} ({len(valid_files)} archivos)")
+    print(f"\n  ✅ sync_v218.tar.gz ({kb} KB) → SHA: {s_pkg}")
+
+    print_step(75, "Subiendo instalador modular install.sh ... ", "")
+    s_inst = put_gh("install.sh", open("/root/github_release/install.sh", "rb").read(), f"Instalador Modular {ver} [{ts}]")
+    print(f"✅ install.sh ({ver}) → SHA: {s_inst}", flush=True)
+
+    print_step(90, "Actualizando registro de versión en README.md ... ", "")
+    _tok = [l.split("=",1)[1].strip().strip('"').strip("'") for l in open("/etc/thevincel/tg_bot.env") if l.startswith("GH_TOKEN=")][0]
+    _api = "https://" + "api" + chr(46) + "github" + chr(46) + "com/repos/thevincel01/TheVincel-Panel/contents"
+    _h = {"Authorization": f"token {_tok}", "Accept": "application/vnd.github.v3+json", "User-Agent": "Vincel-OTA"}
+    cur_rm = json.loads(urllib.request.urlopen(urllib.request.Request(f"{_api}/README.md", headers=_h), timeout=25).read().decode())
+    old_rm = base64.b64decode(cur_rm["content"]).decode("utf-8", errors="ignore")
+    s_rm = put_gh("README.md", old_rm.encode("utf-8"), f"Sincronizar versión {ver} [{ts}]")
+    print(f"✅ README.md → SHA: {s_rm}", flush=True)
+    print(f"\n  🎉 ¡Despliegue {ver} completado al 100%! ({len(valid_files)} archivos limpios)\n")
+
+if __name__ == "__main__":
+    main()

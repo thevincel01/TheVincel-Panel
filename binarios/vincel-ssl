@@ -1,0 +1,51 @@
+#!/usr/bin/env python3
+import os, re, subprocess
+C_RST, C_CYN, C_GRN, C_RED, C_YLW, C_BLD = "\033[0m", "\033[96m", "\033[92m", "\033[91m", "\033[93m", "\033[1m"
+NGX_DIR = "/etc/nginx/sites-enabled"
+
+def main():
+    while True:
+        os.system("clear")
+        print(f"{C_CYN}{C_BLD}╔══════════════════════════════════════════════════════════════════════╗")
+        print(f"║        🛡️  AUTO-ESCUDO SSL & TÚNELES HTTPS INSTANTÁNEOS              ║")
+        print(f"╚══════════════════════════════════════════════════════════════════════╝{C_RST}\n")
+        ngx_ok = subprocess.getoutput("which nginx").strip()
+        cert_ok = subprocess.getoutput("which certbot").strip()
+        print(f"  ● Nginx: {(C_GRN + 'INSTALADO') if ngx_ok else (C_YLW + 'NO INSTALADO')}{C_RST}   │   Certbot SSL: {(C_GRN + 'INSTALADO') if cert_ok else (C_YLW + 'NO INSTALADO')}{C_RST}\n")
+        if os.path.exists(NGX_DIR):
+            sites = [f for f in os.listdir(NGX_DIR) if f.startswith("vincel_ssl_")]
+            print(f"  {C_BLD}Dominios HTTPS Activos ({len(sites)}):{C_RST}")
+            for s in sites:
+                print(f"    🌐 {C_GRN}https://{s.replace('vincel_ssl_', '').replace('.conf', '')}{C_RST}")
+        print(f"\n  {C_GRN}[1]{C_RST} ➕ Crear Túnel HTTPS con Certificado SSL Automático")
+        print(f"  {C_CYN}[2]{C_RST} 📦 Instalar Nginx + Certbot SSL (si faltan)")
+        print(f"  {C_RED}[3]{C_RST} 🗑️ Eliminar Dominio SSL")
+        print(f"  {C_YLW}[0]{C_RST} 🔙 Volver\n")
+        op = input(f"{C_BLD}👉 Opción: {C_RST}").strip()
+        if op == "0":
+            break
+        elif op == "2":
+            subprocess.run("apt-get update -qq && apt-get install -y -qq nginx certbot python3-certbot-nginx && ufw allow 'Nginx Full' 2>/dev/null || true", shell=True)
+            input("  ✅ Listo. Presiona Enter...")
+        elif op == "1":
+            dom = input("  Subdominio/Dominio apuntando a esta VPS (ej. https://tudominio.com): ").strip().lower()
+            port = input("  Puerto interno a exponer (ej. 8080 o 3000): ").strip()
+            if not dom or not port.isdigit():
+                continue
+            os.makedirs(NGX_DIR, exist_ok=True)
+            conf = f"server {{\n    listen 80;\n    server_name {dom};\n    location / {{\n        proxy_pass http://127.0.0.1:{port};\n        proxy_http_version 1.1;\n        proxy_set_header Upgrade $http_upgrade;\n        proxy_set_header Connection 'upgrade';\n        proxy_set_header Host $host;\n    }}\n}}\n"
+            open(f"{NGX_DIR}/vincel_ssl_{dom}.conf", "w").write(conf)
+            subprocess.run("nginx -t && systemctl reload nginx", shell=True)
+            subprocess.run(f"certbot --nginx -d {dom} --non-interactive --agree-tos --register-unsafely-without-email --redirect", shell=True)
+            input(f"\n  {C_GRN}✅ Proceso SSL finalizado para https://{dom}. Presiona Enter...{C_RST}")
+        elif op == "3":
+            dom = input("  Dominio exacto a eliminar: ").strip().lower()
+            f_del = f"{NGX_DIR}/vincel_ssl_{dom}.conf"
+            if os.path.exists(f_del):
+                os.remove(f_del)
+                subprocess.run("systemctl reload nginx 2>/dev/null || true", shell=True)
+                print(f"  {C_YLW}🗑️ Dominio eliminado.{C_RST}")
+            input("  Enter...")
+
+if __name__ == "__main__":
+    main()

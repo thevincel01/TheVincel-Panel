@@ -1,0 +1,44 @@
+#!/usr/bin/env python3
+import os, subprocess
+C_RST, C_CYN, C_GRN, C_RED, C_YLW, C_BLD = "\033[0m", "\033[96m", "\033[92m", "\033[91m", "\033[93m", "\033[1m"
+
+def main():
+    while True:
+        os.system("clear")
+        print(f"{C_CYN}{C_BLD}╔══════════════════════════════════════════════════════════════════════╗")
+        print(f"║          🧹 PURGADOR PROFUNDO & OPTIMIZADOR SSD (DISKMASTER)         ║")
+        print(f"╚══════════════════════════════════════════════════════════════════════╝{C_RST}\n")
+        df_out = subprocess.getoutput("df -h / | awk 'NR==2 {print \"Total: \"$2\" | Usado: \"$3\" (\"$5\") | Libre: \"$4}'")
+        ram_out = subprocess.getoutput("free -h | awk '/Mem:/ {print \"RAM Total: \"$2\" | Usada: \"$3\" | Libre: \"$4}'")
+        print(f"  💾 {C_GRN}{df_out}{C_RST}")
+        print(f"  🧠 {C_CYN}{ram_out}{C_RST}\n")
+        print(f"  {C_BLD}Top Carpetas más Pesadas en el Servidor:{C_RST}")
+        top_d = subprocess.getoutput("du -sh /var/log /root/.npm /root/.cache /tmp /etc/thevincel /var/lib/apt/lists 2>/dev/null | sort -hr")
+        for l in top_d.splitlines():
+            print(f"    • {l}")
+        print(f"\n  {C_GRN}[1]{C_RST} ⚡ Limpieza Profunda Segura (Logs, Cachés APT/NPM, /tmp y RAM)")
+        print(f"  {C_YLW}[2]{C_RST} 🔍 Buscar Archivos Gigantes (>100 MB) en todo el Disco")
+        print(f"  {C_CYN}[0]{C_RST} 🔙 Volver\n")
+        op = input(f"{C_BLD}👉 Opción: {C_RST}").strip()
+        if op == "0":
+            break
+        elif op == "1":
+            print(f"\n  {C_YLW}⏳ Purgando logs antiguos, cachés y liberando memoria...{C_RST}")
+            cmds = (
+                "journalctl --vacuum-time=1d >/dev/null 2>&1; "
+                "apt-get clean >/dev/null 2>&1; "
+                "npm cache clean --force >/dev/null 2>&1; "
+                "rm -rf /tmp/*.tgz /tmp/cli_* /tmp/up_* /root/.cache/pip/* 2>/dev/null; "
+                "sync; echo 3 > /proc/sys/vm/drop_caches 2>/dev/null || true"
+            )
+            subprocess.run(cmds, shell=True)
+            print(f"  {C_GRN}✅ Optimización completada al 100%.{C_RST}")
+            input("  Presiona Enter...")
+        elif op == "2":
+            print(f"\n  {C_YLW}🔍 Escaneando archivos >100MB...{C_RST}")
+            big = subprocess.getoutput("find / -xdev -type f -size +100M -exec ls -lh {} + 2>/dev/null | awk '{print $5, $9}' | head -n 15")
+            print(big or "    No hay archivos mayores a 100MB.")
+            input("\n  Presiona Enter...")
+
+if __name__ == "__main__":
+    main()

@@ -1,0 +1,37 @@
+#!/usr/bin/env python3
+import os, subprocess
+C_RST, C_CYN, C_GRN, C_RED, C_YLW, C_BLD = "\033[0m", "\033[96m", "\033[92m", "\033[91m", "\033[93m", "\033[1m"
+
+def main():
+    while True:
+        os.system("clear")
+        print(f"{C_CYN}{C_BLD}╔══════════════════════════════════════════════════════════════════════╗")
+        print(f"║           🧭 ESCÁNER DE PUERTOS & PROCESOS ZOMBI (PORTRADAR)         ║")
+        print(f"╚══════════════════════════════════════════════════════════════════════╝{C_RST}\n")
+        print(f"  {C_GRN}🔌 PUERTOS EN ESCUCHA ACTIVA (TCP / UDP):{C_RST}")
+        ports_out = subprocess.getoutput("ss -tulpn | awk 'NR>1 {print $1, $5, $7}' | head -n 14")
+        for l in ports_out.splitlines():
+            print(f"    • {l[:74]}")
+        print(f"\n  {C_YLW}🔥 TOP 5 PROCESOS POR CONSUMO DE MEMORIA RAM:{C_RST}")
+        top_p = subprocess.getoutput("ps -eo pid,pmem,pcpu,comm --sort=-pmem | head -n 6")
+        for l in top_p.splitlines():
+            print(f"    {l}")
+        print(f"\n  {C_RED}[1]{C_RST} 💀 Terminar Proceso por PID (kill -9)")
+        print(f"  {C_YLW}[2]{C_RST} 🧹 Eliminar Procesos Duplicados de Python/Node Zombi")
+        print(f"  {C_CYN}[0]{C_RST} 🔙 Volver\n")
+        op = input(f"{C_BLD}👉 Opción: {C_RST}").strip()
+        if op == "0":
+            break
+        elif op == "1":
+            pid = input("  PID exacto a cerrar: ").strip()
+            if pid.isdigit():
+                subprocess.run(["kill", "-9", pid], check=False)
+                print(f"  {C_RED}💀 Proceso {pid} terminado.{C_RST}")
+                input("  Enter...")
+        elif op == "2":
+            subprocess.run("pkill -f 'defunct' 2>/dev/null || true", shell=True)
+            print(f"  {C_GRN}✅ Limpieza de procesos huérfanos ejecutada.{C_RST}")
+            input("  Enter...")
+
+if __name__ == "__main__":
+    main()

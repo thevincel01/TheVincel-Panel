@@ -1,0 +1,192 @@
+#!/usr/bin/env python3
+import os, sys, json, socket, struct, select, threading, subprocess, urllib.request
+
+CFG_F = "/etc/thevincel/proxies_cfg.json"
+C_RST, C_CYN, C_GRN, C_RED, C_YLW, C_BLD = "\033[0m", "\033[96m", "\033[92m", "\033[91m", "\033[93m", "\033[1m"
+
+def get_pub_ip():
+    try:
+        return subprocess.getoutput("curl -s4 --max-time 4 ifconfig.me").strip()
+    except Exception:
+        return subprocess.getoutput("hostname -I | awk '{print $1}'").strip() or "127.0.0.1"
+
+def load_cfg():
+    if os.path.exists(CFG_F):
+        try:
+            return json.load(open(CFG_F, encoding="utf-8"))
+        except Exception:
+            pass
+    return {"proxies": []}
+
+def save_cfg(d):
+    open(CFG_F, "w", encoding="utf-8").write(json.dumps(d, indent=2))
+    os.chmod(CFG_F, 0o600)
+
+# Servidor SOCKS5 RFC 1928 con autenticacion Usuario/Password (RFC 1929)
+def handle_socks5_client(conn, user, pwd):
+    try:
+        hdr = conn.recv(2)
+        if len(hdr) < 2 or hdr[0] != 5:
+            conn.close()
+            return
+        nmethods = hdr[1]
+        methods = conn.recv(nmethods)
+        if user and pwd:
+            if 2 not in methods:
+                conn.sendall(b"\x05\xff")
+                conn.close()
+                return
+            conn.sendall(b"\x05\x02")
+            auth_v = conn.recv(2)
+            if len(auth_v) < 2:
+                conn.close()
+                return
+            u_len = auth_v[1]
+            u_in = conn.recv(u_len).decode("utf-8", errors="ignore")
+            p_len = conn.recv(1)[0]
+            p_in = conn.recv(p_len).decode("utf-8", errors="ignore")
+            if u_in != user or p_in != pwd:
+                conn.sendall(b"\x01\x01")
+                conn.close()
+                return
+            conn.sendall(b"\x01\x00")
+        else:
+            conn.sendall(b"\x05\x00")
+
+        req = conn.recv(4)
+        if len(req) < 4 or req[1] != 1:
+            conn.close()
+            return
+        atyp = req[3]
+        if atyp == 1:
+            addr = socket.inet_ntoa(conn.recv(4))
+        elif atyp == 3:
+            dlen = conn.recv(1)[0]
+            addr = conn.recv(dlen).decode("utf-8", errors="ignore")
+        elif atyp == 4:
+            addr = socket.inet_ntop(socket.AF_INET6, conn.recv(16))
+        else:
+            conn.close()
+            return
+        port = struct.unpack("!H", conn.recv(2))[0]
+
+        remote = socket.create_connection((addr, port), timeout=12)
+        bind_addr = remote.getsockname()
+        conn.sendall(b"\x05\x00\x00\x01" + socket.inet_aton("0.0.0.0") + struct.pack("!H", bind_addr[1]))
+
+        while True:
+            r, _, _ = select.select([conn, remote], [], [], 60)
+            if not r:
+                break
+            if conn in r:
+                data = conn.recv(8192)
+                if not data:
+                    break
+                remote.sendall(data)
+            if remote in r:
+                data = remote.recv(8192)
+                if not data:
+                    break
+                conn.sendall(data)
+        remote.close()
+    except Exception:
+        pass
+    finally:
+        try:
+            conn.close()
+        except Exception:
+            pass
+
+def run_daemon():
+    cfg = load_cfg()
+    active_ports = []
+    for p in cfg.get("proxies", []):
+        port = int(p["port"])
+        user = p.get("user", "")
+        pwd = p.get("pass", "")
+        def srv_thread(pt=port, u=user, pw=pwd):
+            s = socket.socket(socket.AF_INET, socket.SOCK_STREAM)
+            s.setsockopt(socket.SOL_SOCKET, socket.SO_REUSEADDR, 1)
+            s.bind(("0.0.0.0", pt))
+            s.listen(128)
+            while True:
+                c, _ = s.accept()
+                threading.Thread(target=handle_socks5_client, args=(c, u, pw), daemon=True).start()
+        threading.Thread(target=srv_thread, daemon=True).start()
+        active_ports.append(port)
+    if not active_ports:
+        while True:
+            import time
+            time.sleep(30)
+    else:
+        while True:
+            import time
+            time.sleep(30)
+
+def main():
+    pub_ip = get_pub_ip()
+    while True:
+        os.system("clear")
+        cfg = load_cfg()
+        plist = cfg.get("proxies", [])
+        svc_st = subprocess.getoutput("systemctl is-active vincel-proxy.service").strip()
+        print(f"{C_CYN}{C_BLD}╔══════════════════════════════════════════════════════════════════════╗")
+        print(f"║        🌐 GENERADOR DE PROXIES SOCKS5 & TÚNELES SSH PRO              ║")
+        print(f"╚══════════════════════════════════════════════════════════════════════╝{C_RST}\n")
+        print(f"  🌐 IP Pública VPS: {C_GRN}{pub_ip}{C_RST}   │   Servicio: {(C_GRN + 'ACTIVO') if svc_st == 'active' else (C_YLW + svc_st.upper())}{C_RST}\n")
+        print(f"{C_BLD}  ┌─ PROXIES SOCKS5 CONFIGURADOS ──────────────────────────────────────┐{C_RST}")
+        if not plist:
+            print(f"  │ {C_YLW}No tienes proxies creados todavía.{C_RST}")
+        else:
+            for i, p in enumerate(plist, 1):
+                auth_txt = f"{p['user']}:{p['pass']}" if p.get("user") else "Sin contraseña"
+                tg_link = f"https://t.me{pub_ip}&port={p['port']}" + (f"&user={p['user']}&pass={p['pass']}" if p.get("user") else "")
+                print(f"  │ {C_BLD}[{i}]{C_RST} Puerto: {C_GRN}{p['port']}{C_RST} │ Auth: {C_CYN}{auth_txt}{C_RST}")
+                print(f"  │     🔗 Telegram: {C_YLW}{tg_link}{C_RST}")
+        print(f"{C_BLD}  └────────────────────────────────────────────────────────────────────┘{C_RST}")
+        print(f"\n  {C_GRN}[1]{C_RST} ➕ Crear Nuevo Proxy SOCKS5 (Abre puerto automáticamente)")
+        print(f"  {C_RED}[2]{C_RST} 🗑️ Eliminar Proxy SOCKS5")
+        print(f"  {C_CYN}[3]{C_RST} 🚇 Crear Túnel SSH Inverso / Reenvío de Puerto")
+        print(f"  {C_YLW}[0]{C_RST} 🔙 Volver a The Vincel\n")
+        op = input(f"{C_BLD}👉 Opción: {C_RST}").strip()
+        if op == "0":
+            break
+        elif op == "1":
+            pt = input("  Puerto del Proxy (ej. 1080): ").strip()
+            if not pt.isdigit() or not (1024 <= int(pt) <= 65535):
+                print(f"  {C_RED}⚠️ Puerto inválido (1024-65535).{C_RST}")
+                input("  Enter...")
+                continue
+            usr = input("  Usuario (Enter para sin clave): ").strip()
+            pwd = input("  Contraseña (si pusiste usuario): ").strip() if usr else ""
+            plist = [x for x in plist if str(x["port"]) != pt]
+            plist.append({"port": int(pt), "user": usr, "pass": pwd})
+            cfg["proxies"] = plist
+            save_cfg(cfg)
+            subprocess.run(f"iptables -I INPUT -p tcp --dport {pt} -j ACCEPT 2>/dev/null; ufw allow {pt}/tcp 2>/dev/null || true", shell=True)
+            subprocess.run("systemctl restart vincel-proxy.service", shell=True)
+            print(f"  {C_GRN}✅ Proxy SOCKS5 activo en {pub_ip}:{pt}{C_RST}")
+            input("  Enter...")
+        elif op == "2" and plist:
+            idx = input("  Número de proxy a eliminar: ").strip()
+            if idx.isdigit() and 1 <= int(idx) <= len(plist):
+                rem = plist.pop(int(idx) - 1)
+                cfg["proxies"] = plist
+                save_cfg(cfg)
+                subprocess.run("systemctl restart vincel-proxy.service", shell=True)
+                print(f"  {C_YLW}🗑️ Proxy puerto {rem['port']} eliminado.{C_RST}")
+                input("  Enter...")
+        elif op == "3":
+            lport = input("  Puerto local a exponer (ej. 8080): ").strip()
+            rhost = input("  Servidor destino SSH (ej. root@IP): ").strip()
+            rport = input("  Puerto remoto en destino (ej. 9090): ").strip()
+            if lport.isdigit() and rhost and rport.isdigit():
+                subprocess.Popen(["ssh", "-f", "-N", "-o", "StrictHostKeyChecking=no", "-R", f"{rport}:127.0.0.1:{lport}", rhost])
+                print(f"  {C_GRN}✅ Túnel SSH lanzado ({rhost}:{rport} -> local:{lport}).{C_RST}")
+                input("  Enter...")
+
+if __name__ == "__main__":
+    if "--daemon" in sys.argv:
+        run_daemon()
+    else:
+        main()

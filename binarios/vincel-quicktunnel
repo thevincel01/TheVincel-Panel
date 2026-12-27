@@ -1,0 +1,61 @@
+#!/usr/bin/env python3
+import os, re, time, platform, subprocess
+C_RST, C_CYN, C_GRN, C_RED, C_YLW, C_BLD = "\033[0m", "\033[96m", "\033[92m", "\033[91m", "\033[93m", "\033[1m"
+CF_BIN = "/usr/local/bin/cloudflared"
+
+def ensure_cloudflared():
+    if os.path.exists(CF_BIN):
+        return True
+    arch = "arm64" if "aarch64" in platform.machine().lower() or "arm" in platform.machine().lower() else "amd64"
+    url = f"https://github.com{arch}"
+    print(f"  {C_CYN}⏳ Descargando cloudflared ({arch})...{C_RST}")
+    subprocess.run(f"curl -sL '{url}' -o {CF_BIN} && chmod +x {CF_BIN}", shell=True)
+    return os.path.exists(CF_BIN)
+
+def main():
+    while True:
+        os.system("clear")
+        print(f"{C_CYN}{C_BLD}╔══════════════════════════════════════════════════════════════════════╗")
+        print(f"║       ⚡ GENERADOR DE TÚNELES PÚBLICOS SIN DOMINIO (CLOUDFLARE)      ║")
+        print(f"╚══════════════════════════════════════════════════════════════════════╝{C_RST}\n")
+        running = subprocess.getoutput("pgrep -af 'cloudflared tunnel'").splitlines()
+        print(f"  ● Túneles Activos ({len(running)}): {(C_GRN + 'CORRIENDO') if running else (C_YLW + 'Ninguno')}{C_RST}")
+        if os.path.exists("/tmp/vincel_cf_url.txt"):
+            print(f"  🔗 Última URL HTTPS: {C_GRN}{open('/tmp/vincel_cf_url.txt').read().strip()}{C_RST}")
+        print(f"\n  {C_GRN}[1]{C_RST} 🚀 Crear Túnel HTTPS Público (trycloudflare.com) hacia un Puerto")
+        print(f"  {C_RED}[2]{C_RST} ⏹️ Detener Todos los Túneles Activos")
+        print(f"  {C_YLW}[0]{C_RST} 🔙 Volver\n")
+        op = input(f"{C_BLD}👉 Opción: {C_RST}").strip()
+        if op == "0":
+            break
+        elif op == "1":
+            port = input("  Puerto local a exponer (ej. 8080, 3000, 8085): ").strip()
+            if not port.isdigit() or not ensure_cloudflared():
+                continue
+            subprocess.run("pkill -f 'cloudflared tunnel' 2>/dev/null || true", shell=True)
+            log_f = "/tmp/vincel_cf_tunnel.log"
+            open(log_f, "w").close()
+            subprocess.Popen(f"nohup {CF_BIN} tunnel --url http://127.0.0.1:{port} > {log_f} 2>&1 &", shell=True)
+            print(f"  {C_CYN}⏳ Generando subdominio HTTPS seguro...{C_RST}")
+            pub_url = ""
+            for _ in range(15):
+                time.sleep(1)
+                txt = open(log_f, errors="ignore").read()
+                m = re.search(r"https://[a-zA-Z0-9-]+\.trycloudflare\.com", txt)
+                if m:
+                    pub_url = m.group(0)
+                    break
+            if pub_url:
+                open("/tmp/vincel_cf_url.txt", "w").write(pub_url)
+                print(f"\n  {C_GRN}✅ ¡TÚNEL HTTPS ACTIVO!{C_RST}")
+                print(f"  🌐 URL Pública: {C_BLD}{C_GRN}{pub_url}{C_RST} -> 127.0.0.1:{port}\n")
+            else:
+                print(f"  {C_RED}❌ No se pudo obtener la URL. Revisa {log_f}.{C_RST}")
+            input("  Presiona Enter...")
+        elif op == "2":
+            subprocess.run("pkill -f 'cloudflared tunnel' 2>/dev/null || true; rm -f /tmp/vincel_cf_url.txt", shell=True)
+            print(f"  {C_YLW}⏹️ Túneles detenidos.{C_RST}")
+            input("  Enter...")
+
+if __name__ == "__main__":
+    main()

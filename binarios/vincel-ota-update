@@ -1,0 +1,27 @@
+#!/usr/bin/env python3
+import os, json, tarfile, urllib.request, subprocess
+
+d = chr(46)
+RAW = "https://raw" + d + "githubusercontent" + d + "com/thevincel01/TheVincel-Panel/main"
+print("\033[38;5;51m🔄 Conectando con el Servidor Oficial OTA The Vincel...\033[0m")
+
+try:
+    ver = urllib.request.urlopen(f"{RAW}/version.txt", timeout=15).read().decode().strip()
+    print(f"\033[38;5;46m✨ Versión disponible en nube: {ver}\033[0m")
+except Exception:
+    ver = "v28.6"
+
+try:
+    req = urllib.request.Request(f"{RAW}/vincel_core.tar.gz", headers={"User-Agent": "Vincel-OTA", "Cache-Control": "no-cache"})
+    open("/tmp/ota_latest.tgz", "wb").write(urllib.request.urlopen(req, timeout=60).read())
+    subprocess.run("chattr -R -i /usr/local/bin/vincel* /etc/thevincel 2>/dev/null || true", shell=True)
+    with tarfile.open("/tmp/ota_latest.tgz", "r:gz") as t:
+        t.extractall("/")
+    os.remove("/tmp/ota_latest.tgz")
+    subprocess.run("rm -rf /etc/thevincel/__pycache__ 2>/dev/null || true", shell=True)
+    subprocess.run("chmod +x /usr/local/bin/vincel* /etc/thevincel/*.sh 2>/dev/null || true", shell=True)
+    subprocess.run("rm -f /usr/bin/vincel /bin/vincel && ln -sf /usr/local/bin/vincel /usr/bin/vincel && ln -sf /usr/local/bin/vincel /bin/vincel", shell=True)
+    subprocess.run("chattr +i /usr/local/bin/vincel /etc/thevincel/live_dashboard_v98.sh /etc/thevincel/vincel_ui_turbo.py 2>/dev/null || true", shell=True)
+    print(f"\033[38;5;46m✅ ¡Actualización {ver} descargada, instalada y blindada al 100%!\033[0m")
+except Exception as e:
+    print(f"\033[38;5;196m❌ No se pudo descargar la actualización: {e}\033[0m")

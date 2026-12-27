@@ -163,8 +163,7 @@ get_arch() {
         x86_64|amd64) echo "amd64" ;;
         aarch64|arm64) echo "arm64" ;;
         armv7l|armv6l|arm) echo "arm32" ;;
-        110) python3 -W ignore /usr/local/bin/vincel-shield-manager ;;
-    *) echo "amd64" ;;
+        *) echo "amd64" ;;
     esac
 }
 

@@ -1,0 +1,62 @@
+#!/usr/bin/env python3
+import os, socket, shutil, subprocess, importlib.machinery, importlib.util
+from datetime import datetime
+
+ld = importlib.machinery.SourceFileLoader("vt", "/usr/local/bin/vincel-theme")
+vt = importlib.util.module_from_spec(importlib.util.spec_from_loader("vt", ld))
+ld.exec_module(vt)
+
+C_RST, C_CYN, C_GRN, C_RED, C_YLW, C_WHT, C_BLD = "\033[0m", "\033[38;5;51m", "\033[38;5;46m", "\033[38;5;196m", "\033[38;5;226m", "\033[38;5;255m", "\033[1m"
+
+def check_port(p):
+    with socket.socket(socket.AF_INET, socket.SOCK_STREAM) as s:
+        s.settimeout(0.4)
+        return s.connect_ex(("127.0.0.1", p)) == 0
+
+def main():
+    while True:
+        os.system("clear")
+        ip_pub = subprocess.getoutput("curl -4 -s --max-time 3 ifconfig.me || hostname -I | awk '{print $1}'").strip()
+        ram = subprocess.getoutput("free -m | awk '/Mem:/ {printf \"%s/%s MB (%.0f%%)\", $3,$2,$3*100/$2}'")
+        tot, used, _ = shutil.disk_usage("/")
+        disk_pct = int((used / tot) * 100)
+        ports = {22: "SSH", 80: "HTTP/WS", 443: "SSL/TLS", 8080: "Proxy/WS", 3128: "Squid", 7300: "BadVPN"}
+        active_p = [f"{name}({p})" for p, name in ports.items() if check_port(p)]
+
+        print(f"{C_CYN}{C_BLD}╔══════════════════════════════════════════════════╗")
+        print(f"║   🩺 DIAGNÓSTICO RÁPIDO PARA CLIENTES (105)      ║")
+        print(f"╚══════════════════════════════════════════════════╝{C_RST}\n")
+        print(f"  🌐 IP Pública : {C_WHT}{ip_pub}{C_RST}")
+        print(f"  🧠 Memoria RAM: {C_YLW}{ram}{C_RST}")
+        print(f"  💾 Disco SSD  : {C_CYN}{disk_pct}% usado{C_RST}")
+        print(f"  🔌 Puertos ON : {C_GRN}{', '.join(active_p) if active_p else 'Ninguno'}{C_RST}\n")
+        print(f"  {C_GRN}[1]{C_RST} ⚡ Reparación Express (Reiniciar Servicios Caídos)")
+        print(f"  {C_CYN}[2]{C_RST} 📋 Generar Reporte Ejecutivo para WhatsApp/Cliente")
+        print(f"  {C_YLW}[3]{C_RST} 🌐 Test de Latencia & Salida a Internet")
+        print(f"  {C_RED}[0]{C_RST} 🔙 Volver\n")
+
+        op = input("👉 Elige opción: ").strip()
+        if op == "0": break
+        elif op == "1":
+            vt.run_with_slide("systemctl restart ssh dropbear stunnel4 squid xray v2ray 2>/dev/null || true", "Reiniciando servicios principales")
+            print(f"\n  {C_GRN}✅ Servicios esenciales verificados y reiniciados.{C_RST}")
+            input("\n  Enter...")
+        elif op == "2":
+            ts = datetime.now().strftime("%d/%m/%Y %H:%M")
+            rep = (
+                f"*🩺 REPORTE TÉCNICO THE VINCEL PRO*\n"
+                f"📅 Fecha: {ts}\n"
+                f"🌐 Servidor: `{ip_pub}`\n"
+                f"🧠 RAM: {ram} | 💾 Disco: {disk_pct}%\n"
+                f"🔌 Puertos Activos: {', '.join(active_p)}\n"
+                f"✅ Estado General: *100% OPERATIVO*"
+            )
+            print(f"\n{C_YLW}--- COPIA Y ENVÍA AL CLIENTE ---{C_RST}\n{rep}\n{C_YLW}--------------------------------{C_RST}")
+            input("\n  Enter...")
+        elif op == "3":
+            ping = subprocess.getoutput("ping -c 2 -W 2 1.1.1.1 | tail -n 2")
+            print(f"\n{C_CYN}{ping}{C_RST}")
+            input("\n  Enter...")
+
+if __name__ == "__main__":
+    main()

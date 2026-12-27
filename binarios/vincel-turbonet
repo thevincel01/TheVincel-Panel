@@ -1,0 +1,42 @@
+#!/usr/bin/env python3
+import os, subprocess
+C_RST, C_CYN, C_GRN, C_RED, C_YLW, C_BLD = "\033[0m", "\033[96m", "\033[92m", "\033[91m", "\033[93m", "\033[1m"
+
+def main():
+    while True:
+        os.system("clear")
+        print(f"{C_CYN}{C_BLD}╔══════════════════════════════════════════════════════════════════════╗")
+        print(f"║         ⚡ OPTIMIZADOR KERNEL, GOOGLE TCP BBR & SWAP RAM             ║")
+        print(f"╚══════════════════════════════════════════════════════════════════════╝{C_RST}\n")
+        cc = subprocess.getoutput("sysctl -n net.ipv4.tcp_congestion_control 2>/dev/null").strip()
+        swap_info = subprocess.getoutput("free -h | awk '/Swap:/ {print $2\" total | \"$3\" usada | \"$4\" libre\"}'").strip()
+        print(f"  🚀 Algoritmo Red TCP: {(C_GRN + cc.upper()) if cc == 'bbr' else (C_YLW + cc)}{C_RST}")
+        print(f"  💾 Memoria Swap:      {C_CYN}{swap_info}{C_RST}\n")
+        print(f"  {C_GRN}[1]{C_RST} ⚡ Activar Google TCP BBR + Tuning de Red Alta Velocidad")
+        print(f"  {C_CYN}[2]{C_RST} 🧠 Crear Memoria Swap de 2 GB (/swapfile) Anti-OOM")
+        print(f"  {C_YLW}[3]{C_RST} 🔧 Aumentar Límite de Archivos Abiertos (ulimit 100000)")
+        print(f"  {C_RED}[0]{C_RST} 🔙 Volver\n")
+        op = input(f"{C_BLD}👉 Opción: {C_RST}").strip()
+        if op == "0":
+            break
+        elif op == "1":
+            conf = "net.core.default_qdisc=fq\nnet.ipv4.tcp_congestion_control=bbr\nnet.ipv4.tcp_fastopen=3\n"
+            open("/etc/sysctl.d/99-vincel-bbr.conf", "w").write(conf)
+            subprocess.run("sysctl --system >/dev/null 2>&1", shell=True)
+            print(f"  {C_GRN}✅ Google TCP BBR activado en el kernel.{C_RST}")
+            input("  Enter...")
+        elif op == "2":
+            if os.path.exists("/swapfile"):
+                print(f"  {C_YLW}⚠️ /swapfile ya existe en el sistema.{C_RST}")
+            else:
+                print(f"  {C_CYN}⏳ Creando Swap de 2 GB...{C_RST}")
+                subprocess.run("fallocate -l 2G /swapfile && chmod 600 /swapfile && mkswap /swapfile && swapon /swapfile && grep -q '/swapfile' /etc/fstab || echo '/swapfile none swap sw 0 0' >> /etc/fstab", shell=True)
+                print(f"  {C_GRN}✅ Swap de 2 GB activada permanentemente.{C_RST}")
+            input("  Enter...")
+        elif op == "3":
+            open("/etc/security/limits.d/99-vincel.conf", "w").write("* soft nofile 100000\n* hard nofile 100000\nroot soft nofile 100000\nroot hard nofile 100000\n")
+            print(f"  {C_GRN}✅ Límite de descriptores elevado a 100,000.{C_RST}")
+            input("  Enter...")
+
+if __name__ == "__main__":
+    main()

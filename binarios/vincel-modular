@@ -1,0 +1,135 @@
+#!/usr/bin/env python3
+import os, json, subprocess, importlib.machinery, importlib.util
+
+ld = importlib.machinery.SourceFileLoader("vt", "/usr/local/bin/vincel-theme")
+vt = importlib.util.module_from_spec(importlib.util.spec_from_loader("vt", ld))
+ld.exec_module(vt)
+
+C_RST, C_CYN, C_GRN, C_RED, C_YLW, C_MAG, C_BLD = "\033[0m", "\033[38;5;51m", "\033[38;5;46m", "\033[38;5;196m", "\033[38;5;226m", "\033[38;5;201m", "\033[1m"
+
+CATALOG = [
+    ("core_wa",   "CORE", "💬 Motor WhatsApp Baileys + Puente Telegram", True),
+    ("core_tg",   "CORE", "🤖 Bot Admin PRO Telegram & Licencias SSH", True),
+    ("core_ai",   "CORE", "🩺 AI Doctor Offline (Auto-Reparación)", True),
+    ("btn_66",    "66",   "🛡️ Bóveda Multi-VPS GitHub PRO (10 VPS)", True),
+    ("btn_67",    "67",   "⚡ Orquestador Multi-VPS en Vivo (10 Nodos)", True),
+    ("btn_68",    "68",   "🛡️ Centinela Anti-Caídas & Auto-Recuperación 24/7", True),
+    ("btn_69",    "69",   "🕵️ Radar de Conexiones & Firewall NetGuard", True),
+    ("btn_70",    "70",   "📊 Auditoría & Estadísticas WhatsApp / Telegram", True),
+    ("btn_71",    "71",   "🔑 Bóveda Cifrada de Tokens & Secretos", True),
+    ("btn_72",    "72",   "🌐 Generador de Proxies SOCKS5 & Túneles SSH", True),
+    ("btn_73",    "73",   "🛡️ Auto-Escudo SSL & Túneles HTTPS (Nginx)", True),
+    ("btn_74",    "74",   "🧹 Purgador Profundo & Optimizador SSD", True),
+    ("btn_75",    "75",   "👥 Gestor de Sub-Usuarios & Permisos SSH", True),
+    ("btn_76",    "76",   "📲 Difusor Masivo WhatsApp (Anti-Ban)", True),
+    ("btn_77",    "77",   "🛡️ Auditoría de Integridad & Blindaje SHA-256", True),
+    ("btn_78",    "78",   "🐳 Docker Studio PRO (Contenedores en Vivo)", True),
+    ("btn_79",    "79",   "⚡ Optimizador Kernel Google TCP BBR & Swap", True),
+    ("btn_80",    "80",   "🔍 Visor & Buscador Forense de Logs", True),
+    ("btn_81",    "81",   "🔄 Sincronizador GitHub Multi-Repo (GitSync)", True),
+    ("btn_82",    "82",   "🌍 Cortafuegos Geográfico & Anti-DDoS", True),
+    ("btn_83",    "83",   "🗄️ Gestor Visual de Bases de Datos (DB Studio)", True),
+    ("btn_84",    "84",   "🌡️ Monitor de Rendimiento & Bench Hardware", True),
+    ("btn_85",    "85",   "💳 Monitor de Cuota & Tráfico Oracle Cloud", True),
+    ("btn_86",    "86",   "🔐 Generador de Llaves SSH & Hardening", True),
+    ("btn_87",    "87",   "📦 Gestor de Paquetes Python, Node.js & APT", True),
+    ("btn_88",    "88",   "🧭 Escáner de Puertos & Procesos Zombi", True),
+    ("btn_89",    "89",   "🔔 Alerta Instantánea de Accesos SSH (LoginGuard)", True),
+    ("btn_90",    "90",   "🧬 Clonador de Instancias Multi-Bot WhatsApp", True),
+    ("btn_91",    "91",   "🌐 Gestor DNS & Cloudflare API PRO", True),
+    ("btn_92",    "92",   "📊 Monitor de Procesos & Red (Vincel htop)", True),
+    ("btn_93",    "93",   "⚡ Túneles Públicos Sin Dominio (Cloudflare)", True),
+    ("btn_94",    "94",   "📂 Explorador de Archivos & Envío a Telegram", True),
+    ("btn_95",    "95",   "🧹 Purgador Seguro de Caché WhatsApp", True),
+    ("btn_96",    "96",   "🌐 Cambiador Rápido de DNS & Test Velocidad", True),
+    ("btn_97",    "97",   "🔑 Acceso Root & Contraseñas Oracle Cloud", True),
+    ("btn_98",    "98",   "🕰️ Máquina del Tiempo GitHub & Commits PRO", True),
+    ("btn_101",   "101",  "🎨 Estudio de 10 Temas Cristalinos & Animación", True),
+]
+
+def factory_reset():
+    os.system("clear")
+    print(f"{C_RED}{C_BLD}╔══════════════════════════════════════════════════════════════════════╗")
+    print(f"║        🧹 RESTABLECIMIENTO LIMPIO TOTAL PARA VPS NUEVA               ║")
+    print(f"╚══════════════════════════════════════════════════════════════════════╝{C_RST}\n")
+    if input(f"  {C_RED}Escribe RESTABLECER para limpiar y reiniciar base: {C_RST}").strip() != "RESTABLECER":
+        return
+    cmds = (
+        "chattr -i /usr/local/bin/vincel /root/licencias_api/bot.py /etc/thevincel/*.py 2>/dev/null || true; "
+        "systemctl stop vincel-whatsapp.service vincel-tg-wabridge.service licencias-bot.service vincel-watchdog.service vincel-proxy.service 2>/dev/null || true; "
+        "rm -rf /tmp/vincel_* /tmp/cli_* /tmp/up_* /var/spool/vincel_wa_outbox/* 2>/dev/null || true; "
+        "mkdir -p /etc/thevincel /root/licencias_api /root/vault_exports /var/spool/vincel_wa_outbox"
+    )
+    vt.run_with_slide(cmds, "Restableciendo servidor limpio")
+    print(f"\n  {C_GRN}✅ Servidor limpio y listo para instalación modular.{C_RST}")
+    input("  Enter...")
+
+def apply_selection(selected):
+    print()
+    vt.run_with_slide("chattr -i /usr/local/bin/vincel 2>/dev/null || true", "Preparando módulos seleccionados")
+    svc_map = {
+        "core_wa": "vincel-whatsapp.service vincel-tg-wabridge.service",
+        "core_tg": "licencias-bot.service",
+        "btn_68": "vincel-watchdog.service",
+        "btn_72": "vincel-proxy.service"
+    }
+    for key, svcs in svc_map.items():
+        act = "enable --now" if key in selected else "disable --now"
+        subprocess.run(f"systemctl {act} {svcs} 2>/dev/null || true", shell=True)
+
+    p = "/usr/local/bin/vincel"
+    if os.path.exists(p):
+        lines = open(p, encoding="utf-8", errors="ignore").readlines()
+        out = []
+        for l in lines:
+            skip = False
+            for k, tag, _, _ in CATALOG:
+                if tag.isdigit() and k not in selected:
+                    if f" {tag} " in l or f"[{tag}]" in l or f"{tag})" in l:
+                        skip = True
+                        break
+            if not skip:
+                out.append(l)
+        open(p, "w", encoding="utf-8").writelines(out)
+        subprocess.run("chmod +x /usr/local/bin/vincel*; chattr -i /usr/bin/vincel /bin/vincel /usr/local/bin/vincel 2>/dev/null || true; ln -sf /usr/local/bin/vincel /usr/bin/vincel; ln -sf /usr/local/bin/vincel /bin/vincel && chattr +i /usr/local/bin/vincel 2>/dev/null || true", shell=True)
+
+    open("/etc/thevincel/modular_profile.json", "w").write(json.dumps(sorted(list(selected)), indent=2))
+    vt.slide_animation(1.6)
+    print(f"\n  {C_GRN}✅ ¡Instalación Modular aplicada! ({len(selected)} módulos activos){C_RST}")
+
+def main():
+    state = {k: d for k, _, _, d in CATALOG}
+    page, per_page = 0, 14
+    while True:
+        os.system("clear")
+        tp = (len(CATALOG) - 1) // per_page + 1
+        chunk = CATALOG[page * per_page : (page + 1) * per_page]
+        cnt = sum(1 for v in state.values() if v)
+        print(f"{C_CYN}{C_BLD}╔══════════════════════════════════════════════════════════════════════╗")
+        print(f"║       🧩 INSTALADOR MODULAR GRANULAR THE VINCEL (SELECCIÓN TOTAL)    ║")
+        print(f"╚══════════════════════════════════════════════════════════════════════╝{C_RST}\n")
+        print(f"  📦 Seleccionados: {C_GRN}{cnt} / {len(CATALOG)}{C_RST}   │   Página: {C_YLW}{page + 1}/{tp}{C_RST}\n")
+        for i, (k, tag, title, _) in enumerate(chunk, 1):
+            chk = f"{C_GRN}[✓]{C_RST}" if state[k] else f"{C_RED}[ ]{C_RST}"
+            print(f"  {C_BLD}{i:2d}.{C_RST} {chk} {C_CYN}[{tag:4s}]{C_RST} {title}")
+        print(f"\n  {C_BLD}[1-{len(chunk)}]{C_RST} Marcar/Desmarcar   {C_CYN}[N]{C_RST} Sig. Pág.   {C_CYN}[P]{C_RST} Ant. Pág.")
+        print(f"  {C_GRN}[A]{C_RST} Marcar TODO         {C_YLW}[M]{C_RST} Desmarcar TODO   {C_RED}[R]{C_RST} Restablecer Limpio")
+        print(f"  {C_MAG}{C_BLD}[I]{C_RST} 🚀 INSTALAR SELECCIÓN AHORA         {C_RED}[0]{C_RST} Salir\n")
+        op = input(f"{C_BLD}👉 Opción: {C_RST}").strip().lower()
+        if op == "0": break
+        elif op == "n": page = (page + 1) % tp
+        elif op == "p": page = (page - 1) % tp
+        elif op == "a":
+            for k in state: state[k] = True
+        elif op == "m":
+            for k in state: state[k] = False
+        elif op == "r": factory_reset()
+        elif op == "i":
+            apply_selection({k for k, v in state.items() if v})
+            input("\n  Presiona Enter...")
+        elif op.isdigit() and 1 <= int(op) <= len(chunk):
+            ks = chunk[int(op) - 1][0]
+            state[ks] = not state[ks]
+
+if __name__ == "__main__":
+    main()

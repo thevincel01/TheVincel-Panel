@@ -1,0 +1,74 @@
+#!/usr/bin/env python3
+import os, re, time, random, string, importlib.machinery, importlib.util
+from datetime import datetime, timedelta
+
+ld = importlib.machinery.SourceFileLoader("vt", "/usr/local/bin/vincel-theme")
+vt = importlib.util.module_from_spec(importlib.util.spec_from_loader("vt", ld))
+ld.exec_module(vt)
+
+C_RST, C_CYN, C_GRN, C_RED, C_YLW, C_BLD = "\033[0m", "\033[38;5;51m", "\033[38;5;46m", "\033[38;5;196m", "\033[38;5;226m", "\033[1m"
+
+def get_lic_file():
+    for p in ("/root/github_release/licencias.txt", "/etc/thevincel/licencias.txt", "/root/licencias_api/licencias.txt"):
+        if os.path.exists(p):
+            return p
+    os.makedirs("/etc/thevincel", exist_ok=True)
+    open("/etc/thevincel/licencias.txt", "w").close()
+    return "/etc/thevincel/licencias.txt"
+
+def gen_key():
+    return "VINCEL-" + "".join(random.choices(string.ascii_uppercase + string.digits, k=6))
+
+def main():
+    while True:
+        os.system("clear")
+        lf = get_lic_file()
+        lines = [l.strip() for l in open(lf, encoding="utf-8", errors="ignore") if l.strip() and not l.startswith("#")]
+        print(f"{C_CYN}{C_BLD}╔══════════════════════════════════════════════════╗")
+        print(f"║   💳 GESTOR DE LICENCIAS COMERCIALES (107)       ║")
+        print(f"╚══════════════════════════════════════════════════╝{C_RST}\n")
+        print(f"  📂 Base activa: {C_CYN}{lf}{C_RST}  │  🔑 Total: {C_GRN}{len(lines)}{C_RST}\n")
+        for idx, l in enumerate(lines[-8:], 1):
+            print(f"  {C_YLW}{idx}.{C_RST} {l[:54]}")
+        print(f"\n  {C_GRN}[1]{C_RST} ➕ Generar Nueva Licencia Comercial")
+        print(f"  {C_CYN}[2]{C_RST} 🔄 Renovar Licencia Existente (+30 Días)")
+        print(f"  {C_YLW}[3]{C_RST} 🔍 Buscar Licencia o IP")
+        print(f"  {C_RED}[0]{C_RST} 🔙 Volver\n")
+        op = input("👉 Elige opción: ").strip()
+        if op == "0": break
+        elif op == "1":
+            ip = input("  🌐 IP del Cliente (ej. 159.54.156.203): ").strip()
+            days = input("  📅 Días de vigencia: ").strip()
+            days = int(days) if days.isdigit() else 30
+            exp = (datetime.now() + timedelta(days=days)).strftime("%Y-%m-%d")
+            key = gen_key()
+            open(lf, "a", encoding="utf-8").write(f"{key}|{ip}|{exp}|ACTIVA\n")
+            vt.slide_animation(1.0)
+            print(f"\n  {C_GRN}✅ Licencia Creada:{C_RST} {C_BLD}{key}{C_RST}  │  IP: {ip}  │  Vence: {exp}")
+            input("\n  Enter...")
+        elif op == "2":
+            q = input("  🔑 Serial o IP a renovar: ").strip()
+            updated, new_lines = False, []
+            for l in open(lf, encoding="utf-8", errors="ignore"):
+                if q and q in l:
+                    parts = l.strip().split("|")
+                    if len(parts) >= 3:
+                        parts[2] = (datetime.now() + timedelta(days=30)).strftime("%Y-%m-%d")
+                        l = "|".join(parts) + "\n"
+                        updated = True
+                new_lines.append(l)
+            if updated:
+                open(lf, "w", encoding="utf-8").writelines(new_lines)
+                print(f"  {C_GRN}✅ Licencia renovada +30 días.{C_RST}")
+            else:
+                print(f"  {C_RED}⚠️ No se encontró ese serial o IP.{C_RST}")
+            input("\n  Enter...")
+        elif op == "3":
+            q = input("  🔍 Buscar término: ").strip().lower()
+            for l in lines:
+                if q in l.lower():
+                    print(f"   • {C_GRN}{l}{C_RST}")
+            input("\n  Enter...")
+
+if __name__ == "__main__":
+    main()

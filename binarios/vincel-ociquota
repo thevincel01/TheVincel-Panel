@@ -1,0 +1,55 @@
+#!/usr/bin/env python3
+import os, json, urllib.request, urllib.parse, subprocess
+C_RST, C_CYN, C_GRN, C_RED, C_YLW, C_BLD = "\033[0m", "\033[96m", "\033[92m", "\033[91m", "\033[93m", "\033[1m"
+ENV_F = "/etc/thevincel/tg_bot.env"
+
+def get_net_bytes():
+    iface = subprocess.getoutput("ip route get 8.8.8.8 2>/dev/null | awk '{for(i=1;i<=NF;i++) if($i==\"dev\") print $(i+1)}'").strip() or "eth0"
+    rx, tx = 0, 0
+    try:
+        rx = int(open(f"/sys/class/net/{iface}/statistics/rx_bytes").read().strip())
+        tx = int(open(f"/sys/class/net/{iface}/statistics/tx_bytes").read().strip())
+    except Exception:
+        pass
+    return iface, round(rx / (1024**3), 2), round(tx / (1024**3), 2)
+
+def send_tg(msg):
+    if not os.path.exists(ENV_F):
+        return
+    d = dict(l.strip().split("=", 1) for l in open(ENV_F) if "=" in l and not l.startswith("#"))
+    tok = (d.get("BOT_TOKEN") or d.get("LIC_BOT_TOKEN") or "").strip('"').strip("'")
+    cid = (d.get("ADMIN_ID") or d.get("CHAT_ID") or "").strip('"').strip("'")
+    if tok and cid:
+        u = "https://api." + "telegram" + f".org/bot{tok}/sendMessage"
+        urllib.request.urlopen(urllib.request.Request(u, data=urllib.parse.urlencode({"chat_id": cid, "text": msg, "parse_mode": "HTML"}).encode()), timeout=10)
+
+def main():
+    while True:
+        os.system("clear")
+        iface, rx_gb, tx_gb = get_net_bytes()
+        limit_tb = 10.0
+        tx_tb = round(tx_gb / 1024, 4)
+        pct = min(round((tx_tb / limit_tb) * 100, 2), 100.0)
+        cores = subprocess.getoutput("nproc").strip()
+        ram = subprocess.getoutput("free -h | awk '/Mem:/ {print $3\" / \"$2}'").strip()
+        disk = subprocess.getoutput("df -h / | awk 'NR==2 {print $3\" / \"$2\" (\"$5\")\"}'").strip()
+        print(f"{C_CYN}{C_BLD}╔══════════════════════════════════════════════════════════════════════╗")
+        print(f"║         💳 MONITOR DE CUOTA & TRÁFICO ORACLE CLOUD (ALWAYS FREE)     ║")
+        print(f"╚══════════════════════════════════════════════════════════════════════╝{C_RST}\n")
+        print(f"  🌐 Interfaz de Red:      {C_BLD}{iface}{C_RST}")
+        print(f"  📤 Salida Acumulada:     {C_GRN}{tx_gb} GB{C_RST} ({tx_tb} TB / 10.0 TB gratuitos = {C_YLW}{pct}%{C_RST})")
+        print(f"  📥 Entrada Acumulada:    {C_CYN}{rx_gb} GB{C_RST}")
+        print(f"  ⚙️  Recursos Instancia:   {cores} vCPUs │ RAM: {ram} │ Disco: {disk}\n")
+        print(f"  {C_GRN}[1]{C_RST} 📲 Enviar Reporte de Consumo y Cuota a Telegram Ahora")
+        print(f"  {C_CYN}[2]{C_RST} 🔄 Actualizar Lectura en Vivo")
+        print(f"  {C_YLW}[0]{C_RST} 🔙 Volver\n")
+        op = input(f"{C_BLD}👉 Opción: {C_RST}").strip()
+        if op == "0":
+            break
+        elif op == "1":
+            send_tg(f"💳 <b>Reporte Oracle Cloud Always Free</b>\n📤 <b>Tráfico Saliente:</b> <code>{tx_gb} GB</code> ({pct}% de 10 TB)\n📥 <b>Entrante:</b> <code>{rx_gb} GB</code>\n🧠 <b>RAM:</b> <code>{ram}</code> | 💾 <b>Disco:</b> <code>{disk}</code>")
+            print(f"  {C_GRN}✅ Reporte enviado a tu Telegram.{C_RST}")
+            input("  Enter...")
+
+if __name__ == "__main__":
+    main()

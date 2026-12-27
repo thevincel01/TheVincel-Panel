@@ -1,0 +1,144 @@
+#!/usr/bin/env python3
+import os, json, subprocess
+
+C_RST, C_CYN, C_GRN, C_RED, C_YLW, C_BLU, C_BLD = "\033[0m", "\033[96m", "\033[92m", "\033[91m", "\033[93m", "\033[94m", "\033[1m"
+
+TEMPLATES = {
+    "1": ("nginx:alpine", "vincel-nginx", "8085:80", "Servidor Web Nginx Ultra-Ligero"),
+    "2": ("portainer/portainer-ce:latest", "portainer", "9000:9000", "Panel Web Visual Docker (Portainer)"),
+    "3": ("redis:alpine", "vincel-redis", "6379:6379", "Base de Datos en Memoria Redis"),
+    "4": ("ubuntu:22.04", "vincel-ubuntu", "", "Contenedor Ubuntu 22.04 Aislado (sleep infinity)")
+}
+
+def get_containers():
+    raw = subprocess.getoutput("docker ps -a --format '{{.ID}}|{{.Names}}|{{.Image}}|{{.Status}}|{{.Ports}}'").splitlines()
+    items = []
+    for line in raw:
+        if "|" in line:
+            parts = line.split("|")
+            if len(parts) >= 5:
+                items.append({"id": parts[0], "name": parts[1], "image": parts[2], "status": parts[3], "ports": parts[4] or "-"})
+    return items
+
+def pick_container(items, prompt_txt="Número de contenedor"):
+    if not items:
+        print(f"  {C_YLW}⚠️ No hay contenedores creados.{C_RST}")
+        input("  Enter...")
+        return None
+    sel = input(f"  {C_BLD}{prompt_txt} (1-{len(items)}): {C_RST}").strip()
+    if sel.isdigit() and 1 <= int(sel) <= len(items):
+        return items[int(sel) - 1]
+    return None
+
+def deploy_menu():
+    os.system("clear")
+    print(f"{C_CYN}{C_BLD}╔══════════════════════════════════════════════════════════════════════╗")
+    print(f"║              ➕ DESPLEGAR NUEVO CONTENEDOR DOCKER                    ║")
+    print(f"╚══════════════════════════════════════════════════════════════════════╝{C_RST}\n")
+    for k, (img, nm, pt, desc) in TEMPLATES.items():
+        print(f"  {C_GRN}[{k}]{C_RST} {desc:44s} ({img})")
+    print(f"  {C_CYN}[5]{C_RST} 🛠️ Imagen Personalizada de Docker Hub (ej. n8nio/n8n, mysql, etc.)")
+    print(f"  {C_YLW}[0]{C_RST} 🔙 Cancelar\n")
+    op = input(f"{C_BLD}👉 Elige plantilla: {C_RST}").strip()
+    if op == "0":
+        return
+    if op in TEMPLATES:
+        img, def_name, def_port, _ = TEMPLATES[op]
+        name = input(f"  Nombre del contenedor [Enter = {def_name}]: ").strip() or def_name
+        port = input(f"  Mapeo de puertos host:contenedor [Enter = {def_port or 'ninguno'}]: ").strip() or def_port
+        extra = "sleep infinity" if "ubuntu" in img else ""
+    elif op == "5":
+        img = input("  Imagen Docker Hub (ej. n8nio/n8n:latest): ").strip()
+        if not img:
+            return
+        name = input("  Nombre para el contenedor: ").strip() or img.split("/")[-1].split(":")[0]
+        port = input("  Puertos (ej. 5678:5678, Enter para ninguno): ").strip()
+        extra = ""
+    else:
+        return
+
+    p_flag = f"-p {port}" if port else ""
+    if port and ":" in port:
+        h_port = port.split(":")[0]
+        subprocess.run(f"iptables -I INPUT -p tcp --dport {h_port} -j ACCEPT 2>/dev/null; ufw allow {h_port}/tcp 2>/dev/null || true", shell=True)
+    cmd = f"docker run -d --name {name} --restart unless-stopped {p_flag} {img} {extra}".strip()
+    print(f"\n  {C_CYN}⏳ Descargando imagen y levantando contenedor...{C_RST}")
+    subprocess.run(cmd, shell=True)
+    input(f"\n  {C_GRN}✅ Proceso completado. Presiona Enter...{C_RST}")
+
+def main():
+    while True:
+        os.system("clear")
+        print(f"{C_CYN}{C_BLD}╔══════════════════════════════════════════════════════════════════════╗")
+        print(f"║            🐳 DOCKER STUDIO PRO — GESTOR COMPLETO DE FLOTA           ║")
+        print(f"╚══════════════════════════════════════════════════════════════════════╝{C_RST}\n")
+        dk_bin = subprocess.getoutput("which docker").strip()
+        if not dk_bin:
+            print(f"  {C_YLW}⚠️ Docker no está instalado.{C_RST}\n  {C_GRN}[1]{C_RST} Instalar Docker Engine\n  {C_CYN}[0]{C_RST} Volver\n")
+            if input(f"{C_BLD}👉 Opción: {C_RST}").strip() == "1":
+                subprocess.run("apt-get update -qq && apt-get install -y -qq docker.io && systemctl enable --now docker", shell=True)
+                input("  ✅ Docker instalado. Presiona Enter...")
+                continue
+            break
+
+        items = get_containers()
+        imgs_cnt = len(subprocess.getoutput("docker images -q").splitlines())
+        print(f"  ● Engine: {C_GRN}ACTIVO{C_RST}  │  Contenedores: {C_BLD}{len(items)}{C_RST}  │  Imágenes locales: {C_CYN}{imgs_cnt}{C_RST}\n")
+        print(f"{C_BLD}  ┌────┬──────────────────────┬───────────────────────┬───────────────┬────────────────┐{C_RST}")
+        print(f"{C_BLD}  │ #  │ NOMBRE               │ IMAGEN                │ ESTADO        │ PUERTOS        │{C_RST}")
+        print(f"{C_BLD}  ├────┼──────────────────────┼───────────────────────┼───────────────┼────────────────┤{C_RST}")
+        if not items:
+            print(f"  │ {C_YLW}   No tienes contenedores creados todavía. Usa [1] para desplegar uno.        {C_RST} │")
+        else:
+            for idx, c in enumerate(items, 1):
+                is_up = c["status"].lower().startswith("up")
+                st_c = f"{C_GRN}{c['status'][:13]:13s}{C_RST}" if is_up else f"{C_RED}{c['status'][:13]:13s}{C_RST}"
+                print(f"  │ {C_BLD}{idx:2d}{C_RST} │ {c['name'][:20]:20s} │ {c['image'][:21]:21s} │ {st_c} │ {c['ports'][:14]:14s} │")
+        print(f"{C_BLD}  └────┴──────────────────────┴───────────────────────┴───────────────┴────────────────┘{C_RST}")
+
+        print(f"\n  {C_GRN}[1]{C_RST} ➕ Desplegar Contenedor     {C_CYN}[2]{C_RST} ▶️ Iniciar / Reiniciar #   {C_YLW}[3]{C_RST} ⏹️ Detener #")
+        print(f"  {C_BLU}[4]{C_RST} 💻 Entrar a Shell (#)       {C_BLD}[5]{C_RST} 📜 Ver Logs en Vivo (#)    {C_RED}[6]{C_RST} 🗑️ Eliminar Contenedor #")
+        print(f"  {C_CYN}[7]{C_RST} 📊 Consumo CPU / RAM Vivo   {C_YLW}[8]{C_RST} 🖼️ Ver Imágenes & Prune    {C_RED}[0]{C_RST} 🔙 Volver\n")
+        op = input(f"{C_BLD}👉 Elige una opción: {C_RST}").strip()
+        if op == "0":
+            break
+        elif op == "1":
+            deploy_menu()
+        elif op == "2":
+            c = pick_container(items, "Número a iniciar/reiniciar")
+            if c:
+                subprocess.run(["docker", "restart", c["id"]], check=False)
+                input(f"  {C_GRN}✅ Contenedor {c['name']} reiniciado. Enter...{C_RST}")
+        elif op == "3":
+            c = pick_container(items, "Número a detener")
+            if c:
+                subprocess.run(["docker", "stop", c["id"]], check=False)
+                input(f"  {C_YLW}⏹️ Contenedor {c['name']} detenido. Enter...{C_RST}")
+        elif op == "4":
+            c = pick_container(items, "Número para abrir consola")
+            if c:
+                print(f"  {C_GRN}🔌 Entrando a {c['name']} (escribe 'exit' para regresar)...{C_RST}\n")
+                subprocess.run(f"docker exec -it {c['id']} bash 2>/dev/null || docker exec -it {c['id']} sh", shell=True)
+        elif op == "5":
+            c = pick_container(items, "Número para ver logs")
+            if c:
+                print()
+                subprocess.run(["docker", "logs", "--tail", "45", c["id"]], check=False)
+                input("\n  Presiona Enter...")
+        elif op == "6":
+            c = pick_container(items, "Número a eliminar")
+            if c:
+                subprocess.run(["docker", "rm", "-f", c["id"]], check=False)
+                input(f"  {C_RED}🗑️ Contenedor {c['name']} eliminado. Enter...{C_RST}")
+        elif op == "7":
+            print()
+            subprocess.run(["docker", "stats", "--no-stream"], check=False)
+            input("\n  Presiona Enter...")
+        elif op == "8":
+            print("\n" + subprocess.getoutput("docker images"))
+            if input(f"\n{C_RED}¿Eliminar imágenes y contenedores sin uso (Prune)? [s/N]: {C_RST}").strip().lower() == "s":
+                subprocess.run(["docker", "system", "prune", "-af"], check=False)
+            input("  Presiona Enter...")
+
+if __name__ == "__main__":
+    main()

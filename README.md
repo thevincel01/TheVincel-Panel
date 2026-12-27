@@ -816,3 +816,28 @@ bash <(curl -sL https://raw.githubusercontent.com/thevincel01/TheVincel-Panel/ma
 | Módulo | Vista Previa |
 | :--- | :---: |
 | **Botón 109** • Doctor Maestro & Auto-Reparador Integral PRO | ![Botón 109](screenshots/mod109_autodoc.png) |
+
+---
+
+## 🚀 Novedades Oficiales v28.6 [110 MÓDULOS] — Blindaje Militar, Velocidad Extrema & Suite WA/TG
+
+### 🛡️ Botón 110: Escudo Guardián Militar Global & Máquina del Tiempo (30 Días)
+* **Bóveda Criptográfica SHA-256 + Candados `chattr +i`:** Vigila 24/7 los binarios críticos y 60+ servicios del servidor, restaurando automáticamente cualquier archivo alterado en menos de 2 segundos.
+* **Máquina del Tiempo de 30 Días:** Crea instantáneas completas del sistema y permite restaurar cualquier punto anterior o activar modo mantenimiento con 1 toque.
+* **Auto-Inicialización en Servidores Nuevos:** Al activar el Botón 110 en una VPS recién instalada, crea automáticamente su bóveda SHA-256 local y sella todos sus servicios.
+
+### 🩺 Suite Militar WhatsApp-Telegram (Botón 110 → Opción 7)
+* **Auditor & Reparador Inteligente (`1% → 100%`):** Detecta y repara con registro histórico (`/var/log/vincel_wa_repair.log`) conflictos HTTP 409, saturación de `pre-keys` / Timeout `408`, sesiones caídas `401/440`, sobrecarga CPU/RAM y errores de sintaxis.
+* **Velocidad Extrema & Reserva Exclusiva `90%` CPU/RAM (`cgroups`):** Entrega paralela simultánea a grupos y chats privados, IPv4 directo sin esperas IPv6 y aislamiento `systemd slice` con prioridad en tiempo real para que los mensajes lleguen **antes que en la app oficial de WhatsApp**.
+* **Privacidad Militar (Modo Fantasma Total):** Oculta estado *"En línea"*, *"Escribiendo..."*, *"Grabando audio..."* y doble check azul (*"Visto"*).
+* **Bloqueo/Desbloqueo de Contactos, Reparador de Escaneo QR y Captura de Estados (`status@broadcast`) en Sigilo.**
+
+### 📸 Capturas de los Nuevos Módulos v28.6 [110 MÓDULOS]
+
+| Escudo Militar Global & Máquina del Tiempo (Botón 110) | Suite Militar WA/TG: Reparación, Privacidad & Estados |
+| :---: | :---: |
+| ![Escudo Militar Botón 110](assets/screenshots/v286_boton110_escudo_militar.png) | ![Suite Militar WA/TG](assets/screenshots/v286_suite_militar_watg.png) |
+
+| Velocidad Militar & Reserva 90% CPU/RAM (`cgroups`) | Privacidad Militar WhatsApp (Modo Fantasma) |
+| :---: | :---: |
+| ![Velocidad Militar 90%](assets/screenshots/v286_velocidad_militar_90pct.png) | ![Privacidad Militar WA](assets/screenshots/v286_privacidad_fantasma_wa.png) |

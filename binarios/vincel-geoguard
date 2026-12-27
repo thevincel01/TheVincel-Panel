@@ -1,0 +1,55 @@
+#!/usr/bin/env python3
+import os, re, urllib.request, subprocess
+C_RST, C_CYN, C_GRN, C_RED, C_YLW, C_BLD = "\033[0m", "\033[96m", "\033[92m", "\033[91m", "\033[93m", "\033[1m"
+
+def main():
+    while True:
+        os.system("clear")
+        print(f"{C_CYN}{C_BLD}╔══════════════════════════════════════════════════════════════════════╗")
+        print(f"║           🌍 CORTAFUEGOS GEOGRÁFICO & ANTI-DDOS (GEOGUARD)           ║")
+        print(f"╚══════════════════════════════════════════════════════════════════════╝{C_RST}\n")
+        sets = subprocess.getoutput("ipset list -n 2>/dev/null | grep '^vincel_geo_'").splitlines()
+        print(f"  🛡️ Países bloqueados actualmente ({len(sets)}): {C_RED}{', '.join([s.replace('vincel_geo_', '').upper() for s in sets]) or 'Ninguno'}{C_RST}\n")
+        print(f"  {C_RED}[1]{C_RST} 🚫 Bloquear Tráfico Completo de un País (ej. cn, ru, kp, ir)")
+        print(f"  {C_GRN}[2]{C_RST} ✅ Desbloquear País")
+        print(f"  {C_YLW}[3]{C_RST} ⚡ Activar Protección Anti-SYN Flood / Escaneo Rápido de Puertos")
+        print(f"  {C_CYN}[0]{C_RST} 🔙 Volver\n")
+        op = input(f"{C_BLD}👉 Opción: {C_RST}").strip()
+        if op == "0":
+            break
+        elif op == "1":
+            cc = input("  Código ISO del país de 2 letras (ej. cn, ru, br, in): ").strip().lower()
+            if not re.match(r"^[a-z]{2}$", cc):
+                continue
+            print(f"  {C_CYN}⏳ Instalando ipset y descargando rangos IP oficiales de {cc.upper()}...{C_RST}")
+            subprocess.run("which ipset >/dev/null 2>&1 || (apt-get update -qq && apt-get install -y -qq ipset)", shell=True)
+            try:
+                url = f"https://ipdeny.com{cc}.zone"
+                zones = urllib.request.urlopen(url, timeout=15).read().decode("utf-8").splitlines()
+                sname = f"vincel_geo_{cc}"
+                subprocess.run(f"ipset create {sname} hash:net -exist && ipset flush {sname}", shell=True)
+                restore_txt = "\n".join([f"add {sname} {z.strip()}" for z in zones if z.strip() and not z.startswith("#")])
+                subprocess.run(["ipset", "restore"], input=restore_txt, text=True, check=True)
+                subprocess.run(f"iptables -C INPUT -m set --match-set {sname} src -j DROP 2>/dev/null || iptables -I INPUT -m set --match-set {sname} src -j DROP", shell=True)
+                print(f"  {C_RED}🚫 Bloqueados {len(zones)} rangos IP del país {cc.upper()}.{C_RST}")
+            except Exception as e:
+                print(f"  {C_RED}❌ Error descargando zona: {e}{C_RST}")
+            input("  Enter...")
+        elif op == "2":
+            cc = input("  Código ISO del país a desbloquear: ").strip().lower()
+            sname = f"vincel_geo_{cc}"
+            subprocess.run(f"iptables -D INPUT -m set --match-set {sname} src -j DROP 2>/dev/null; ipset destroy {sname} 2>/dev/null || true", shell=True)
+            print(f"  {C_GRN}✅ País {cc.upper()} desbloqueado.{C_RST}")
+            input("  Enter...")
+        elif op == "3":
+            cmds = (
+                "sysctl -w net.ipv4.tcp_syncookies=1 net.ipv4.icmp_echo_ignore_broadcasts=1 >/dev/null; "
+                "iptables -C INPUT -p tcp --syn -m limit --limit 25/s --limit-burst 50 -j ACCEPT 2>/dev/null || "
+                "iptables -A INPUT -p tcp --syn -m limit --limit 25/s --limit-burst 50 -j ACCEPT"
+            )
+            subprocess.run(cmds, shell=True)
+            print(f"  {C_GRN}✅ Protección Anti-SYN Flood activada.{C_RST}")
+            input("  Enter...")
+
+if __name__ == "__main__":
+    main()

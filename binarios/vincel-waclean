@@ -1,0 +1,50 @@
+#!/usr/bin/env python3
+import os, glob, subprocess
+C_RST, C_CYN, C_GRN, C_RED, C_YLW, C_BLD = "\033[0m", "\033[96m", "\033[92m", "\033[91m", "\033[93m", "\033[1m"
+
+def get_auth_dirs():
+    dirs = []
+    for base in ["/etc/thevincel/whatsapp_bot"] + glob.glob("/etc/thevincel/whatsapp_bot_clone_*"):
+        if os.path.isdir(base):
+            for sub in os.listdir(base):
+                if "auth" in sub or "baileys" in sub:
+                    p = os.path.join(base, sub)
+                    if os.path.isdir(p):
+                        dirs.append(p)
+    return dirs
+
+def main():
+    while True:
+        os.system("clear")
+        adirs = get_auth_dirs()
+        print(f"{C_CYN}{C_BLD}╔══════════════════════════════════════════════════════════════════════╗")
+        print(f"║       🧹 PURGADOR SEGURO DE CACHÉ WHATSAPP (SIN CERRAR SESIÓN)       ║")
+        print(f"╚══════════════════════════════════════════════════════════════════════╝{C_RST}\n")
+        total_junk = 0
+        for d in adirs:
+            all_f = os.listdir(d)
+            junk = [f for f in all_f if f.startswith(("pre-key-", "sender-key-", "app-state-sync-version-"))]
+            total_junk += len(junk)
+            print(f"  📁 {os.path.basename(os.path.dirname(d))}/{os.path.basename(d)}: {C_BLW if False else C_CYN}{len(all_f)} archivos{C_RST} ({C_YLW}{len(junk)} temporales{C_RST})")
+        print(f"\n  🔒 {C_GRN}Protección Garantizada:{C_RST} Nunca toca <code>creds.json</code> ni <code>session-*</code> (tu sesión sigue activa).")
+        print(f"\n  {C_GRN}[1]{C_RST} ⚡ Purgar {total_junk} Archivos Temporales (pre-key / sender-key) y Reiniciar WA")
+        print(f"  {C_CYN}[0]{C_RST} 🔙 Volver\n")
+        op = input(f"{C_BLD}👉 Opción: {C_RST}").strip()
+        if op == "0":
+            break
+        elif op == "1":
+            removed = 0
+            for d in adirs:
+                for f in os.listdir(d):
+                    if f.startswith(("pre-key-", "sender-key-", "app-state-sync-version-")):
+                        try:
+                            os.remove(os.path.join(d, f))
+                            removed += 1
+                        except Exception:
+                            pass
+            subprocess.run("systemctl restart vincel-whatsapp.service vincel-wa-clone-*.service 2>/dev/null || true", shell=True)
+            print(f"  {C_GRN}✅ Eliminados {removed} archivos basura. Sesiones activas y rápidas.{C_RST}")
+            input("  Enter...")
+
+if __name__ == "__main__":
+    main()

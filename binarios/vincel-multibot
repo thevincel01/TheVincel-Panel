@@ -1,0 +1,102 @@
+#!/usr/bin/env python3
+import os, re, shutil, subprocess
+C_RST, C_CYN, C_GRN, C_RED, C_YLW, C_BLD = "\033[0m", "\033[96m", "\033[92m", "\033[91m", "\033[93m", "\033[1m"
+BASE_WA = "/etc/thevincel/whatsapp_bot"
+
+def list_clones():
+    if not os.path.exists("/etc/thevincel"):
+        return []
+    return sorted([d for d in os.listdir("/etc/thevincel") if d.startswith("whatsapp_bot_clone_")])
+
+def get_svc(clone_dir):
+    return f"vincel-wa-{clone_dir.replace('whatsapp_bot_', '').replace('_', '-')}.service"
+
+def patch_clone_isolation(dst_dir, port_num):
+    idx_js = os.path.join(dst_dir, "index.js")
+    if os.path.exists(idx_js):
+        src = open(idx_js, encoding="utf-8", errors="ignore").read()
+        src = re.sub(r'\b3001\b', str(port_num), src)
+        src = src.replace("/etc/thevincel/whatsapp_bot/", f"{dst_dir}/")
+        src = src.replace("/tmp/wa_tg_reply_queue.json", f"/tmp/wa_tg_reply_queue_{port_num}.json")
+        src = src.replace("/var/spool/vincel_wa_outbox", f"/var/spool/vincel_wa_outbox_{port_num}")
+        os.makedirs(f"/var/spool/vincel_wa_outbox_{port_num}", exist_ok=True)
+        open(idx_js, "w", encoding="utf-8").write(src)
+
+def main():
+    while True:
+        os.system("clear")
+        clones = list_clones()
+        print(f"{C_CYN}{C_BLD}╔══════════════════════════════════════════════════════════════════════╗")
+        print(f"║          🧬 CLONADOR DE INSTANCIAS MULTI-BOT (WHATSAPP)              ║")
+        print(f"╚══════════════════════════════════════════════════════════════════════╝{C_RST}\n")
+        print(f"  📦 Instancia Principal: {C_GRN}{BASE_WA}{C_RST}")
+        print(f"  🧬 Clones Creados:      {C_CYN}{len(clones)}{C_RST}\n")
+        for i, c in enumerate(clones, 1):
+            st = subprocess.getoutput(f"systemctl is-active {get_svc(c)}").strip()
+            col = C_GRN if st == "active" else C_RED
+            print(f"    [{i}] {c:30s} -> {col}{st}{C_RST}")
+
+        print(f"\n  {C_GRN}[1]{C_RST} ➕ Crear Nueva Instancia Clonada (Número Extra)")
+        print(f"  {C_GRN}[2]{C_RST} ▶️  Iniciar un Clon")
+        print(f"  {C_YLW}[3]{C_RST} ⏹️  Detener un Clon")
+        print(f"  {C_CYN}[4]{C_RST} 🔄 Reiniciar un Clon")
+        print(f"  {C_CYN}[5]{C_RST} 📱 Vincular Número / Ver QR en Vivo de un Clon")
+        print(f"  {C_RED}[6]{C_RST} 🗑️  Eliminar un Clon")
+        print(f"  {C_YLW}[0]{C_RST} 🔙 Volver\n")
+
+        op = input(f"{C_BLD}👉 Opción: {C_RST}").strip()
+        if op == "0":
+            break
+        elif op == "1":
+            tag = re.sub(r"[^a-z0-9]", "", input("  Nombre corto para el clon (ej. ventas / soporte2): ").strip().lower())
+            if not tag or not os.path.exists(BASE_WA):
+                continue
+            dst = f"/etc/thevincel/whatsapp_bot_clone_{tag}"
+            shutil.rmtree(dst, ignore_errors=True)
+            shutil.copytree(BASE_WA, dst, ignore=shutil.ignore_patterns("*auth*", "*session*", "*baileys*", "node_modules"))
+            if os.path.exists(os.path.join(BASE_WA, "node_modules")):
+                os.symlink(os.path.join(BASE_WA, "node_modules"), os.path.join(dst, "node_modules"))
+            port_num = 3011 + len(clones)
+            open(os.path.join(dst, "package.json"), "w").write('{"type": "module"}\n')
+            patch_clone_isolation(dst, port_num)
+            svc_name = f"vincel-wa-clone-{tag}.service"
+            svc_body = f"[Unit]\nDescription=TheVincel WA Clone ({tag})\nAfter=network.target\n\n[Service]\nWorkingDirectory={dst}\nExecStart=/usr/local/bin/node {dst}/index.js\nRestart=always\nRestartSec=5\n\n[Install]\nWantedBy=multi-user.target\n"
+            open(f"/etc/systemd/system/{svc_name}", "w").write(svc_body)
+            subprocess.run(f"systemctl daemon-reload && systemctl enable --now {svc_name}", shell=True)
+            print(f"  {C_GRN}✅ Clon '{tag}' creado e iniciado en puerto {port_num}.{C_RST}")
+            input("  Enter...")
+        elif op in ("2", "3", "4", "5", "6") and clones:
+            idx = input(f"  Número de clon (1-{len(clones)}): ").strip()
+            if not (idx.isdigit() and 1 <= int(idx) <= len(clones)):
+                continue
+            c = clones[int(idx) - 1]
+            svc = get_svc(c)
+            dst = f"/etc/thevincel/{c}"
+            if op == "2":
+                patch_clone_isolation(dst, 3010 + int(idx))
+                if not os.path.exists(f"/etc/systemd/system/{svc}"):
+                    svc_body = f"[Unit]\nDescription=TheVincel WA Clone ({c})\nAfter=network.target\n\n[Service]\nWorkingDirectory={dst}\nExecStart=/usr/local/bin/node {dst}/index.js\nRestart=always\nRestartSec=5\n\n[Install]\nWantedBy=multi-user.target\n"
+                    open(f"/etc/systemd/system/{svc}", "w").write(svc_body)
+                subprocess.run(f"systemctl daemon-reload && systemctl enable --now {svc}", shell=True)
+                st = subprocess.getoutput(f"systemctl is-active {svc}").strip()
+                print(f"  {C_GRN}▶️ Estado de {c}: {st}{C_RST}")
+                input("  Enter...")
+            elif op == "3":
+                subprocess.run(["systemctl", "stop", svc], check=False)
+                print(f"  {C_YLW}⏹️ Clon {c} detenido.{C_RST}")
+                input("  Enter...")
+            elif op == "4":
+                patch_clone_isolation(dst, 3010 + int(idx))
+                subprocess.run(f"systemctl daemon-reload && systemctl restart {svc}", shell=True)
+                print(f"  {C_GRN}🔄 Clon {c} reiniciado.{C_RST}")
+                input("  Enter...")
+            elif op == "5":
+                print(f"\n  {C_CYN}📺 Logs y QR en vivo de {svc} (Presiona Ctrl+C para salir)...{C_RST}\n")
+                subprocess.run(["journalctl", "-u", svc, "-n", "25", "-f"], check=False)
+            elif op == "6":
+                subprocess.run(f"systemctl disable --now {svc} 2>/dev/null; rm -f /etc/systemd/system/{svc}; rm -rf {dst}", shell=True)
+                print(f"  {C_RED}🗑️ Clon {c} eliminado.{C_RST}")
+                input("  Enter...")
+
+if __name__ == "__main__":
+    main()

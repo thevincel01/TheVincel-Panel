@@ -1,0 +1,41 @@
+#!/usr/bin/env python3
+import os, re, subprocess
+C_RST, C_CYN, C_GRN, C_RED, C_YLW, C_BLD = "\033[0m", "\033[96m", "\033[92m", "\033[91m", "\033[93m", "\033[1m"
+
+def main():
+    while True:
+        os.system("clear")
+        print(f"{C_CYN}{C_BLD}╔══════════════════════════════════════════════════════════════════════╗")
+        print(f"║         🕵️  RADAR DE CONEXIONES & BLOQUEO DE INTRUSOS (FW)           ║")
+        print(f"╚══════════════════════════════════════════════════════════════════════╝{C_RST}\n")
+        conns = subprocess.getoutput("ss -tn state established | awk 'NR>1 {print $5}' | cut -d: -f1 | sort | uniq -c | sort -nr | head -n 8")
+        fails = subprocess.getoutput("grep 'Failed password' /var/log/auth.log 2>/dev/null | awk '{print $(NF-3)}' | sort | uniq -c | sort -nr | head -n 5")
+        print(f"  {C_GRN}🌐 CONEXIONES ACTIVAS EN VIVO:{C_RST}")
+        print(conns or "    Sin conexiones externas activas.")
+        print(f"\n  {C_RED}🚨 TOP INTENTOS FALLIDOS SSH:{C_RST}")
+        print(fails or "    Sin ataques recientes detectados.")
+        print(f"\n  {C_RED}[1]{C_RST} Bloquear IP Maliciosa (iptables + ufw)")
+        print(f"  {C_GRN}[2]{C_RST} Desbloquear IP")
+        print(f"  {C_YLW}[3]{C_RST} Ver Reglas de Bloqueo Activas")
+        print(f"  {C_CYN}[0]{C_RST} Volver\n")
+        op = input(f"{C_BLD}👉 Opción: {C_RST}").strip()
+        if op == "0":
+            break
+        elif op == "1":
+            ip = input("  IP a bloquear: ").strip()
+            if re.match(r"^\d+\.\d+\.\d+\.\d+$", ip):
+                subprocess.run(f"iptables -I INPUT -s {ip} -j DROP; ufw deny from {ip} 2>/dev/null || true", shell=True)
+                print(f"  {C_RED}🚫 IP {ip} bloqueada.{C_RST}")
+                input("  Enter...")
+        elif op == "2":
+            ip = input("  IP a desbloquear: ").strip()
+            if re.match(r"^\d+\.\d+\.\d+\.\d+$", ip):
+                subprocess.run(f"iptables -D INPUT -s {ip} -j DROP 2>/dev/null || true; ufw delete deny from {ip} 2>/dev/null || true", shell=True)
+                print(f"  {C_GRN}✅ IP {ip} liberada.{C_RST}")
+                input("  Enter...")
+        elif op == "3":
+            print("\n" + subprocess.getoutput("iptables -L INPUT -n --line-numbers | grep DROP || echo 'Sin IPs bloqueadas.'"))
+            input("\n  Enter...")
+
+if __name__ == "__main__":
+    main()

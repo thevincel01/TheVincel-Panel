@@ -1,0 +1,44 @@
+#!/usr/bin/env python3
+import os, subprocess
+from datetime import datetime
+C_RST, C_CYN, C_GRN, C_RED, C_YLW, C_BLD = "\033[0m", "\033[96m", "\033[92m", "\033[91m", "\033[93m", "\033[1m"
+SVCS = {
+    "1": ("vincel-whatsapp.service", "WhatsApp Bot (Baileys)"),
+    "2": ("vincel-tg-wabridge.service", "Puente Telegram <-> WhatsApp"),
+    "3": ("licencias-bot.service", "Panel Admin PRO"),
+    "4": ("vincel-watchdog.service", "Centinela 24/7"),
+    "5": ("vincel-proxy.service", "Servidor Proxies SOCKS5")
+}
+
+def main():
+    while True:
+        os.system("clear")
+        print(f"{C_CYN}{C_BLD}╔══════════════════════════════════════════════════════════════════════╗")
+        print(f"║           🔍 VISOR & BUSCADOR FORENSE DE LOGS EN VIVO                ║")
+        print(f"╚══════════════════════════════════════════════════════════════════════╝{C_RST}\n")
+        for k, (svc, lbl) in SVCS.items():
+            print(f"  {C_GRN}[{k}]{C_RST} {lbl:32s} ({svc})")
+        print(f"  {C_YLW}[6]{C_RST} 🔎 Buscar Palabra Clave en Todos los Logs Hoy (ej. Error / 409 / SSH)")
+        print(f"  {C_RED}[0]{C_RST} 🔙 Volver\n")
+        op = input(f"{C_BLD}👉 Opción: {C_RST}").strip()
+        if op == "0":
+            break
+        elif op in SVCS:
+            svc, lbl = SVCS[op]
+            print(f"\n{C_YLW}--- Últimas 35 líneas de {lbl} ---{C_RST}\n")
+            subprocess.run(["journalctl", "-u", svc, "-n", "35", "--no-pager"], check=False)
+            exp = input(f"\n{C_CYN}¿Exportar log completo de hoy a /tmp? [s/N]: {C_RST}").strip().lower()
+            if exp == "s":
+                fn = f"/tmp/log_{svc}_{datetime.now().strftime('%H%M%S')}.txt"
+                subprocess.run(f"journalctl -u {svc} --since today --no-pager > '{fn}'", shell=True)
+                print(f"  {C_GRN}✅ Guardado en: {fn}{C_RST}")
+                input("  Enter...")
+        elif op == "6":
+            kw = input("  Palabra o número a buscar: ").strip()
+            if kw:
+                print()
+                subprocess.run(["journalctl", "--since", "today", "--no-pager", "-g", kw], check=False)
+                input("\n  Presiona Enter...")
+
+if __name__ == "__main__":
+    main()

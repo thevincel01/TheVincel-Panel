@@ -1,0 +1,79 @@
+#!/usr/bin/env bash
+set -e
+
+echo "========================================================"
+echo " 🔄 ASISTENTE DE MIGRACIÓN DE TELEGRAM — THE VINCEL PRO "
+echo "========================================================"
+echo ""
+
+read -rp "1. Pega el NUEVO Chat ID de Telegram (ej. 902139704): " NEW_CID
+read -rp "2. Pega el Token del Bot PUENTE WHATSAPP: " NEW_WA_TOK
+read -rp "3. Pega el Token del Bot ADMIN/CENTINELA (deja vacío si esta VPS solo usa Puente WA): " NEW_ADM_TOK
+read -rp "4. ¿Deseas borrar la sesión actual de WhatsApp para vincular un número nuevo? (s/N): " RESET_WA
+
+if [[ -z "$NEW_CID" || -z "$NEW_WA_TOK" ]]; then
+    echo "❌ Error: El Chat ID y el Token del Puente WhatsApp son obligatorios."
+    exit 1
+fi
+
+echo ""
+echo "⏳ Actualizando credenciales en todos los módulos..."
+
+# 1. Actualizar /etc/thevincel/wa_bridge.env
+mkdir -p /etc/thevincel
+cat << EOF > /etc/thevincel/wa_bridge.env
+WA_BRIDGE_TOKEN="$NEW_WA_TOK"
+TG_ADMIN_ID="$NEW_CID"
+EOF
+chmod 600 /etc/thevincel/wa_bridge.env
+
+# 2. Actualizar /etc/thevincel/tg_bot.env si existe
+if [[ -f /etc/thevincel/tg_bot.env ]]; then
+    python3 - << PYEOF
+p = "/etc/thevincel/tg_bot.env"
+lines = open(p, encoding="utf-8", errors="ignore").readlines()
+out = []
+for l in lines:
+    if "=" in l and not l.strip().startswith("#"):
+        k, v = l.split("=", 1)
+        ku = k.strip().upper()
+        if any(x in ku for x in ("ADMIN", "CHAT_ID", "OWNER")):
+            out.append(f'{k.strip()}="$NEW_CID"\n')
+        elif any(x in ku for x in ("BRIDGE", "WA_", "MIRROR", "CAPIZ")):
+            out.append(f'{k.strip()}="$NEW_WA_TOK"\n')
+        elif "$NEW_ADM_TOK" and any(x in ku for x in ("BOT_TOKEN", "LIC", "CENTINELA", "TG_TOKEN")):
+            out.append(f'{k.strip()}="$NEW_ADM_TOK"\n')
+        else:
+            out.append(l)
+    else:
+        out.append(l)
+open(p, "w", encoding="utf-8").writelines(out)
+PYEOF
+fi
+
+# 3. Actualizar /root/licencias_api/bot.py si existe (VPS Maestro)
+if [[ -f /root/licencias_api/bot.py ]]; then
+    ADM_USE="${NEW_ADM_TOK:-$NEW_WA_TOK}"
+    sed -i "s|^BOT_TOKEN = .*|BOT_TOKEN = \"$ADM_USE\"|" /root/licencias_api/bot.py
+    sed -i "s|^ADMIN_ID = .*|ADMIN_ID = $NEW_CID|" /root/licencias_api/bot.py
+    python3 -m py_compile /root/licencias_api/bot.py
+fi
+
+# 4. Limpiar estados y caché de chats anteriores
+rm -f /etc/thevincel/wa_bridge_state.json /tmp/vincel_admin_ui_state.json
+rm -rf /etc/thevincel/wa_msg_cache/* /etc/thevincel/wa_outbox/* /var/spool/vincel_wa_outbox/* 2>/dev/null || true
+
+# 5. Limpiar sesión de WhatsApp si el usuario eligió vincular número nuevo
+if [[ "${RESET_WA,,}" == "s" || "${RESET_WA,,}" == "y" ]]; then
+    echo "🧹 Limpiando sesión anterior de WhatsApp..."
+    rm -rf /etc/thevincel/wa_bot/auth_info* /etc/thevincel/wa_bot/session* /etc/thevincel/wa_bot/baileys_auth* \
+           /etc/thevincel/whatsapp_bot/auth_info* /etc/thevincel/whatsapp_bot/session* /etc/thevincel/whatsapp_bot/baileys_auth* 2>/dev/null || true
+fi
+
+# 6. Reiniciar todos los servicios activos
+systemctl reset-failed 2>/dev/null || true
+systemctl restart licencias-bot.service vincel-tg-wabridge.service vincel-wabot.service vincel-whatsapp.service 2>/dev/null || true
+
+echo ""
+echo "✅ ¡MIGRACIÓN COMPLETADA AL 100%!"
+echo "👉 Abre tus nuevos bots en Telegram y envíales /start para comenzar."

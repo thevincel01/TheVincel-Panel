@@ -1,0 +1,124 @@
+#!/usr/bin/env python3
+import os, sys, time, json, shutil, subprocess
+
+THEME_CFG = "/etc/thevincel/ui_theme.json"
+THEME_SH  = "/etc/thevincel/active_theme.sh"
+
+THEMES = {
+    "1": {"name": "💎 Crystal Cyber Neon", "p": "\\033[38;5;51m", "a": "\\033[38;5;201m", "o": "\\033[38;5;46m", "w": "\\033[38;5;226m", "t": "\\033[38;5;255m", "logo": [
+        " ▀█▀ █ █ █▀▀  █ █ █ █▄ █ █▀▀ █▀▀ █  ",
+        "  █  █▀█ ██▄  ▀▄▀ █ █ ▀█ █▄▄ ██▄ █▄▄",
+        " ◈ CRYSTAL CYBER NEON • SUITE PRO ◈ "]},
+    "2": {"name": "👑 Royal Gold & Obsidian", "p": "\\033[38;5;220m", "a": "\\033[38;5;214m", "o": "\\033[38;5;118m", "w": "\\033[38;5;208m", "t": "\\033[38;5;255m", "logo": [
+        "  ╔════════════════════════════════════════════════╗",
+        "  ║ 👑 THE VINCEL • ROYAL GOLD PRO ║",
+        "  ╚════════════════════════════════════════════════╝"]},
+    "3": {"name": "🌌 Aurora Boreal Glass", "p": "\\033[38;5;48m", "a": "\\033[38;5;141m", "o": "\\033[38;5;84m", "w": "\\033[38;5;228m", "t": "\\033[38;5;255m", "logo": [
+        "  ╭────────────────────────────────────────────────╮",
+        "  │  ▀█▀ █░█ █▀▀   █░█ █ █▄░█ █▀▀ █▀▀ █░░   •   A U R O R A   G L A S S     │",
+        "  │  ░█░ █▀█ ██▄   ▀▄▀ █ █░▀█ █▄▄ ██▄ █▄▄   •   C R Y S T A L   S U I T E   │",
+        "  ╰────────────────────────────────────────────────╯"]},
+    "4": {"name": "🔥 Inferno Crimson PRO", "p": "\\033[38;5;196m", "a": "\\033[38;5;208m", "o": "\\033[38;5;220m", "w": "\\033[38;5;214m", "t": "\\033[38;5;255m", "logo": [
+        "  ▛▀▛▀▜ ▌ ▌▛▀▀   ▌ ▌▜▘▛▚▌▞▀▖▛▀▀ ▌    •   I N F E R N O   C R I M S O N     ",
+        "    ▌   ▙▄▌▙▄    ▚▗▘▐ ▌▝▌▌  ▙▄  ▌    •   H I G H   P O W E R   V P S       "]},
+    "5": {"name": "📟 Matrix Emerald Hacker", "p": "\\033[38;5;46m", "a": "\\033[38;5;118m", "o": "\\033[38;5;82m", "w": "\\033[38;5;190m", "t": "\\033[38;5;157m", "logo": [
+        "  [010101]  T H E   V I N C E L   ::   K E R N E L   M A T R I X   [101010]",
+        "  >> SYSTEM: ONLINE  |  SHIELD: IMMUTABLE  |  ENCRYPTION: AES-256-GCM    "]},
+    "6": {"name": "🌊 Deep Ocean Sapphire", "p": "\\033[38;5;39m", "a": "\\033[38;5;87m", "o": "\\033[38;5;50m", "w": "\\033[38;5;221m", "t": "\\033[38;5;255m", "logo": [
+        "  ╔════════════════════════════════════════════════╗",
+        "  ║ 🌊 THE VINCEL • OCEAN SAPPHIRE ║",
+        "  ╚════════════════════════════════════════════════╝"]},
+    "7": {"name": "🔮 Ultraviolet Synthwave", "p": "\\033[38;5;171m", "a": "\\033[38;5;51m", "o": "\\033[38;5;87m", "w": "\\033[38;5;213m", "t": "\\033[38;5;255m", "logo": [
+        "  ◢◤◢◤◢◤  T H E   V I N C E L   //   S Y N T H W A V E   U L T R A  ◥◣◥◣◥◣",
+        "  ◈◈◈  N E O N   C L O U D   O R C H E S T R A T O R   &   B O T S   ◈◈◈"]},
+    "8": {"name": "❄️ Arctic Frost Minimal", "p": "\\033[38;5;159m", "a": "\\033[38;5;117m", "o": "\\033[38;5;121m", "w": "\\033[38;5;229m", "t": "\\033[38;5;255m", "logo": [
+        "  ╭────────────────────────────────────────────────╮",
+        "  │   ❄️   T H E   V I N C E L   |   C R Y S T A L   F R O S T   U I        │",
+        "  ╰────────────────────────────────────────────────╯"]},
+    "9": {"name": "⚡ Volt Thunder Electric", "p": "\\033[38;5;226m", "a": "\\033[38;5;51m", "o": "\\033[38;5;46m", "w": "\\033[38;5;214m", "t": "\\033[38;5;255m", "logo": [
+        "  ⚡⚡⚡  T H E   V I N C E L   •   V O L T   T H U N D E R   E D I T I O N  ⚡⚡⚡",
+        "  ━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━"]},
+    "10": {"name": "🌸 Sakura Rose Quartz", "p": "\\033[38;5;218m", "a": "\\033[38;5;211m", "o": "\\033[38;5;120m", "w": "\\033[38;5;223m", "t": "\\033[38;5;255m", "logo": [
+        "  ✿ ════════════════════════════════════════════════ ✿",
+        "      🌸   T H E   V I N C E L   •   R O S E   Q U A R T Z   C R Y S T A L",
+        "  ✿ ════════════════════════════════════════════════ ✿"]}
+}
+
+def slide_animation(duration=1.6):
+    cols = shutil.get_terminal_size((76, 24)).columns
+    w = min(max(cols - 6, 42), 72)
+    tag = "✦  T H E   V I N C E L  ✦"
+    c1, c2, cw, rst = "\033[38;5;51m", "\033[38;5;201m", "\033[1;97m", "\033[0m"
+    steps = int(duration / 0.04)
+    sys.stdout.write("\033[?25l")
+    try:
+        for s in range(steps):
+            pos = int((s / max(steps - 1, 1)) * (w - len(tag)))
+            pct = int(((s + 1) / steps) * 100)
+            sys.stdout.write(f"\r  {c1}╭{'─'*pos}{c2}{tag}{c1}{'─'*max(0,w-len(tag)-pos)}╮ {cw}{pct:3d}%{rst}")
+            sys.stdout.flush()
+            time.sleep(0.04)
+        sys.stdout.write(f"\r  {c1}╰{'═'*w}╯ {cw}100%{rst}\n")
+        sys.stdout.flush()
+    finally:
+        sys.stdout.write("\033[?25h")
+
+def run_with_slide(cmd, title="Procesando"):
+    proc = subprocess.Popen(cmd, shell=True, stdout=subprocess.PIPE, stderr=subprocess.PIPE, text=True)
+    cols = shutil.get_terminal_size((76, 24)).columns
+    w = min(max(cols - 8, 38), 66)
+    tag = "✦ THE VINCEL ✦"
+    c1, c2, rst = "\033[38;5;51m", "\033[38;5;213m", "\033[0m"
+    pos, d = 0, 1
+    sys.stdout.write("\033[?25l")
+    try:
+        while proc.poll() is None:
+            sys.stdout.write(f"\r  {c1}│{'·'*pos}{c2}{tag}{c1}{'·'*max(0,w-len(tag)-pos)}│{rst} {title}...")
+            sys.stdout.flush()
+            pos += d * 2
+            if pos >= w - len(tag): pos, d = w - len(tag), -1
+            elif pos <= 0: pos, d = 0, 1
+            time.sleep(0.045)
+        sys.stdout.write("\r" + " " * (w + len(title) + 18) + "\r")
+        sys.stdout.flush()
+    finally:
+        sys.stdout.write("\033[?25h")
+    out, err = proc.communicate()
+    return proc.returncode, out, err
+
+def apply_theme(tid):
+    t = THEMES.get(str(tid), THEMES["1"])
+    os.makedirs("/etc/thevincel", exist_ok=True)
+    open(THEME_CFG, "w").write(json.dumps({"id": str(tid), "name": t["name"]}, indent=2))
+    lsh = "\n".join([f'  echo -e "${{C_CYAN}}{ln}${{C_RESET}}"' for ln in t["logo"]])
+    open(THEME_SH, "w").write(f"C_CYAN='{t['p']}'\nC_PINK='{t['a']}'\nC_GREEN='{t['o']}'\nC_YELLOW='{t['w']}'\nC_WHITE='{t['t']}'\nvincel_draw_crystal_header() {{\n{lsh}\n}}\n")
+    # Sincronizar directamente con vincel_ui_turbo.py (/etc/thevincel/hud_config.json)
+    try:
+        ucfg = json.load(open("/etc/thevincel/hud_config.json")) if os.path.exists("/etc/thevincel/hud_config.json") else {}
+    except Exception:
+        ucfg = {}
+    ucfg["theme"] = f"crystal_{tid}"
+    open("/etc/thevincel/hud_config.json", "w").write(json.dumps(ucfg, indent=2))
+    slide_animation(1.5)
+
+def main():
+    while True:
+        os.system("clear")
+        cur = json.load(open(THEME_CFG)) if os.path.exists(THEME_CFG) else {"id": "1", "name": THEMES["1"]["name"]}
+        print("\033[38;5;51m\033[1m╔═════════════════════════════════════════════════╗")
+        print("║        🎨 ESTUDIO DE 10 TEMAS CRISTALINOS & ANIMACIÓN THE VINCEL      ║")
+        print("╚═════════════════════════════════════════════════╝\033[0m\n")
+        print(f"  ✨ Tema Activo: \033[38;5;46m{cur.get('name')}\033[0m\n")
+        for k in [str(i) for i in range(1, 11)]:
+            t = THEMES[k]
+            pc, ac = t["p"].replace("\\033", "\033"), t["a"].replace("\\033", "\033")
+            mk = "\033[38;5;46m● ACTIVO\033[0m" if cur.get("id") == k else ""
+            print(f"  \033[1m[{k:2s}]\033[0m {pc}██{ac}██\033[0m  {t['name']:34s} {mk}")
+        print(f"\n  \033[38;5;226m[P]\033[0m 🎬 Previsualizar Animación Deslizante   \033[38;5;196m[0]\033[0m 🔙 Volver\n")
+        op = input("\033[1m👉 Elige tema (1-10): \033[0m").strip().lower()
+        if op == "0": break
+        elif op == "p": print(); slide_animation(2.0); input("\n  Enter...")
+        elif op in THEMES: print(); apply_theme(op); print(f"\n  \033[38;5;46m✅ Tema aplicado.\033[0m"); input("  Enter...")
+
+if __name__ == "__main__":
+    main()

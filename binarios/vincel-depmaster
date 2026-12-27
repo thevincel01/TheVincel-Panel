@@ -1,0 +1,41 @@
+#!/usr/bin/env python3
+import os, subprocess
+C_RST, C_CYN, C_GRN, C_RED, C_YLW, C_BLD = "\033[0m", "\033[96m", "\033[92m", "\033[91m", "\033[93m", "\033[1m"
+
+def main():
+    while True:
+        os.system("clear")
+        py_v = subprocess.getoutput("python3 --version").strip()
+        nd_v = subprocess.getoutput("node -v 2>/dev/null").strip() or "No inst."
+        npm_v = subprocess.getoutput("npm -v 2>/dev/null").strip() or "-"
+        print(f"{C_CYN}{C_BLD}╔══════════════════════════════════════════════════════════════════════╗")
+        print(f"║         📦 GESTOR DE PAQUETES PYTHON, NODE.JS & APT (DEPMASTER)      ║")
+        print(f"╚══════════════════════════════════════════════════════════════════════╝{C_RST}\n")
+        print(f"  🐍 {C_GRN}{py_v}{C_RST}  │  🟢 Node.js: {C_CYN}{nd_v}{C_RST}  │  📦 npm: {C_YLW}{npm_v}{C_RST}\n")
+        print(f"  {C_GRN}[1]{C_RST} 🔧 Reparar Paquetes Rotos del Sistema (dpkg --configure + fix-broken)")
+        print(f"  {C_CYN}[2]{C_RST} 🚀 Actualizar Baileys & Dependencias del Bot WhatsApp")
+        print(f"  {C_YLW}[3]{C_RST} 🐍 Instalar / Actualizar Librerías Python (requests, psutil, cryptography)")
+        print(f"  {C_RED}[4]{C_RST} 🧹 Limpiar Paquetes Huérfanos (apt autoremove + clean)")
+        print(f"  {C_BLD}[0]{C_RST} 🔙 Volver\n")
+        op = input(f"{C_BLD}👉 Opción: {C_RST}").strip()
+        if op == "0":
+            break
+        elif op == "1":
+            subprocess.run("dpkg --configure -a && apt-get update -qq && apt-get --fix-broken install -y", shell=True)
+            input("  ✅ Reparación completada. Enter...")
+        elif op == "2":
+            if os.path.exists("/etc/thevincel/whatsapp_bot/package.json"):
+                subprocess.run("cd /etc/thevincel/whatsapp_bot && npm update && systemctl restart vincel-whatsapp.service", shell=True)
+                print(f"  {C_GRN}✅ Baileys actualizado y WhatsApp reiniciado.{C_RST}")
+            else:
+                print(f"  {C_YLW}⚠️ No se encontró package.json en /etc/thevincel/whatsapp_bot.{C_RST}")
+            input("  Enter...")
+        elif op == "3":
+            subprocess.run("pip3 install -q --upgrade requests psutil cryptography 2>/dev/null || pip3 install --break-system-packages -q --upgrade requests psutil cryptography", shell=True)
+            input("  ✅ Librerías Python actualizadas. Enter...")
+        elif op == "4":
+            subprocess.run("apt-get autoremove -y -qq && apt-get clean", shell=True)
+            input("  ✅ Limpieza APT completada. Enter...")
+
+if __name__ == "__main__":
+    main()

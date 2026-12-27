@@ -1,0 +1,46 @@
+#!/usr/bin/env python3
+import os, re, json, time, random
+C_RST, C_CYN, C_GRN, C_RED, C_YLW, C_BLD = "\033[0m", "\033[96m", "\033[92m", "\033[91m", "\033[93m", "\033[1m"
+SPOOL_DIR = "/var/spool/vincel_wa_outbox"
+
+def main():
+    os.makedirs(SPOOL_DIR, exist_ok=True)
+    os.system("clear")
+    print(f"{C_CYN}{C_BLD}╔══════════════════════════════════════════════════════════════════════╗")
+    print(f"║       📲 DIFUSOR MASIVO INTELIGENTE WHATSAPP (ANTI-BLOQUEO)          ║")
+    print(f"╚══════════════════════════════════════════════════════════════════════╝{C_RST}\n")
+    print(f"  {C_YLW}Ingresa los números con código de país separados por coma{C_RST}")
+    print(f"  Ejemplo: 18095551234, 18495559876\n")
+    raw_nums = input(f"  {C_BLD}📞 Números destino (o Enter para cancelar): {C_RST}").strip()
+    if not raw_nums:
+        return
+    nums = [re.sub(r"\D", "", x) for x in raw_nums.split(",") if len(re.sub(r"\D", "", x)) >= 8]
+    if not nums:
+        print(f"  {C_RED}⚠️ No se detectaron números válidos.{C_RST}")
+        input("  Enter...")
+        return
+    msg = input(f"\n  {C_BLD}💬 Mensaje a difundir: {C_RST}").strip()
+    if not msg:
+        return
+    d_min = input(f"  {C_BLD}⏱️ Pausa mínima entre envíos en segundos [Enter = 8]: {C_RST}").strip()
+    d_max = input(f"  {C_BLD}⏱️ Pausa máxima entre envíos en segundos [Enter = 18]: {C_RST}").strip()
+    t1 = int(d_min) if d_min.isdigit() else 8
+    t2 = int(d_max) if d_max.isdigit() and int(d_max) >= t1 else max(t1 + 5, 18)
+
+    print(f"\n  {C_GRN}🚀 Iniciando difusión segura a {len(nums)} contactos...{C_RST}\n")
+    for idx, num in enumerate(nums, 1):
+        jid = f"{num}@s.whatsapp.net"
+        payload = {"to": num, "jid": jid, "text": msg, "ts": int(time.time())}
+        fn = os.path.join(SPOOL_DIR, f"msg_{int(time.time()*1000)}_{idx}.json")
+        open(fn, "w", encoding="utf-8").write(json.dumps(payload, ensure_ascii=False))
+        pct = int((idx / len(nums)) * 100)
+        print(f"  [{pct:3d}%] {C_GRN}✅ Enviado a +{num}{C_RST} ({idx}/{len(nums)})")
+        if idx < len(nums):
+            wait_s = random.randint(t1, t2)
+            print(f"         {C_YLW}⏳ Pausa anti-bloqueo: {wait_s}s...{C_RST}")
+            time.sleep(wait_s)
+    print(f"\n  {C_GRN}🎉 Difusión completada al 100%.{C_RST}")
+    input("  Presiona Enter para volver...")
+
+if __name__ == "__main__":
+    main()

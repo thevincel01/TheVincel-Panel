@@ -1,0 +1,80 @@
+#!/usr/bin/env python3
+import os, json, glob, hashlib, subprocess
+C_RST, C_CYN, C_GRN, C_RED, C_YLW, C_BLD = "\033[0m", "\033[96m", "\033[92m", "\033[91m", "\033[93m", "\033[1m"
+HASH_DB = "/etc/thevincel/fileshield_sha256.json"
+
+def get_targets():
+    files = sorted(set(
+        glob.glob("/usr/local/bin/vincel*") +
+        glob.glob("/etc/thevincel/*.py") +
+        ["/root/licencias_api/bot.py", "/etc/thevincel/whatsapp_bot/index.js"]
+    ))
+    return [f for f in files if os.path.isfile(f)]
+
+def sha256_file(path):
+    h = hashlib.sha256()
+    with open(path, "rb") as f:
+        for chunk in iter(lambda: f.read(65536), b""):
+            h.update(chunk)
+    return h.hexdigest()
+
+def is_immutable(path):
+    out = subprocess.getoutput(f"lsattr '{path}' 2>/dev/null").split()
+    return bool(out and "i" in out[0])
+
+def main():
+    while True:
+        os.system("clear")
+        print(f"{C_CYN}{C_BLD}╔══════════════════════════════════════════════════════════════════════╗")
+        print(f"║       🛡️  AUDITORÍA DE INTEGRIDAD & BLINDAJE MASIVO (SHA-256)        ║")
+        print(f"╚══════════════════════════════════════════════════════════════════════╝{C_RST}\n")
+        targets = get_targets()
+        db = json.load(open(HASH_DB)) if os.path.exists(HASH_DB) else {}
+        mod_cnt, imm_cnt = 0, 0
+        for f in targets:
+            imm = is_immutable(f)
+            if imm:
+                imm_cnt += 1
+            cur_h = sha256_file(f)
+            if f in db and db[f] != cur_h:
+                mod_cnt += 1
+        print(f"  📁 Archivos auditados: {C_BLD}{len(targets)}{C_RST}  │  🔒 Blindados (+i): {C_GRN}{imm_cnt}{C_RST}  │  ⚠️ Alterados: {(C_RED if mod_cnt else C_GRN)}{mod_cnt}{C_RST}\n")
+        print(f"  {C_GRN}[1]{C_RST} 🔍 Verificar Huellas SHA-256 y Estado de Blindaje")
+        print(f"  {C_YLW}[2]{C_RST} 📸 Guardar Nueva Línea Base SHA-256 (Sellar Firmas Actuales)")
+        print(f"  {C_CYN}[3]{C_RST} 🔒 Aplicar Blindaje Inmutable (chattr +i) a Todos")
+        print(f"  {C_RED}[4]{C_RST} 🔓 Liberar Blindaje (chattr -i) para Editar Archivos")
+        print(f"  {C_BLD}[0]{C_RST} 🔙 Volver\n")
+        op = input(f"{C_BLD}👉 Opción: {C_RST}").strip()
+        if op == "0":
+            break
+        elif op == "1":
+            print()
+            for f in targets:
+                cur_h = sha256_file(f)
+                imm_tag = f"{C_GRN}[LOCK]{C_RST}" if is_immutable(f) else f"{C_YLW}[OPEN]{C_RST}"
+                if f not in db:
+                    st = f"{C_CYN}NUEVO{C_RST}"
+                elif db[f] == cur_h:
+                    st = f"{C_GRN}INTACTO{C_RST}"
+                else:
+                    st = f"{C_RED}MODIFICADO{C_RST}"
+                print(f"  {imm_tag} {st:18s} {os.path.basename(f):30s} ({cur_h[:12]}...)")
+            input("\n  Presiona Enter...")
+        elif op == "2":
+            new_db = {f: sha256_file(f) for f in targets}
+            open(HASH_DB, "w").write(json.dumps(new_db, indent=2))
+            print(f"  {C_GRN}✅ Firmas SHA-256 guardadas para {len(new_db)} archivos.{C_RST}")
+            input("  Enter...")
+        elif op == "3":
+            for f in targets:
+                subprocess.run(["chattr", "+i", f], check=False)
+            print(f"  {C_GRN}🔒 Blindaje inmutable aplicado a los {len(targets)} archivos.{C_RST}")
+            input("  Enter...")
+        elif op == "4":
+            for f in targets:
+                subprocess.run(["chattr", "-i", f], check=False)
+            print(f"  {C_YLW}🔓 Blindaje retirado temporalmente.{C_RST}")
+            input("  Enter...")
+
+if __name__ == "__main__":
+    main()

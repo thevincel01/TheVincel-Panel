@@ -1,0 +1,93 @@
+#!/usr/bin/env python3
+import os, json, time, shutil, hashlib, subprocess
+
+VAULT = "/etc/thevincel/.vault_shield"
+MANIFEST = f"{VAULT}/manifest.json"
+SVCS_FILE = f"{VAULT}/services.json"
+LOG = "/var/log/vincel_shield.log"
+MAINT_LOCK = "/tmp/vincel_maintenance.lock"
+
+def log(msg):
+    ts = time.strftime("%Y-%m-%d %H:%M:%S")
+    try:
+        with open(LOG, "a", encoding="utf-8") as f:
+            f.write(f"[{ts}] {msg}\n")
+    except Exception:
+        pass
+
+def sha256_file(p):
+    return hashlib.sha256(open(p, "rb").read()).hexdigest()
+
+def verify_integrity():
+    if not os.path.exists(MANIFEST):
+        return set()
+    m = json.loads(open(MANIFEST, encoding="utf-8").read())
+    repaired = set()
+    for key, info in m.items():
+        p, v, expected = info["path"], info["vault"], info["sha256"]
+        if not os.path.exists(v):
+            continue
+        if (not os.path.exists(p)) or (sha256_file(p) != expected):
+            subprocess.run(["chattr", "-i", p], stderr=subprocess.DEVNULL)
+            os.makedirs(os.path.dirname(p), exist_ok=True)
+            shutil.copy2(v, p)
+            if p.startswith("/usr/local/bin/"):
+                os.chmod(p, 0o755)
+            subprocess.run(["chattr", "+i", p], stderr=subprocess.DEVNULL)
+            log(f"🛡️ AUTO-RESTAURADO desde Bóveda SHA-256: {p}")
+            repaired.add(p)
+    return repaired
+
+def clean_stale_spools():
+    now = time.time()
+    for spool in ("/var/spool/vincel_wa_outbox", "/var/spool/vincel_wa_outbox_3014"):
+        if not os.path.isdir(spool):
+            continue
+        for fn in os.listdir(spool):
+            fp = os.path.join(spool, fn)
+            try:
+                if os.path.isfile(fp) and (now - os.path.getmtime(fp)) > 600:
+                    os.remove(fp)
+                    log(f"🧹 Cola desatascada (>10m): {fp}")
+            except Exception:
+                pass
+
+def heal_all_services(repaired_paths):
+    if os.path.exists(MAINT_LOCK):
+        return
+    svcs = json.loads(open(SVCS_FILE, encoding="utf-8").read()) if os.path.exists(SVCS_FILE) else []
+    for svc in svcs:
+        if svc == "vincel-shield-sentinel.service":
+            continue
+        en = subprocess.getoutput(f"systemctl is-enabled {svc} 2>/dev/null").strip()
+        if en not in ("enabled", "static", "indirect"):
+            continue
+        out = subprocess.getoutput(f"systemctl show {svc} -p ActiveState -p Result")
+        active = "ActiveState=active" in out
+        failed = ("ActiveState=failed" in out) or ("Result=exit-code" in out) or ("Result=signal" in out) or ("Result=timeout" in out)
+        force_restart = False
+        if repaired_paths:
+            if "capizzz" in svc and any("capizzz" in r for r in repaired_paths):
+                force_restart = True
+            elif ("whatsapp" in svc or "wabridge" in svc) and any("whatsapp_bot/" in r or "/etc/thevincel/wa_" in r or "/etc/thevincel/tg_wa" in r for r in repaired_paths):
+                force_restart = True
+            elif "lic-guard" in svc and any("lic_guard" in r for r in repaired_paths):
+                force_restart = True
+        if (not active and failed) or force_restart:
+            subprocess.run(["systemctl", "reset-failed", svc], stderr=subprocess.DEVNULL)
+            subprocess.run(["systemctl", "restart", svc], stderr=subprocess.DEVNULL)
+            log(f"⚡ Servicio auto-sanado y reactivado: {svc}")
+
+def main():
+    log("🛡️ Escudo Guardián Militar Global activado para todo el ecosistema Vincel")
+    while True:
+        try:
+            rep = verify_integrity()
+            heal_all_services(rep)
+            clean_stale_spools()
+        except Exception as e:
+            log(f"⚠️ Aviso controlado: {e}")
+        time.sleep(8)
+
+if __name__ == "__main__":
+    main()

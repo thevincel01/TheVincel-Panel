@@ -1,0 +1,141 @@
+#!/usr/bin/env python3
+import os, re, sys, time, subprocess, importlib.machinery, importlib.util
+
+ld = importlib.machinery.SourceFileLoader("vt", "/usr/local/bin/vincel-theme")
+vt = importlib.util.module_from_spec(importlib.util.spec_from_loader("vt", ld))
+ld.exec_module(vt)
+
+C_RST, C_CYN, C_GRN, C_RED, C_YLW, C_BLD = "\033[0m", "\033[38;5;51m", "\033[38;5;46m", "\033[38;5;196m", "\033[38;5;226m", "\033[1m"
+BOT_PY = "/root/licencias_api/bot.py"
+OCI_PY = "/etc/thevincel/vincel_oci_creator.py"
+
+def repair_oci_and_bot_handlers():
+    fixed_notes = []
+    # 1. Asegurar funciones requeridas en vincel_oci_creator.py (Control Energia y Cuentas Clientes)
+    if os.path.exists(OCI_PY):
+        t_oci = open(OCI_PY, encoding="utf-8", errors="ignore").read()
+        add_oci = ""
+        if "def get_oci_power_menu(" not in t_oci:
+            add_oci += '''
+def get_oci_power_menu():
+    res_env = _get_oci_env()
+    if not res_env:
+        return "⚠️ OCI CLI no configurado.", []
+    env, tenancy = res_env if isinstance(res_env, tuple) else (res_env, [l.split("=", 1)[1].strip() for l in open("/etc/thevincel/oci_creds/config") if "=" in l and l.split("=", 1)[0].strip() == "tenancy"][0])
+    try:
+        raw = subprocess.check_output(["/usr/local/bin/oci", "compute", "instance", "list", "--compartment-id", tenancy, "--all"], env=env, text=True, timeout=25)
+        items = [x for x in json.loads(raw).get("data", []) if x.get("lifecycle-state") != "TERMINATED"]
+        if not items:
+            return "📭 No hay instancias activas o detenidas en esta cuenta OCI.", []
+        lines = ["⚡ <b>CONTROL DE ENERGÍA VPS (ORACLE CLOUD)</b>\\n"]
+        rows = []
+        for idx, it in enumerate(items, 1):
+            nm = it.get("display-name", f"VPS-{idx}")
+            st = it.get("lifecycle-state", "UNKNOWN")
+            ico = "🟢" if st == "RUNNING" else ("🔴" if st == "STOPPED" else "🟡")
+            lines.append(f"{ico} <b>#{idx} {nm}</b> — <code>{st}</code>")
+            act_btn = {"text": f"🛑 Apagar #{idx}", "callback_data": f"oci_act:STOP:{idx}"} if st == "RUNNING" else {"text": f"▶️ Encender #{idx}", "callback_data": f"oci_act:START:{idx}"}
+            rows.append([act_btn, {"text": f"🔄 Reiniciar #{idx}", "callback_data": f"oci_act:SOFTRESET:{idx}"}, {"text": f"✏️ Renombrar #{idx}", "callback_data": f"oci_ren:{idx}"}])
+        return "\\n".join(lines), rows
+    except Exception as e:
+        return f"⚠️ Error consultando instancias OCI: {e}", []
+
+def power_action_oci_instance(idx_str, action):
+    res_env = _get_oci_env()
+    if not res_env:
+        return "⚠️ OCI CLI no configurado."
+    env, tenancy = res_env if isinstance(res_env, tuple) else (res_env, [l.split("=", 1)[1].strip() for l in open("/etc/thevincel/oci_creds/config") if "=" in l and l.split("=", 1)[0].strip() == "tenancy"][0])
+    raw = subprocess.check_output(["/usr/local/bin/oci", "compute", "instance", "list", "--compartment-id", tenancy, "--all"], env=env, text=True, timeout=25)
+    items = [x for x in json.loads(raw).get("data", []) if x.get("lifecycle-state") != "TERMINATED"]
+    i = int(idx_str) - 1
+    if i < 0 or i >= len(items):
+        return "❌ Índice de instancia inválido."
+    iid, nm = items[i]["id"], items[i].get("display-name", "VPS")
+    subprocess.Popen(["/usr/local/bin/oci", "compute", "instance", "action", "--instance-id", iid, "--action", action], env=env)
+    return f"⚡ Acción <b>{action}</b> enviada a <b>{nm}</b>. El estado se actualizará en unos segundos."
+
+def list_oci_accounts_menu():
+    cdir = "/etc/thevincel/oci_accounts"
+    os.makedirs(cdir, exist_ok=True)
+    accs = sorted([f[:-5] for f in os.listdir(cdir) if f.endswith(".json")])
+    lines = ["👥 <b>CUENTAS CLIENTES ORACLE CLOUD</b>\\n", "• <b>Cuenta Principal (0516)</b> — 🟢 ACTIVA"]
+    rows = [[{"text": "➕ Agregar Cuenta Cliente OCI", "callback_data": "oci_add_client"}]]
+    for a in accs:
+        lines.append(f"• <b>{a}</b>")
+        rows.append([{"text": f"🔄 Activar {a}", "callback_data": f"oci_use:{a}"}])
+    return "\\n".join(lines), rows
+'''
+        if add_oci:
+            open(OCI_PY, "a", encoding="utf-8").write(add_oci)
+            fixed_notes.append("Funciones get_oci_power_menu, power_action_oci_instance y list_oci_accounts_menu agregadas a vincel_oci_creator.py")
+
+    # 2. Auditar y conectar todos los callbacks faltantes en bot.py
+    t_bot = open(BOT_PY, encoding="utf-8", errors="ignore").read()
+    cb_btns = set(re.findall(r'"callback_data"\s*:\s*"([^":]+)', t_bot))
+    handled = set(re.findall(r'data\s*==\s*"([^"]+)"|data\.startswith\("([^":]+)', t_bot))
+    handled_flat = {x for pair in handled for x in pair if x}
+    missing = sorted(cb_btns - handled_flat)
+
+    hook_code = ""
+    if "adm_oci_power" not in handled_flat:
+        hook_code += '''
+        if data == "adm_oci_power":
+            sys.path.insert(0, "/etc/thevincel") if "/etc/thevincel" not in sys.path else None
+            import vincel_oci_creator as _voc
+            txt_p, rows_p = _voc.get_oci_power_menu()
+            rows_p.append([{"text": "🔄 Actualizar Estados", "callback_data": "adm_oci_power"}, {"text": "🔙 Volver OCI", "callback_data": "adm_oci_menu"}])
+            send_msg(cq["message"]["chat"]["id"], txt_p, {"inline_keyboard": rows_p})
+            return
+        if data.startswith("oci_act:"):
+            _, act, idx_s = data.split(":", 2)
+            sys.path.insert(0, "/etc/thevincel") if "/etc/thevincel" not in sys.path else None
+            import vincel_oci_creator as _voc
+            msg_a = _voc.power_action_oci_instance(idx_s, act)
+            send_msg(cq["message"]["chat"]["id"], msg_a, {"inline_keyboard": [[{"text": "⚡ Control Energía VPS", "callback_data": "adm_oci_power"}]]})
+            return'''
+        fixed_notes.append("Botones adm_oci_power (Control Energía VPS) y oci_act (Apagar/Encender/Reiniciar) conectados")
+
+    if "adm_oci_clients" not in handled_flat:
+        hook_code += '''
+        if data == "adm_oci_clients":
+            sys.path.insert(0, "/etc/thevincel") if "/etc/thevincel" not in sys.path else None
+            import vincel_oci_creator as _voc
+            txt_c, rows_c = _voc.list_oci_accounts_menu()
+            rows_c.append([{"text": "🔙 Volver OCI", "callback_data": "adm_oci_menu"}])
+            send_msg(cq["message"]["chat"]["id"], txt_c, {"inline_keyboard": rows_c})
+            return'''
+        fixed_notes.append("Botón adm_oci_clients (Cuentas Clientes OCI) conectado")
+
+    if hook_code:
+        t_bot = t_bot.replace('data = cq.get("data", "")', 'data = cq.get("data", "")' + hook_code, 1)
+        open(BOT_PY, "w", encoding="utf-8").write(t_bot)
+
+    subprocess.run(["python3", "-m", "py_compile", OCI_PY, BOT_PY], check=True)
+    subprocess.run(["systemctl", "restart", "licencias-bot.service"], check=True)
+    return cb_btns, missing, fixed_notes
+
+def main():
+    os.system("clear")
+    print(f"{C_CYN}{C_BLD}╔══════════════════════════════════════════════════════════╗")
+    print(f"║   🤖 AUDITOR & REPARADOR BOT TELEGRAM PRO (BOTÓN 108)    ║")
+    print(f"╚══════════════════════════════════════════════════════════╝{C_RST}\n")
+    vt.slide_animation(1.2)
+    subprocess.run("chattr -i /root/licencias_api/bot.py 2>/dev/null || true", shell=True)
+    cb_btns, missing, notes = repair_oci_and_bot_handlers()
+    subprocess.run("chattr +i /root/licencias_api/bot.py 2>/dev/null || true", shell=True)
+
+    print(f"\n  🔍 Botones Inline Auditados en bot.py : {C_CYN}{len(cb_btns)}{C_RST}")
+    print(f"  ⚠️  Callbacks Sin Manejador Detectados : {C_YLW}{len(missing)}{C_RST}")
+    if missing:
+        print(f"     ({', '.join(missing)})")
+    print(f"\n  {C_GRN}🛠️  Reparaciones Aplicadas:{C_RST}")
+    if not notes:
+        print(f"     • Todos los botones del Bot Telegram ya están conectados y activos al 100%.")
+    else:
+        for n in notes:
+            print(f"     ✅ {n}")
+    print(f"\n  {C_GRN}🟢 licencias-bot.service reiniciado y verificado sin errores.{C_RST}")
+    input("\n  Presiona Enter para volver...")
+
+if __name__ == "__main__":
+    main()

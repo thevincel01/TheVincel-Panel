@@ -1,0 +1,31 @@
+#!/usr/bin/env python3
+import os, json, subprocess
+from datetime import datetime
+C_RST, C_CYN, C_GRN, C_YLW, C_BLD = "\033[0m", "\033[96m", "\033[92m", "\033[93m", "\033[1m"
+
+def main():
+    os.system("clear")
+    print(f"{C_CYN}{C_BLD}╔══════════════════════════════════════════════════════════════════════╗")
+    print(f"║       📊 AUDITORÍA & ESTADÍSTICAS WHATSAPP / TELEGRAM EN VIVO        ║")
+    print(f"╚══════════════════════════════════════════════════════════════════════╝{C_RST}\n")
+    topics_f = "/etc/thevincel/wa_topics_config.json"
+    t_cnt = 0
+    if os.path.exists(topics_f):
+        try:
+            d = json.load(open(topics_f))
+            t_cnt = len(d.get("topics", d))
+        except Exception:
+            pass
+    wa_logs = subprocess.getoutput("journalctl -u vincel-whatsapp.service --since today --no-pager 2>/dev/null | wc -l").strip()
+    br_logs = subprocess.getoutput("journalctl -u vincel-tg-wabridge.service --since today --no-pager 2>/dev/null | wc -l").strip()
+    lic_cnt = len([l for l in open("/root/licencias_api/licencias.txt") if l.strip()]) if os.path.exists("/root/licencias_api/licencias.txt") else 0
+
+    print(f"  📅 {C_BLD}Fecha de corte:{C_RST} {datetime.now().strftime('%d/%m/%Y %H:%M')}")
+    print(f"  💬 {C_BLD}Chats/Temas individuales vinculados:{C_RST} {C_GRN}{t_cnt}{C_RST}")
+    print(f"  🔑 {C_BLD}Licencias activas registradas:{C_RST}       {C_GRN}{lic_cnt}{C_RST}")
+    print(f"  📥 {C_BLD}Eventos WhatsApp procesados hoy:{C_RST}    {C_YLW}{wa_logs}{C_RST}")
+    print(f"  📤 {C_BLD}Eventos Puente Telegram hoy:{C_RST}         {C_YLW}{br_logs}{C_RST}\n")
+    input(f"  {C_CYN}Presiona Enter para volver...{C_RST}")
+
+if __name__ == "__main__":
+    main()

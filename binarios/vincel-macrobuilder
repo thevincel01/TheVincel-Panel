@@ -1,0 +1,53 @@
+#!/usr/bin/env python3
+import os, json, subprocess
+C_RST, C_CYN, C_GRN, C_RED, C_YLW, C_BLD = "\033[0m", "\033[96m", "\033[92m", "\033[91m", "\033[93m", "\033[1m"
+MACROS_F = "/etc/thevincel/custom_macros.json"
+
+def load_macros():
+    if os.path.exists(MACROS_F):
+        try:
+            return json.load(open(MACROS_F, encoding="utf-8"))
+        except Exception:
+            pass
+    return []
+
+def main():
+    while True:
+        os.system("clear")
+        macros = load_macros()
+        print(f"{C_CYN}{C_BLD}╔══════════════════════════════════════════════════════════════════════╗")
+        print(f"║       ⚡ CREADOR VISUAL DE BOTONES & MACROS (MACROBUILDER #100)      ║")
+        print(f"╚══════════════════════════════════════════════════════════════════════╝{C_RST}\n")
+        if not macros:
+            print(f"  {C_YLW}No has creado macros personalizados todavía.{C_RST}\n")
+        else:
+            for i, m in enumerate(macros, 1):
+                print(f"  {C_BLD}[{i:2d}]{C_RST} ⚡ {C_GRN}{m['name']:24s}{C_RST} -> {C_CYN}{m['cmd'][:38]}{C_RST}")
+            print()
+        print(f"  {C_GRN}[N]{C_RST} ➕ Crear Nuevo Macro / Comando Rápido")
+        print(f"  {C_RED}[D]{C_RST} 🗑️ Eliminar un Macro")
+        print(f"  {C_YLW}[0]{C_RST} 🔙 Volver\n")
+        op = input(f"{C_BLD}👉 Elige número para ejecutar macro u opción: {C_RST}").strip().lower()
+        if op == "0":
+            break
+        elif op == "n":
+            nm = input("  Nombre corto del botón/macro: ").strip()
+            cmd = input("  Comando Bash a ejecutar: ").strip()
+            if nm and cmd:
+                macros.append({"name": nm, "cmd": cmd})
+                open(MACROS_F, "w", encoding="utf-8").write(json.dumps(macros, indent=2))
+                print(f"  {C_GRN}✅ Macro '{nm}' guardado.{C_RST}")
+                input("  Enter...")
+        elif op == "d" and macros:
+            idx = input("  Número de macro a borrar: ").strip()
+            if idx.isdigit() and 1 <= int(idx) <= len(macros):
+                macros.pop(int(idx) - 1)
+                open(MACROS_F, "w", encoding="utf-8").write(json.dumps(macros, indent=2))
+        elif op.isdigit() and 1 <= int(op) <= len(macros):
+            m = macros[int(op) - 1]
+            print(f"\n  {C_CYN}▶ Ejecutando: {m['cmd']}{C_RST}\n")
+            subprocess.run(m["cmd"], shell=True)
+            input(f"\n  {C_GRN}Presiona Enter para continuar...{C_RST}")
+
+if __name__ == "__main__":
+    main()

@@ -1,0 +1,38 @@
+#!/usr/bin/env python3
+import os, subprocess
+C_RST, C_CYN, C_GRN, C_YLW, C_BLD = "\033[0m", "\033[96m", "\033[92m", "\033[93m", "\033[1m"
+
+def main():
+    while True:
+        os.system("clear")
+        print(f"{C_CYN}{C_BLD}╔══════════════════════════════════════════════════════════════════════╗")
+        print(f"║        📬 BUZÓN UNIFICADO & BUSCADOR OFFLINE (CHATARCHIVE)           ║")
+        print(f"╚══════════════════════════════════════════════════════════════════════╝{C_RST}\n")
+        print(f"  {C_GRN}[1]{C_RST} 📜 Ver Últimos 25 Mensajes Procesados en el Puente")
+        print(f"  {C_CYN}[2]{C_RST} 🔍 Buscar por Número de Teléfono o Palabra Clave")
+        print(f"  {C_YLW}[3]{C_RST} 💾 Exportar Historial Completo de Hoy a /root/vault_exports/")
+        print(f"  {C_BLD}[0]{C_RST} 🔙 Volver\n")
+        op = input(f"{C_BLD}👉 Opción: {C_RST}").strip()
+        if op == "0":
+            break
+        elif op == "1":
+            print()
+            out = subprocess.getoutput("journalctl -u vincel-whatsapp.service -u vincel-tg-wabridge.service -n 60 --no-pager | grep -E 'Texto|Enviando|Bridge|MSG|from' | tail -n 25")
+            print(out or "  Sin registros recientes.")
+            input("\n  Presiona Enter...")
+        elif op == "2":
+            kw = input("  Teléfono o palabra a buscar: ").strip()
+            if kw:
+                print()
+                out = subprocess.getoutput(f"journalctl -u vincel-whatsapp.service -u vincel-tg-wabridge.service --no-pager | grep -i '{kw}' | tail -n 25")
+                print(out or "  Sin coincidencias.")
+                input("\n  Presiona Enter...")
+        elif op == "3":
+            os.makedirs("/root/vault_exports", exist_ok=True)
+            fn = "/root/vault_exports/chat_archive_today.txt"
+            subprocess.run(f"journalctl -u vincel-whatsapp.service -u vincel-tg-wabridge.service --since today --no-pager > '{fn}'", shell=True)
+            print(f"  {C_GRN}✅ Historial exportado a {fn}{C_RST}")
+            input("  Enter...")
+
+if __name__ == "__main__":
+    main()

@@ -1,0 +1,81 @@
+#!/usr/bin/env python3
+import os, re, time, subprocess, importlib.machinery, importlib.util
+
+ld = importlib.machinery.SourceFileLoader("vt", "/usr/local/bin/vincel-theme")
+vt = importlib.util.module_from_spec(importlib.util.spec_from_loader("vt", ld))
+ld.exec_module(vt)
+
+C_RST, C_CYN, C_GRN, C_RED, C_YLW, C_BLD = "\033[0m", "\033[38;5;51m", "\033[38;5;46m", "\033[38;5;196m", "\033[38;5;226m", "\033[1m"
+WHITELIST_FILE = "/etc/thevincel/ddos_whitelist.txt"
+os.makedirs("/etc/thevincel", exist_ok=True)
+if not os.path.exists(WHITELIST_FILE):
+    open(WHITELIST_FILE, "w").write("127.0.0.1\n")
+
+def get_top_ips():
+    out = subprocess.check_output("ss -ntu state established,syn-recv 2>/dev/null | awk 'NR>1 {print $5}' | cut -d: -f1 | grep -E '^[0-9]+\\.' | sort | uniq -c | sort -nr | head -n 10", shell=True, text=True)
+    res = []
+    for l in out.strip().splitlines():
+        p = l.strip().split()
+        if len(p) == 2:
+            res.append((int(p[0]), p[1]))
+    return res
+
+def get_banned_ips():
+    out = subprocess.check_output("iptables -L INPUT -n 2>/dev/null | awk '/DROP/ {print $4}' | grep -E '^[0-9]+\\.' | sort -u", shell=True, text=True)
+    return [x.strip() for x in out.splitlines() if x.strip()]
+
+def main():
+    while True:
+        os.system("clear")
+        tops = get_top_ips()
+        banned = get_banned_ips()
+        wl = {x.strip() for x in open(WHITELIST_FILE) if x.strip()}
+        print(f"{C_CYN}{C_BLD}╔══════════════════════════════════════════════════╗")
+        print(f"║   🛡️ ESCUDO ANTI-DDoS & AUTO-BAN EN VIVO (104)   ║")
+        print(f"╚══════════════════════════════════════════════════╝{C_RST}\n")
+        print(f"  🔒 IPs Bloqueadas en Firewall: {C_RED}{len(banned)}{C_RST}  │  🤍 Lista Blanca: {C_GRN}{len(wl)}{C_RST}\n")
+        print(f"  {C_YLW}📊 Top Conexiones Activas por IP (Tiempo Real):{C_RST}")
+        if not tops:
+            print(f"     {C_GRN}• Tráfico limpio: sin ráfagas sospechosas.{C_RST}")
+        else:
+            for cnt, ip in tops:
+                tag = f"{C_GRN}[VIP]{C_RST}" if ip in wl else (f"{C_RED}[ALERTA]{C_RST}" if cnt >= 60 else f"{C_CYN}[OK]{C_RST}")
+                print(f"     • {ip:16s} → {C_BLD}{cnt:3d}{C_RST} conx  {tag}")
+        print(f"\n  {C_GRN}[1]{C_RST} ⚡ Activar Protección Kernel SYN-Flood & Anti-DDoS")
+        print(f"  {C_RED}[2]{C_RST} 🚫 Bloquear IP Atacante Manualmente")
+        print(f"  {C_YLW}[3]{C_RST} 🤖 Auto-Banear IPs con >80 Conexiones Simultáneas")
+        print(f"  {C_CYN}[4]{C_RST} 🤍 Agregar IP a Lista Blanca (Proteger Admin)")
+        print(f"  {C_GRN}[5]{C_RST} 🔓 Desbloquear una IP")
+        print(f"  {C_RED}[0]{C_RST} 🔙 Volver\n")
+        op = input("👉 Elige opción: ").strip()
+        if op == "0": break
+        elif op == "1":
+            vt.run_with_slide("sysctl -w net.ipv4.tcp_syncookies=1 net.ipv4.tcp_max_syn_backlog=4096 net.ipv4.conf.all.rp_filter=1 >/dev/null", "Aplicando blindaje Kernel SYN-Flood")
+            print(f"\n  {C_GRN}✅ Protección Kernel Anti-DDoS activada.{C_RST}"); time.sleep(1.2)
+        elif op == "2":
+            ip = input("  🚫 IP a bloquear: ").strip()
+            if re.match(r'^\d+\.\d+\.\d+\.\d+$', ip) and ip not in wl:
+                subprocess.run(["iptables", "-I", "INPUT", "-s", ip, "-j", "DROP"])
+                print(f"  {C_RED}🔒 IP {ip} bloqueada.{C_RST}"); time.sleep(1.2)
+        elif op == "3":
+            cnt_ban = 0
+            for cnt, ip in tops:
+                if cnt > 80 and ip not in wl and ip not in banned:
+                    subprocess.run(["iptables", "-I", "INPUT", "-s", ip, "-j", "DROP"])
+                    cnt_ban += 1
+            vt.slide_animation(1.0)
+            print(f"\n  {C_GRN}✅ Auto-Ban completado: {cnt_ban} IPs atacantes bloqueadas.{C_RST}"); time.sleep(1.3)
+        elif op == "4":
+            ip = input("  🤍 IP a proteger en Lista Blanca: ").strip()
+            if re.match(r'^\d+\.\d+\.\d+\.\d+$', ip):
+                open(WHITELIST_FILE, "a").write(ip + "\n")
+                print(f"  {C_GRN}✅ IP {ip} añadida a Lista Blanca.{C_RST}"); time.sleep(1.1)
+        elif op == "5":
+            print("  Bloqueadas:", ", ".join(banned) if banned else "Ninguna")
+            ip = input("  🔓 IP a desbloquear: ").strip()
+            if ip:
+                subprocess.run(f"iptables -D INPUT -s {ip} -j DROP 2>/dev/null || true", shell=True)
+                print(f"  {C_GRN}✅ IP {ip} liberada.{C_RST}"); time.sleep(1.1)
+
+if __name__ == "__main__":
+    main()

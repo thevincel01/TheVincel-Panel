@@ -1,0 +1,63 @@
+#!/usr/bin/env python3
+import os, json, urllib.request, subprocess
+C_RST, C_CYN, C_GRN, C_RED, C_YLW, C_BLD = "\033[0m", "\033[96m", "\033[92m", "\033[91m", "\033[93m", "\033[1m"
+CF_CFG = "/etc/thevincel/cloudflare_dns.json"
+
+def cf_api(path, tok, method="GET", payload=None):
+    url = f"https://cloudflare.com{path}"
+    h = {"Authorization": f"Bearer {tok}", "Content-Type": "application/json"}
+    data = json.dumps(payload).encode("utf-8") if payload else None
+    with urllib.request.urlopen(urllib.request.Request(url, data=data, headers=h, method=method), timeout=15) as r:
+        return json.loads(r.read().decode("utf-8"))
+
+def main():
+    while True:
+        os.system("clear")
+        cfg = json.load(open(CF_CFG)) if os.path.exists(CF_CFG) else {}
+        pub_ip = subprocess.getoutput("curl -s4 --max-time 4 ifconfig.me").strip()
+        print(f"{C_CYN}{C_BLD}╔══════════════════════════════════════════════════════════════════════╗")
+        print(f"║           🌐 GESTOR DE DNS DINÁMICO & CLOUDFLARE API PRO             ║")
+        print(f"╚══════════════════════════════════════════════════════════════════════╝{C_RST}\n")
+        print(f"  🌐 IP Pública VPS: {C_GRN}{pub_ip}{C_RST}  │  Zone ID: {C_CYN}{cfg.get('zone_id', 'No configurado')}{C_RST}\n")
+        print(f"  {C_GRN}[1]{C_RST} ⚙️ Configurar API Token y Zone ID de Cloudflare")
+        print(f"  {C_CYN}[2]{C_RST} 📋 Listar Registros DNS (A / CNAME) del Dominio")
+        print(f"  {C_YLW}[3]{C_RST} ➕ Crear / Actualizar Subdominio A hacia esta VPS ({pub_ip})")
+        print(f"  {C_RED}[0]{C_RST} 🔙 Volver\n")
+        op = input(f"{C_BLD}👉 Opción: {C_RST}").strip()
+        if op == "0":
+            break
+        elif op == "1":
+            tok = input("  Cloudflare API Token (Edit Zone DNS): ").strip()
+            zid = input("  Cloudflare Zone ID: ").strip()
+            if tok and zid:
+                open(CF_CFG, "w").write(json.dumps({"token": tok, "zone_id": zid}))
+                os.chmod(CF_CFG, 0o600)
+                print(f"  {C_GRN}✅ Credenciales Cloudflare guardadas.{C_RST}")
+            input("  Enter...")
+        elif op == "2" and cfg.get("token"):
+            try:
+                res = cf_api(f"zones/{cfg['zone_id']}/dns_records?per_page=20", cfg["token"])
+                print()
+                for r in res.get("result", []):
+                    print(f"  • {r['type']:5s} │ {r['name']:28s} -> {C_GRN}{r['content']}{C_RST} (Proxy: {r.get('proxied')})")
+            except Exception as e:
+                print(f"  {C_RED}❌ Error: {e}{C_RST}")
+            input("\n  Enter...")
+        elif op == "3" and cfg.get("token"):
+            sub = input("  Subdominio completo (ej. https://tudominio.com): ").strip().lower()
+            prox = input("  ¿Activar Nube Naranja Cloudflare Proxy? [S/n]: ").strip().lower() != "n"
+            if sub and pub_ip:
+                try:
+                    ex = cf_api(f"zones/{cfg['zone_id']}/dns_records?type=A&name={sub}", cfg["token"]).get("result", [])
+                    pl = {"type": "A", "name": sub, "content": pub_ip, "ttl": 1, "proxied": prox}
+                    if ex:
+                        cf_api(f"zones/{cfg['zone_id']}/dns_records/{ex[0]['id']}", cfg["token"], "PUT", pl)
+                    else:
+                        cf_api(f"zones/{cfg['zone_id']}/dns_records", cfg["token"], "POST", pl)
+                    print(f"  {C_GRN}✅ Registro {sub} -> {pub_ip} actualizado.{C_RST}")
+                except Exception as e:
+                    print(f"  {C_RED}❌ Error: {e}{C_RST}")
+            input("  Enter...")
+
+if __name__ == "__main__":
+    main()
