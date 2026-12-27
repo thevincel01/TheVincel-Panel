@@ -128,6 +128,32 @@ def toggle_service(unit, action):
         subprocess.run(["systemctl", "unmask", unit], stderr=subprocess.DEVNULL)
         subprocess.run(["systemctl", "start", "--no-block", unit], stderr=subprocess.DEVNULL)
 
+def search_items(items):
+    os.system("clear")
+    q = input(f"{C}{B}🔍 BUSCADOR MILITAR (Servicio, Protocolo, Puerto, Binario o Dependencia):{RST}\n{W}Escribe lo que deseas buscar: {RST}").strip().lower()
+    if not q: return
+    print(f"\n{C}Buscando '{W}{q}{C}' en unidades, puertos TCP/UDP, binarios y dependencias...{RST}\n")
+    hits = []
+    for idx, it in enumerate(items, 1):
+        u = it["unit"]
+        meta = subprocess.getoutput(f"systemctl show -p ExecStart,Requires,Wants,Description {u} 2>/dev/null").lower()
+        ps_cmd = subprocess.getoutput(f"ps -eo unit,args --no-headers 2>/dev/null | grep '^{u} '").lower()
+        hay = f"{u.lower()} {it['proto'].lower()} {meta} {ps_cmd}"
+        if q in hay:
+            hits.append((idx, it, meta))
+    if not hits:
+        print(f"{R}❌ No se encontraron coincidencias para '{q}'.{RST}")
+    else:
+        print(f"{G}{B}✅ Coincidencias encontradas ({len(hits)}):{RST}\n")
+        print(f"{W}{B}  #  │ SERVICIO / PROTOCOLO                 │ ESTADO   │  CPU% │   RAM   │ CUOTA{RST}")
+        print(f"{C}─────┼──────────────────────────────────────┼──────────┼───────┼─────────┼─────────────{RST}")
+        for idx, it, _ in hits:
+            st_c = G if it["state"] == "active" else R
+            u_disp = f"{it['unit'].replace('.service','')} ({it['proto']})"[:36]
+            print(f" {Y}{B}{idx:>3}{RST} │ {W}{u_disp:<36}{RST} │ {st_c}{it['state']:<8}{RST} │ {Y}{it['cpu']:>4.1f}%{RST} │ {G}{it['ram']:>5.1f}M{RST} │ {M}{it['quota']:<11}{RST}")
+        print(f"\n{C}💡 Usa el número ({Y}#{C}) de la izquierda en las opciones, [2] o [3] del menú principal.{RST}")
+    input(f"\n{C}Presiona Enter para volver a la tabla...{RST}")
+
 def main():
     boot_scan_animation()
     items = get_services_stats()
@@ -160,6 +186,7 @@ def main():
         print(f"  {Y}[2]{RST} ⏹️  {B}Detener un Servicio Individualmente{RST}")
         print(f"  {C}[3]{RST} ▶️  {B}Iniciar un Servicio Individualmente{RST}")
         print(f"  {R}[4]{RST} 💣 {B}CERRAR TODOS LOS SERVICIOS SECUNDARIOS DE 1 CLICK{RST} (Deja solo WA/TG y SSH)")
+        print(f"  {G}[7]{RST} 🔍 {B}Buscar Servicio, Protocolo, Puerto, Binario o Dependencia{RST} (Muestra su # exacto)")
         print(f"  {W}[5]{RST} 🔄 {B}Re-Escanear Todo (1% → 100%){RST}  │  {M}[6]{RST} 📑 {B}Alternar Vista Completa / Paginada{RST}  │  {R}[0]{RST} ↩️  Volver")
 
         op = input(f"\n{C}[Overlord] Elige una opción: {RST}").strip()
@@ -214,6 +241,8 @@ def main():
                 page += 1
                 if page * per_page >= len(items):
                     show_all = True
+        elif op == "7":
+            search_items(items)
         elif op == "0":
             break
 
