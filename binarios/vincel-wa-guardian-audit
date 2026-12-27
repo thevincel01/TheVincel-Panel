@@ -1,8 +1,18 @@
 #!/usr/bin/env python3
-import os, json, time, shutil, subprocess
+import os, json, glob, time, shutil, subprocess
 
 C, G, Y, R, M, W, B, RST = "\033[96m", "\033[92m", "\033[93m", "\033[91m", "\033[95m", "\033[97m", "\033[1m", "\033[0m"
 VAULT_M = "/etc/thevincel/.vault_shield/manifest.json"
+CFG_FILE = "/etc/thevincel/wa_hyper_config.json"
+
+def load_cfg():
+    if os.path.exists(CFG_FILE):
+        try: return json.loads(open(CFG_FILE, encoding="utf-8").read())
+        except Exception: pass
+    return {"hide_online": False, "hide_typing": False, "hide_recording": False, "hide_blue_ticks": True, "capture_statuses": False, "speed_ms": 80, "blocked": []}
+
+def save_cfg(cfg):
+    open(CFG_FILE, "w", encoding="utf-8").write(json.dumps(cfg, indent=2, ensure_ascii=False))
 
 def bar(pct, msg, logs):
     os.system("clear")
@@ -14,67 +24,56 @@ def bar(pct, msg, logs):
 
 def run_audit():
     logs, culpables = [], []
-    bar(10, "Buscando módulos o hooks externos interfiriendo con WhatsApp...", logs)
-    # Detectar modulos conflictivos conocidos (ej. vincel-turbo-relay o hooks no autorizados en index.js)
+    bar(15, "Buscando módulos o hooks externos interfiriendo con WhatsApp...", logs)
     if subprocess.getoutput("systemctl is-active vincel-turbo-relay.service 2>/dev/null").strip() == "active" or os.path.exists("/usr/local/bin/vincel-turbo-relay"):
-        culpables.append(("Módulo vincel-turbo-relay (Botón 111 antiguo)", "Bloquea el disparo nativo de Baileys hacia Telegram"))
+        culpables.append(("Módulo vincel-turbo-relay", "Interfiere con el disparo nativo de Baileys"))
+    if "api.telegram.org" in open("/etc/hosts", encoding="utf-8", errors="ignore").read():
+        culpables.append(("Entrada IP fija en /etc/hosts (api.telegram.org)", "Puede bloquear CDN de Telegram"))
+    if os.path.exists("/etc/sysctl.d/99-vincel-turbo-latency.conf"):
+        culpables.append(("Perfil TCP residual 99-vincel-turbo-latency.conf", "Ajuste antiguo de red"))
     for idx_p, nombre in (("/etc/thevincel/whatsapp_bot/index.js", "Vincel WhatsApp 203"), ("/etc/thevincel/whatsapp_bot_clone_capizzz/index.js", "Capizzz WhatsApp")):
         if os.path.exists(idx_p):
             s = open(idx_p, encoding="utf-8", errors="ignore").read()
             if "_sendToTurboSock" in s or "_isHypBlocked" in s or "_vTurboMirror" in s:
-                culpables.append((f"Inyección residual en {nombre} ({os.path.basename(idx_p)})", "Hook externo interceptando mensajes entrantes"))
+                culpables.append((f"Inyección residual en {nombre}", "Hook externo interceptando mensajes"))
             if subprocess.run(["node", "--check", idx_p], stderr=subprocess.DEVNULL).returncode != 0:
                 culpables.append((f"Error de sintaxis en {nombre}", "Archivo index.js dañado"))
 
-    if "api.telegram.org" in open("/etc/hosts", encoding="utf-8", errors="ignore").read():
-        culpables.append(("Entrada IP fija en /etc/hosts (api.telegram.org)", "Dejada por módulo Turbo antiguo; puede bloquear IPv6/CDN de Telegram"))
-    if os.path.exists("/etc/sysctl.d/99-vincel-turbo-latency.conf"):
-        culpables.append(("Perfil de red residual 99-vincel-turbo-latency.conf", "Ajuste TCP antiguo que interfiere con sockets WebSocket"))
-    bar(40, "Auditando sesiones Baileys (401/440) y conflictos HTTP 409...", logs)
+    bar(50, "Auditando sesiones Baileys (408 Pre-Keys / 401 / 440)...", logs)
     for svc, label in (("vincel-whatsapp.service", "Vincel WhatsApp 203"), ("vincel-wa-clone-capizzz.service", "Capizzz WhatsApp")):
         jl = subprocess.getoutput(f"journalctl -u {svc} -n 20 --no-pager 2>/dev/null")
-        if "401" in jl or "loggedOut" in jl:
-            culpables.append((f"Sesión cerrada (401) en {label}", "Requiere volver a escanear el código QR"))
-        elif "408" in jl or "Pre-key upload timeout" in jl or "Conexion cerrada" in jl or "Connection was lost" in jl:
-            culpables.append((f"Saturación de Pre-Keys / Timeout 408 en {label}", "Exceso de pre-keys bloqueando reconexión WebSocket con Meta"))
+        if "408" in jl or "Pre-key upload timeout" in jl or "Conexion cerrada" in jl:
+            culpables.append((f"Saturación de Pre-Keys / Timeout 408 en {label}", "Exceso de pre-keys bloqueando reconexión"))
+        elif "401" in jl or "loggedOut" in jl:
+            culpables.append((f"Sesión cerrada (401) en {label}", "Requiere volver a escanear el QR en Opción [2]"))
         elif "440" in jl:
-            culpables.append((f"Conflicto de sesión duplicada (440) en {label}", "Otra instancia abierta usando la misma sesión"))
+            culpables.append((f"Conflicto de sesión duplicada (440) en {label}", "Otra instancia abierta usando la sesión"))
 
-    bar(70, "Verificando los 4 servicios activos y colas de envío...", logs)
+    bar(80, "Verificando los 4 servicios activos y colas de envío...", logs)
     for svc, label in (("vincel-whatsapp.service", "Vincel 203"), ("vincel-tg-wabridge.service", "Pipoll Chats"), ("vincel-wa-clone-capizzz.service", "Capizzz"), ("vincel-tg-capizzz.service", "Capizzz Chats")):
         st = subprocess.getoutput(f"systemctl is-active {svc}").strip()
         logs.append(f"{G if st=='active' else R}● {label:<16}: {st.upper()}{RST}")
         if st != "active":
-            culpables.append((f"Servicio detenido: {label} ({svc})", "El puente está apagado"))
+            culpables.append((f"Servicio detenido: {label} ({svc})", "Puente apagado"))
 
     if culpables:
         logs.append(f"{R}{B}⚠️ INTERFERENCIAS DETECTADAS ({len(culpables)}):{RST}")
         for mod, motivo in culpables:
             logs.append(f"  {Y}❌ Módulo/Causa: {B}{mod}{RST} -> {W}{motivo}{RST}")
     else:
-        logs.append(f"{G}{B}✅ CERO INTERFERENCIAS: Ningún módulo externo bloquea WhatsApp/Telegram.{RST}")
+        logs.append(f"{G}{B}✅ CERO INTERFERENCIAS: Todos los puentes limpios y operativos.{RST}")
 
     bar(100, "Auditoría finalizada.", logs)
-    if culpables:
-        if input(f"\n{Y}¿Deseas reparar automáticamente todas las interferencias detectadas ahora? (s/n): {RST}").strip().lower() == "s":
-            for ad in __import__("glob").glob("/etc/thevincel/*/auth_info*"):
-                pks = sorted(__import__("glob").glob(f"{ad}/pre-key-*.json"), key=os.path.getmtime)
-                for old_pk in pks[:-30]:
-                    try: os.remove(old_pk)
-                    except Exception: pass
-            subprocess.run("systemctl disable --now vincel-turbo-relay.service 2>/dev/null; rm -f /usr/local/bin/vincel-turbo-relay /etc/systemd/system/vincel-turbo-relay.service /run/vincel_turbo_relay.sock", shell=True)
-            m = json.loads(open(VAULT_M).read()) if os.path.exists(VAULT_M) else {}
-            for v in m.values():
-                if "index.js" in v.get("path", "") and os.path.exists(v.get("vault", "")):
-                    subprocess.run(["chattr", "-i", v["path"]], stderr=subprocess.DEVNULL)
-                    shutil.copy2(v["vault"], v["path"])
-                    subprocess.run(["chattr", "+i", v["path"]], stderr=subprocess.DEVNULL)
-            subprocess.run("pkill -9 -f 'python3.*tg_wa_bridge.py' 2>/dev/null || true", shell=True)
-            subprocess.run("find /var/spool/vincel_wa_outbox* -type f -mmin +5 -delete 2>/dev/null || true", shell=True)
-            subprocess.run("sed -i '/api\\.telegram\\.org/d' /etc/hosts && rm -f /etc/sysctl.d/99-vincel-turbo-latency.conf && sysctl --system >/dev/null 2>&1", shell=True)
-            open("/var/log/vincel_wa_repair.log", "a", encoding="utf-8").write(f"[{time.strftime('%Y-%m-%d %H:%M:%S')}] REPARACIÓN EJECUTADA: " + "; ".join([f"{m} ({r})" for m, r in culpables]) + "\n")
-            subprocess.run("systemctl daemon-reload && systemctl restart vincel-whatsapp.service vincel-tg-wabridge.service vincel-wa-clone-capizzz.service vincel-tg-capizzz.service", shell=True)
-            print(f"{G}{B}✅ ¡Reparación aplicada! Módulos conflictivos eliminados y los 4 puentes reiniciados en limpio.{RST}")
+    if culpables and input(f"\n{Y}¿Reparar automáticamente todas las interferencias ahora? (s/n): {RST}").strip().lower() == "s":
+        for d in set(os.path.dirname(p) for p in glob.glob("/etc/thevincel/**/pre-key-*.json", recursive=True)):
+            for old_pk in sorted(glob.glob(f"{d}/pre-key-*.json"), key=os.path.getmtime)[:-30]:
+                try: os.remove(old_pk)
+                except Exception: pass
+        subprocess.run("systemctl disable --now vincel-turbo-relay.service 2>/dev/null; rm -f /usr/local/bin/vincel-turbo-relay /etc/systemd/system/vincel-turbo-relay.service /run/vincel_turbo_relay.sock /etc/sysctl.d/99-vincel-turbo-latency.conf && sed -i '/api\\.telegram\\.org/d' /etc/hosts", shell=True)
+        subprocess.run("pkill -9 -f 'python3.*tg_wa_bridge.py' 2>/dev/null || true; find /var/spool/vincel_wa_outbox* -type f -mmin +5 -delete 2>/dev/null || true", shell=True)
+        open("/var/log/vincel_wa_repair.log", "a", encoding="utf-8").write(f"[{time.strftime('%Y-%m-%d %H:%M:%S')}] REPARACIÓN: " + "; ".join([f"{m} ({r})" for m, r in culpables]) + "\n")
+        subprocess.run("systemctl daemon-reload && systemctl restart vincel-whatsapp.service vincel-tg-wabridge.service vincel-wa-clone-capizzz.service vincel-tg-capizzz.service", shell=True)
+        print(f"{G}{B}✅ ¡Reparación aplicada y guardada en /var/log/vincel_wa_repair.log!{RST}")
     input(f"\n{C}Presiona Enter para continuar...{RST}")
 
 def qr_menu():
@@ -88,19 +87,77 @@ def qr_menu():
             subprocess.run(f"systemctl stop {svc} && rm -rf {ad} && systemctl start {svc}", shell=True)
             subprocess.run(f"journalctl -u {svc} -n 30 -f", shell=True)
 
+def speed_menu():
+    os.system("clear")
+    cfg = load_cfg()
+    print(f"{C}{B}⚡ VELOCIDAD MILITAR DE RECEPCIÓN Y ENTREGAS:{RST}\n  Envío Paralelo Telegram: {G}ACTIVO (2 hilos simultáneos){RST}\n  Velocidad cola saliente: {G}{cfg.get('speed_ms',80)} ms{RST}\n")
+    print(f"  {G}[1]{RST} 🚀 Turbo Extremo (40 ms)\n  {C}[2]{RST} ⚡ Rápido Militar (80 ms — Recomendado)\n  {Y}[3]{RST} 🔋 Balanceado (250 ms)\n  {R}[0]{RST} Volver")
+    op = input(f"\n{C}Elige perfil: {RST}").strip()
+    if op in ("1", "2", "3"):
+        cfg["speed_ms"] = {"1": 40, "2": 80, "3": 250}[op]; save_cfg(cfg)
+        print(f"{G}✅ Perfil actualizado a {cfg['speed_ms']} ms.{RST}"); time.sleep(1.2)
+
+def privacy_menu():
+    while True:
+        os.system("clear")
+        cfg = load_cfg()
+        st = lambda v: f"{G}🟢 OCULTO{RST}" if v else f"{Y}⚪ VISIBLE{RST}"
+        print(f"{C}{B}🥷 SUITE MILITAR DE PRIVACIDAD WHATSAPP:{RST}")
+        print(f"  {G}[1]{RST} Ocultar {B}'En línea'{RST}             : {st(cfg.get('hide_online'))}")
+        print(f"  {G}[2]{RST} Ocultar {B}'Escribiendo...'{RST}       : {st(cfg.get('hide_typing'))}")
+        print(f"  {G}[3]{RST} Ocultar {B}'Grabando audio...'{RST}   : {st(cfg.get('hide_recording'))}")
+        print(f"  {G}[4]{RST} Ocultar {B}'Visto / Doble Check'{RST} : {st(cfg.get('hide_blue_ticks'))}")
+        print(f"  {M}[5]{RST} 🛡️  {B}ACTIVAR MODO FANTASMA TOTAL{RST} (Ocultar TODO con 1 toque)")
+        print(f"  {R}[0]{RST} Volver")
+        op = input(f"\n{C}Elige: {RST}").strip()
+        if op == "1": cfg["hide_online"] = not cfg.get("hide_online"); save_cfg(cfg)
+        elif op == "2": cfg["hide_typing"] = not cfg.get("hide_typing"); save_cfg(cfg)
+        elif op == "3": cfg["hide_recording"] = not cfg.get("hide_recording"); save_cfg(cfg)
+        elif op == "4": cfg["hide_blue_ticks"] = not cfg.get("hide_blue_ticks"); save_cfg(cfg)
+        elif op == "5": cfg.update({"hide_online": True, "hide_typing": True, "hide_recording": True, "hide_blue_ticks": True}); save_cfg(cfg)
+        elif op == "0": break
+
+def block_menu():
+    while True:
+        os.system("clear")
+        cfg = load_cfg(); blk = cfg.get("blocked", [])
+        print(f"{C}{B}🚫 BLOQUEO Y DESBLOQUEO DE CONTACTOS (LISTA NEGRA):{RST}\n  Bloqueados ({len(blk)}): {Y}{', '.join(blk) if blk else 'Ninguno'}{RST}\n")
+        print(f"  {G}[1]{RST} ➕ Bloquear contacto\n  {G}[2]{RST} ➖ Desbloquear contacto\n  {R}[0]{RST} Volver")
+        op = input(f"\n{C}Elige: {RST}").strip()
+        if op == "1":
+            n = "".join(c for c in input(f"{W}Número a bloquear: {RST}") if c.isdigit())
+            if n and n not in blk: blk.append(n); cfg["blocked"] = blk; save_cfg(cfg); print(f"{G}✅ {n} bloqueado.{RST}"); time.sleep(1)
+        elif op == "2":
+            n = "".join(c for c in input(f"{W}Número a desbloquear: {RST}") if c.isdigit())
+            if n in blk: blk.remove(n); cfg["blocked"] = blk; save_cfg(cfg); print(f"{G}✅ {n} desbloquear.{RST}"); time.sleep(1)
+        elif op == "0": break
+
+def status_menu():
+    while True:
+        os.system("clear")
+        cfg = load_cfg(); act = cfg.get("capture_statuses", False)
+        print(f"{C}{B}📸 ESTADOS DE WHATSAPP (MODO SIGILO SIN MARCAR VISTO):{RST}\n  Captura automática hacia Telegram: {G + '🟢 ACTIVA' + RST if act else Y + '⚪ DESACTIVADA' + RST}\n")
+        print(f"  {G}[1]{RST} 🔄 Activar / Desactivar envío de Estados a Telegram\n  {C}[2]{RST} 👁️  Ver últimos Estados recibidos\n  {R}[0]{RST} Volver")
+        op = input(f"\n{C}Elige: {RST}").strip()
+        if op == "1": cfg["capture_statuses"] = not act; save_cfg(cfg); print(f"{G}✅ Guardado.{RST}"); time.sleep(1)
+        elif op == "2":
+            os.system("clear"); print(subprocess.getoutput("grep -i 'status@broadcast' /var/log/syslog /var/log/vincel*.log 2>/dev/null | tail -n 15 || echo 'Sin estados capturados aún.'"))
+            input(f"\n{C}Enter para volver...{RST}")
+        elif op == "0": break
+
 if __name__ == "__main__":
     while True:
         os.system("clear")
-        print(f"{C}{B}╔══════════════════════════════════════════════════════════════╗\n║   🩺 DETECTOR DE INTERFERENCIAS & REPARADOR PUENTES WA/TG    ║\n╚══════════════════════════════════════════════════════════════╝{RST}")
-        print(f"  {G}[1]{RST} 🔍 {B}Escanear Interferencias y Reparar Puentes WA/TG (1% → 100%){RST}")
-        print(f"  {Y}[2]{RST} 📷 {B}Reparador de Escaneo QR WhatsApp{RST} (203 / Capizzz)")
-        print(f"  {C}[3]{RST} 📜 {B}Ver Registro Detallado de Todas las Reparaciones Realizadas{RST}\n  {R}[0]{RST} ↩️  Volver")
+        print(f"{C}{B}╔══════════════════════════════════════════════════════════════╗\n║   🩺 SUITE MILITAR WA/TG: REPARACIÓN, PRIVACIDAD & ESTADOS   ║\n╚══════════════════════════════════════════════════════════════╝{RST}")
+        print(f"  {G}[1]{RST} 🔍 {B}Escanear Interferencias y Reparar Puentes WA/TG (1% → 100%){RST}\n  {Y}[2]{RST} 📷 {B}Reparador de Escaneo QR WhatsApp{RST} (203 / Capizzz)\n  {C}[3]{RST} 📜 {B}Ver Registro Detallado de Todas las Reparaciones Realizadas{RST}\n  {G}[4]{RST} ⚡ {B}Velocidad Militar de Recepción y Entregas{RST} (40/80/250ms + Paralelo)\n  {M}[5]{RST} 🥷 {B}Privacidad Militar WhatsApp{RST} (En Línea, Escribiendo, Grabando, Visto)\n  {R}[6]{RST} 🚫 {B}Bloquear y Desbloquear Contactos{RST} (Lista Negra)\n  {C}[7]{RST} 📸 {B}Estados de WhatsApp en Sigilo{RST} (Ver sin marcar visto)\n  {W}[0]{RST} ↩️  Volver")
         c = input(f"\n{C}Elige una opción: {RST}").strip()
         if c == "1": run_audit()
         elif c == "2": qr_menu()
         elif c == "3":
-            os.system("clear")
-            print(f"{C}{B}📜 REGISTRO HISTÓRICO DE REPARACIONES WA/TG:{RST}\n")
-            print(open("/var/log/vincel_wa_repair.log").read() if os.path.exists("/var/log/vincel_wa_repair.log") else "Sin incidencias registradas aún.")
+            os.system("clear"); print(open("/var/log/vincel_wa_repair.log").read() if os.path.exists("/var/log/vincel_wa_repair.log") else "Sin incidencias registradas aún.")
             input(f"\n{C}Enter para volver...{RST}")
+        elif c == "4": speed_menu()
+        elif c == "5": privacy_menu()
+        elif c == "6": block_menu()
+        elif c == "7": status_menu()
         elif c == "0": break

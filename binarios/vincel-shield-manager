@@ -159,6 +159,7 @@ def main_menu():
             sid, smb = create_snap(desc, "Admin")
             print(f"{G}✅ Punto guardado: {B}{sid}{RST} ({smb} MB)"); input(f"\n{C}Enter...{RST}")
         elif op == "6": restore_menu()
+        elif op == "7": subprocess.run(["python3", "-W", "ignore", "/usr/local/bin/vincel-wa-guardian-audit"])
         elif op == "0": break
 
 if __name__ == "__main__":
