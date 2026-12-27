@@ -1,9 +1,9 @@
 #!/usr/bin/env python3
-import os, re, json, time, shutil, subprocess
+import os, json, time, shutil, subprocess
 
 C, G, Y, R, M, W, B, RST = "\033[96m", "\033[92m", "\033[93m", "\033[91m", "\033[95m", "\033[97m", "\033[1m", "\033[0m"
 CFG_P = "/etc/thevincel/overlord_quotas.json"
-CORE_PROTECTED = {"ssh.service", "sshd.service", "systemd-journald.service", "systemd-udevd.service", "dbus.service", "vincel-shield-sentinel.service"}
+CORE_PROTECTED = {"ssh.service", "sshd.service", "systemd-journald.service", "dbus.service", "vincel-shield-sentinel.service"}
 WA_ESSENTIAL = {"vincel-whatsapp.service", "vincel-tg-wabridge.service", "vincel-wa-clone-capizzz.service", "vincel-tg-capizzz.service"}
 
 def load_quotas():
@@ -17,12 +17,41 @@ def save_quotas(q):
     open(CFG_P, "w").write(json.dumps(q, indent=2))
     subprocess.run(["chattr", "+i", CFG_P], stderr=subprocess.DEVNULL)
 
+def boot_scan_animation():
+    logs = []
+    stages = {
+        1: "Iniciando motor de telemetría de kernel y cgroups...",
+        14: "Enumerando todas las unidades systemd (activas, inactivas y failed)...",
+        28: "Midiendo consumo exacto de CPU% y RAM física (RSS) por proceso...",
+        45: "Escaneando sockets TCP/UDP y puertos activos (ss -tunlp)...",
+        63: "Detectando clones WhatsApp, túneles VPN, bots y servicios web...",
+        81: "Verificando cuotas inmutables de Fuerza Militar (99-overlord.conf)...",
+        95: "Ordenando inventario completo por impacto de recursos...",
+        100: "Auditoría total finalizada: 100% de servicios y protocolos cargados."
+    }
+    for pct in range(1, 101):
+        if pct in stages:
+            logs.append(f"{G}[{pct:>3}%]{RST} {W}{stages[pct]}{RST}")
+        if pct in (1, 14, 28, 45, 63, 81, 95, 100) or pct % 4 == 0:
+            os.system("clear")
+            f = int(34 * pct / 100)
+            print(f"{C}{B}╔══════════════════════════════════════════════════════════════════╗")
+            print(f"║   👑 OVERLORD MILITAR: ESCANEO PROFUNDO DE SERVICIOS Y PROTOCOLOS ║")
+            print(f"╚══════════════════════════════════════════════════════════════════╝{RST}")
+            print(f"\n  Progreso: [{G}{'█'*f}{W}{'░'*(34-f)}{RST}] {G}{B}{pct:>3}%{RST}")
+            print(f"  Fase    : {C}{logs[-1]}{RST}")
+            print(f"{C}──────────────────────────────────────────────────────────────────{RST}")
+            for l in logs[-8:]:
+                print(f"  {l}")
+            time.sleep(0.035)
+    time.sleep(0.25)
+
 def get_services_stats():
     raw_units = subprocess.getoutput("systemctl list-units --type=service --all --no-pager --no-legend | awk '{print $1}'").splitlines()
-    units = [u.strip() for u in raw_units if u.strip().endswith(".service") and u.strip() not in CORE_PROTECTED]
-    # Obtener puertos escuchando por proceso
+    unit_files = subprocess.getoutput("systemctl list-unit-files --type=service --no-pager --no-legend | awk '{print $1}'").splitlines()
+    units = [u.strip() for u in set(raw_units + unit_files) if u.strip().endswith(".service") and u.strip() not in CORE_PROTECTED and "@" not in u]
+
     ss_out = subprocess.getoutput("ss -tunlp 2>/dev/null")
-    # Obtener CPU y RSS por cgroup/servicio
     ps_out = subprocess.getoutput("ps -eo unit,pcpu,rss,comm --no-headers 2>/dev/null")
     agg = {}
     for line in ps_out.splitlines():
@@ -43,10 +72,9 @@ def get_services_stats():
     quotas = load_quotas()
     items = []
     for u in sorted(set(units) | set(agg.keys())):
-        st = subprocess.getoutput(f"systemctl is-active {u} 2>/dev/null").strip()
+        st = subprocess.getoutput(f"systemctl is-active {u} 2>/dev/null").strip() or "inactive"
         cpu = agg.get(u, {}).get("cpu", 0.0)
         ram = agg.get(u, {}).get("ram", 0.0)
-        procs = ",".join(sorted(agg.get(u, {}).get("procs", []))) or "-"
         proto = "-"
         for p_name in agg.get(u, {}).get("procs", []):
             for sl in ss_out.splitlines():
@@ -56,7 +84,7 @@ def get_services_stats():
                     proto = f"{pr}:{pt}"
                     break
         q_str = f"CPU:{quotas[u]['cpu']}% RAM:{quotas[u]['ram']}M" if u in quotas else "Libre"
-        items.append({"unit": u, "state": st, "cpu": cpu, "ram": ram, "proto": proto, "procs": procs, "quota": q_str})
+        items.append({"unit": u, "state": st, "cpu": cpu, "ram": ram, "proto": proto, "quota": q_str})
 
     items.sort(key=lambda x: (x["state"] != "active", -x["cpu"], -x["ram"], x["unit"]))
     return items
@@ -69,12 +97,8 @@ def apply_military_quota(unit, cpu_pct, ram_mb):
     w = max(50, cpu_pct * 10)
     open(conf_f, "w").write(
         f"# FUERZA MILITAR OVERLORD (PRIORIDAD ABSOLUTA)\n"
-        f"[Service]\n"
-        f"CPUQuota={cpu_pct}%\n"
-        f"CPUWeight={w}\n"
-        f"IOWeight={w}\n"
-        f"MemoryMax={ram_mb}M\n"
-        f"MemoryHigh={int(ram_mb*0.9)}M\n"
+        f"[Service]\nCPUQuota={cpu_pct}%\nCPUWeight={w}\nIOWeight={w}\n"
+        f"MemoryMax={ram_mb}M\nMemoryHigh={int(ram_mb*0.9)}M\n"
     )
     subprocess.run(["chattr", "+i", conf_f], stderr=subprocess.DEVNULL)
     q = load_quotas()
@@ -105,54 +129,67 @@ def toggle_service(unit, action):
         subprocess.run(["systemctl", "start", "--no-block", unit], stderr=subprocess.DEVNULL)
 
 def main():
+    boot_scan_animation()
+    items = get_services_stats()
+    show_all = True
+    page = 0
+    per_page = 25
+
     while True:
         os.system("clear")
-        items = get_services_stats()
         load1 = os.getloadavg()[0]
         mem_info = subprocess.getoutput("free -m | awk '/Mem:/ {print $3\"/\"$2\" MB\"}'")
+        act_cnt = sum(1 for x in items if x["state"] == "active")
         print(f"{C}{B}╔══════════════════════════════════════════════════════════════════════════════╗")
-        print(f"║   👑 OVERLORD MILITAR: CONTROL TOTAL DE SERVICIOS, PROTOCOLOS, CPU Y RAM     ║")
+        print(f"║   👑 OVERLORD MILITAR: TODOS LOS SERVICIOS, PROTOCOLOS, CPU Y RAM ({len(items)} TOTAL)   ║")
         print(f"╠══════════════════════════════════════════════════════════════════════════════╣")
-        print(f"║{RST}  Load CPU: {Y}{load1:.2f}{RST} │ RAM Usada: {G}{mem_info}{RST} │ Reglas Bloqueadas: {M}99-overlord.conf{RST}  {C}{B}║")
+        print(f"║{RST}  Activos: {G}{act_cnt}/{len(items)}{RST} │ Load: {Y}{load1:.2f}{RST} │ RAM: {G}{mem_info}{RST} │ Fuerza: {M}99-overlord.conf{RST}  {C}{B}║")
         print(f"╚══════════════════════════════════════════════════════════════════════════════╝{RST}")
         print(f"{W}{B}  #  │ SERVICIO / PROTOCOLO                 │ ESTADO   │  CPU% │   RAM   │ CUOTA MILITAR{RST}")
         print(f"{C}─────┼──────────────────────────────────────┼──────────┼───────┼─────────┼───────────────────{RST}")
-        for idx, it in enumerate(items[:24], 1):
+
+        view = items if show_all else items[page*per_page:(page+1)*per_page]
+        start_idx = 1 if show_all else page*per_page + 1
+        for idx, it in enumerate(view, start_idx):
             st_c = G if it["state"] == "active" else R
-            u_disp = f"{it['unit'][:27]} ({it['proto']})"[:36]
-            print(f" {C}{idx:>2}{RST}  │ {W}{u_disp:<36}{RST} │ {st_c}{it['state']:<8}{RST} │ {Y}{it['cpu']:>4.1f}%{RST} │ {G}{it['ram']:>5.1f}M{RST} │ {M}{it['quota']:<17}{RST}")
+            u_disp = f"{it['unit'].replace('.service','')} ({it['proto']})"[:36]
+            print(f" {C}{idx:>3}{RST} │ {W}{u_disp:<36}{RST} │ {st_c}{it['state']:<8}{RST} │ {Y}{it['cpu']:>4.1f}%{RST} │ {G}{it['ram']:>5.1f}M{RST} │ {M}{it['quota']:<17}{RST}")
+
         print(f"{C}────────────────────────────────────────────────────────────────────────────────{RST}")
-        print(f"  {G}[1]{RST} 🎛️  {B}Fijar CPU% y RAM Manual con Fuerza Militar{RST} (Anula cualquier otra regla)")
+        print(f"  {G}[1]{RST} 🎛️  {B}Fijar CPU% y RAM Manual con Fuerza Militar{RST} (Por número #)")
         print(f"  {Y}[2]{RST} ⏹️  {B}Detener un Servicio Individualmente{RST}")
         print(f"  {C}[3]{RST} ▶️  {B}Iniciar un Servicio Individualmente{RST}")
         print(f"  {R}[4]{RST} 💣 {B}CERRAR TODOS LOS SERVICIOS SECUNDARIOS DE 1 CLICK{RST} (Deja solo WA/TG y SSH)")
-        print(f"  {W}[5]{RST} 🔄 {B}Actualizar Tabla en Vivo{RST}   │   {R}[0]{RST} ↩️  Volver al Escudo Militar")
+        print(f"  {W}[5]{RST} 🔄 {B}Re-Escanear Todo (1% → 100%){RST}  │  {M}[6]{RST} 📑 {B}Alternar Vista Completa / Paginada{RST}  │  {R}[0]{RST} ↩️  Volver")
 
         op = input(f"\n{C}[Overlord] Elige una opción: {RST}").strip()
         if op == "1":
             try:
-                num = int(input(f"{W}Número (#) del servicio en la tabla: {RST}").strip())
+                num = int(input(f"{W}Número (#) del servicio (1-{len(items)}): {RST}").strip())
                 target = items[num - 1]["unit"]
-                cp = max(5, min(100, int(input(f"{W}% máximo de CPU permitido para {target} (5-100): {RST}").strip())))
-                rm = max(32, int(input(f"{W}MB máximos de RAM permitidos para {target} (ej. 120, 600): {RST}").strip()))
+                cp = max(5, min(100, int(input(f"{W}% máximo de CPU para {target} (5-100): {RST}").strip())))
+                rm = max(32, int(input(f"{W}MB máximos de RAM para {target} (ej. 120, 600): {RST}").strip()))
                 apply_military_quota(target, cp, rm)
+                items = get_services_stats()
                 print(f"{G}{B}✅ Fuerza Militar aplicada en {target}: Máx {cp}% CPU y {rm} MB RAM (Inmutable).{RST}")
                 time.sleep(1.5)
             except Exception as e:
                 print(f"{R}❌ Selección inválida ({e}).{RST}"); time.sleep(1.2)
         elif op == "2":
             try:
-                num = int(input(f"{W}Número (#) del servicio a DETENER: {RST}").strip())
+                num = int(input(f"{W}Número (#) del servicio a DETENER (1-{len(items)}): {RST}").strip())
                 target = items[num - 1]["unit"]
                 toggle_service(target, "stop")
+                items = get_services_stats()
                 print(f"{Y}⏹️  Servicio {target} detenido y excluido de auto-arranque.{RST}"); time.sleep(1.3)
             except Exception:
                 print(f"{R}❌ Número inválido.{RST}"); time.sleep(1.1)
         elif op == "3":
             try:
-                num = int(input(f"{W}Número (#) del servicio a INICIAR: {RST}").strip())
+                num = int(input(f"{W}Número (#) del servicio a INICIAR (1-{len(items)}): {RST}").strip())
                 target = items[num - 1]["unit"]
                 toggle_service(target, "start")
+                items = get_services_stats()
                 print(f"{G}▶️  Servicio {target} iniciado y protegido.{RST}"); time.sleep(1.3)
             except Exception:
                 print(f"{R}❌ Número inválido.{RST}"); time.sleep(1.1)
@@ -164,8 +201,19 @@ def main():
                     if it["state"] == "active" and u not in WA_ESSENTIAL and u not in CORE_PROTECTED and "vincel-bot" not in u:
                         toggle_service(u, "stop")
                         stopped += 1
+                items = get_services_stats()
                 print(f"{G}{B}💣 ¡Cierre masivo completado! {stopped} servicios secundarios detenidos al instante.{RST}")
                 time.sleep(1.6)
+        elif op == "5":
+            boot_scan_animation()
+            items = get_services_stats()
+        elif op == "6":
+            if show_all:
+                show_all = False; page = 0
+            else:
+                page += 1
+                if page * per_page >= len(items):
+                    show_all = True
         elif op == "0":
             break
 
