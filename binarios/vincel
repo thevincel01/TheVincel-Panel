@@ -1365,6 +1365,7 @@ main_menu() {
   echo -e "  ${C_CYAN}[${C_GREEN}108 ${C_CYAN}]${C_PINK} 🤖 Auditor & Reparador Bot Telegram PRO${C_RESET}"
   echo -e "  ${C_CYAN}[${C_GREEN}109 ${C_CYAN}]${C_PINK} 🧠 Doctor Maestro & Auto-Reparador Integral PRO${C_RESET}"
     echo -e "  ${C_CYAN}[${C_GREEN}110${C_CYAN}]${C_PINK} 🛡️  Escudo Militar Global & Máquina del Tiempo (30d)${C_RESET}"
+    echo -e "  ${C_CYAN}[${C_GREEN}111${C_CYAN}]${C_YELLOW} 👁️ Control Militar Visibilidad WA (Fantasma / En Línea)${C_RESET}"
       echo -e "  ${C_CYAN}────────────────────────────────────────────────────────────────────────────${C_RESET}"
       echo -e "  ${C_YELLOW}[ A ]${C_PINK} Pagina Anterior (1-20)     ${C_CYAN}[ 99 ]${C_PINK} 🔍 Buscar   ${C_RED}[ 0 ]${C_PINK} Salir${C_RESET}"
     fi
