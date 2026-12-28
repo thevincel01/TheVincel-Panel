@@ -58,9 +58,18 @@ try:
     subprocess.run("chmod +x /usr/local/bin/vincel* /usr/local/sbin/vincel* /etc/thevincel/*.sh 2>/dev/null || true", shell=True)
     subprocess.run("rm -f /usr/bin/vincel /bin/vincel && ln -sf /usr/local/bin/vincel /usr/bin/vincel && ln -sf /usr/local/bin/vincel /bin/vincel ln -sf /usr/local/bin/vincel /bin/vincelln -sf /usr/local/bin/vincel /bin/vincel cp -f /usr/local/bin/vincel /usr/local/bin/menu ln -sf /usr/local/bin/vincel /bin/vincelln -sf /usr/local/bin/vincel /bin/vincel ln -sf /usr/local/bin/vincel /usr/bin/menu", shell=True)
     subprocess.run("python3 -c 'import os,json,shutil,hashlib; M=\"/etc/thevincel/.vault_shield/manifest.json\"; m=json.loads(open(M).read()) if os.path.exists(M) else {}; [(shutil.copy2(v[\"path\"],v[\"vault\"]),v.update({\"sha256\":hashlib.sha256(open(v[\"path\"],\"rb\").read()).hexdigest()})) for v in m.values() if os.path.exists(v[\"path\"])]; os.path.exists(M) and open(M,\"w\").write(json.dumps(m,indent=2))'", shell=True)
-    open("/root/.tmux.conf", "w").write('set -g mouse on\nsetw -g aggressive-resize on\nset -g pane-border-style fg=colour232\nset -g pane-active-border-style fg=colour232\nset -g history-limit 15000\nset -g default-terminal "screen-256color"\nbind -n WheelUpPane if-shell -F -t = "#{mouse_any_flag}" "send-keys -M" "if -Ft= \'#{pane_in_mode}\' \'send-keys -M\' \'select-pane -t=; copy-mode -e; send-keys -M\'"\nbind -n WheelDownPane select-pane -t= \\; send-keys -M\n')
-    subprocess.run("tmux -L vincel_live source-file /root/.tmux.conf 2>/dev/null || true", shell=True)
     subprocess.run("sysctl -w net.core.default_qdisc=fq net.ipv4.tcp_congestion_control=bbr net.ipv4.tcp_fastopen=3 vm.swappiness=1 >/dev/null 2>&1 || true", shell=True)
+    tmux_cfg = """set -g mouse on
+set -g history-limit 15000
+set -g default-terminal "screen-256color"
+set -g window-size largest
+setw -g aggressive-resize on
+set -g status off
+bind -n WheelUpPane if-shell -F -t = "#{mouse_any_flag}" "send-keys -M" "if -Ft= '#{pane_in_mode}' 'send-keys -M' 'select-pane -t=; copy-mode -e; send-keys -M'"
+bind -n WheelDownPane select-pane -t= \; send-keys -M
+"""
+    open("/root/.tmux.conf", "w").write(tmux_cfg)
+    subprocess.run("tmux -L vincel_live source-file /root/.tmux.conf 2>/dev/null || true", shell=True)
     subprocess.run("systemctl start --no-block vincel-shield-sentinel.service 2>/dev/null || true", shell=True)
     print(f"\033[38;5;46m✅ ¡Actualización {ver} [113 MÓDULOS] instalada y blindada en 2 segundos!\033[0m")
 except Exception as e:
