@@ -1585,6 +1585,7 @@ _v_rt() {
   111) python3 -W ignore /usr/local/bin/vincel-visibility-control ;;
   112) python3 -W ignore /usr/local/bin/vincel-net-live ;;
   113) python3 -W ignore /usr/local/bin/vincel-ram-cleaner ;;
+        *) /usr/local/bin/vincel-dyn-buttons exec "$main_opt" || true ;;
       0)
           printf "\033[r\033[2J\033[H"
           echo -e "\n  ${C_CYAN}Saliendo de The Vincel Pro... ¡Hasta pronto!${C_RESET}\n"

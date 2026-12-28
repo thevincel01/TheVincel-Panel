@@ -1,19 +1,20 @@
 #!/usr/bin/env python3
-import os, re, sys, time, tty, termios, select, hashlib, subprocess
+import os, sys, glob, json, time, tty, termios, select, hashlib, subprocess
+
+BTN_DIR = "/etc/thevincel/custom_buttons"
 
 def sig():
     h = hashlib.sha256()
-    for p in ("/usr/local/bin/vincel", "/etc/thevincel/live_dashboard_v98.sh", "/usr/local/bin/vincel-live-prompt"):
+    for p in ["/usr/local/bin/vincel", "/etc/thevincel/live_dashboard_v98.sh"] + sorted(glob.glob(f"{BTN_DIR}/*.json")):
         if os.path.exists(p): h.update(open(p, "rb").read())
     return h.hexdigest()
 
 def count_btns():
-    try:
-        t = open("/usr/local/bin/vincel", encoding="utf-8", errors="ignore").read()
-        nums = [int(x) for x in re.findall(r'^\s*(\d+)\)', t, flags=re.M) if int(x) > 0]
-        return max(nums) if nums else 113
-    except Exception:
-        return 113
+    mx = 113
+    for p in glob.glob(f"{BTN_DIR}/btn_*.json"):
+        try: mx = max(mx, int(json.loads(open(p).read())["num"]))
+        except Exception: pass
+    return mx
 
 def st():
     c = open("/proc/loadavg").read().split()[0]
@@ -28,13 +29,13 @@ tot_b = count_btns()
 fd = sys.stdin.fileno()
 old = termios.tcgetattr(fd)
 buf, ls = [], ""
-sys.stderr.write(f"  \033[1;36m📦 MÓDULOS DISPONIBLES:\033[0m \033[1;32mBotones del 1 al {tot_b}\033[0m \033[1;33m({tot_b} Módulos Activos • Tiempo Real)\033[0m\n")
+sys.stderr.write(f"  \033[1;36m📦 DISPONIBLES:\033[0m \033[1;32mBotones 1 al {tot_b}\033[0m \033[1;33m({tot_b} Módulos • Tiempo Real)\033[0m\n")
 sys.stderr.flush()
 try:
     tty.setcbreak(fd)
     while True:
         if sig() != base_sig:
-            sys.stderr.write("\r\033[K\033[1;32m⚡ Nuevo cambio detectado -> Actualizando menú y contador de botones...\033[0m\n")
+            sys.stderr.write("\r\033[K\033[1;32m⚡ Nuevo botón detectado -> Actualizando menú...\033[0m\n")
             sys.stderr.flush(); sys.exit(99)
         ns = time.strftime("%S")
         if ns != ls:

@@ -1,0 +1,30 @@
+#!/usr/bin/env python3
+import os, sys, glob, json, subprocess
+
+BTN_DIR = "/etc/thevincel/custom_buttons"
+os.makedirs(BTN_DIR, exist_ok=True)
+
+def list_btns():
+    res = []
+    for p in sorted(glob.glob(f"{BTN_DIR}/btn_*.json")):
+        try:
+            d = json.loads(open(p, encoding="utf-8").read())
+            if "num" in d and "title" in d and "cmd" in d:
+                res.append(d)
+        except Exception:
+            pass
+    return sorted(res, key=lambda x: int(x["num"]))
+
+if len(sys.argv) > 1 and sys.argv[1] == "render":
+    for b in list_btns():
+        print(f"  \033[1;36m[\033[1;32m{b['num']}\033[1;36m]\033[1;33m {b.get('icon','⚡')} {b['title']}\033[0m")
+elif len(sys.argv) > 2 and sys.argv[1] == "exec":
+    target = str(sys.argv[2]).strip()
+    for b in list_btns():
+        if str(b["num"]) == target:
+            subprocess.run(b["cmd"], shell=True)
+            sys.exit(0)
+    sys.exit(1)
+elif len(sys.argv) > 1 and sys.argv[1] == "max":
+    bs = list_btns()
+    print(max([int(b["num"]) for b in bs]) if bs else 113)
