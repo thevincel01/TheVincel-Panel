@@ -9,7 +9,7 @@ def load_cfg():
     if os.path.exists(CFG_P):
         try: return json.loads(open(CFG_P, encoding="utf-8").read())
         except Exception: pass
-    return {"hide_my_online": True, "watch_others_online": True, "extreme_ghost": False, "one_tick_mode": False}
+    return {"hide_my_online": True, "watch_others_online": True, "extreme_ghost": False, "one_tick_mode": False, "hide_read_receipts": True}
 
 def save_cfg(c):
     open(CFG_P, "w", encoding="utf-8").write(json.dumps(c, indent=2))
@@ -26,32 +26,35 @@ def main():
         watch_on = c.get("watch_others_online", True)
         ext_on = c.get("extreme_ghost", False)
         one_tick = c.get("one_tick_mode", False)
+        hide_read = c.get("hide_read_receipts", True)
 
         print(f"{C}{B}╔══════════════════════════════════════════════════════════════════════╗")
         print(f"║   👁️  BOTÓN 111: CONTROL MILITAR DE VISIBILIDAD (FANTASMA / EN LÍNEA) ║")
         print(f"╠══════════════════════════════════════════════════════════════════════╣")
-        print(f"║{RST}  Puentes: {G}Vincel WhatsApp 203{RST} & {G}Capizzz{RST} │ Estado: {M}CONTROL DE PROTOCOLO{RST}  {C}{B}║")
+        print(f"║{RST}  Puentes: {G}Pipoll (203){RST} & {G}Capizzz{RST} │ Estado: {M}CONTROL DE PROTOCOLO{RST}      {C}{B}║")
         print(f"╚══════════════════════════════════════════════════════════════════════╝{RST}")
         print(f"  Estado Saliente ('En línea')   : {G + '🥷 OCULTO' + RST if hide_on else Y + '🟢 VISIBLE' + RST}")
         print(f"  Modo Extremo (Cero 'En línea') : {R + B + '🔥 ACTIVO (Silencio XMPP Total)' + RST if ext_on else W + '⚪ Desactivado' + RST}")
-        print(f"  Modo Sin Internet (1 Palomita) : {M + B + '☑️  ACTIVO (Sin 2do Check)' + RST if one_tick else W + '⚪ Desactivado (2 Checks normales)' + RST}")
+        print(f"  Modo Sin Internet (1 Palomita) : {M + B + '☑️  ACTIVO (Sin 2do Check)' + RST if one_tick else W + '⚪ Desactivado (2 Checks)' + RST}")
+        print(f"  Control de Visto (Check Azul)  : {G + B + '🥷 OCULTO (Sin Visto Azul)' + RST if hide_read else C + '🔵 VISIBLE (Marca Visto)' + RST}")
         print(f"  Detección Contactos 'En Línea' : {G + '👁️  ACTIVO' + RST if watch_on else Y + '⚪ PAUSADO' + RST}\n")
 
-        print(f"  {G}[1]{RST} 🥷 {B}OCULTAR mi 'En Línea' en Vincel 203 y Capizzz{RST} (Modo Fantasma)")
-        print(f"  {Y}[2]{RST} 🟢 {B}MOSTRAR mi 'En Línea' en Vincel 203 y Capizzz{RST} (Modo Visible)")
+        print(f"  {G}[1]{RST} 🥷 {B}OCULTAR mi 'En Línea' en Pipoll y Capizzz{RST} (Modo Fantasma)")
+        print(f"  {Y}[2]{RST} 🟢 {B}MOSTRAR mi 'En Línea' en Pipoll y Capizzz{RST} (Modo Visible)")
         print(f"  {C}[3]{RST} 👁️  {B}Activar / Pausar Detección de Contactos 'En Línea'{RST}")
         print(f"  {W}[4]{RST} 📜 {B}Ver Registro Real de Contactos Detectados 'En Línea'{RST}")
         print(f"  {R}[5]{RST} 🔥 {B}MODO EXTREMO (Bloqueo Total de Presencia y ACKs en Socket){RST}")
         print(f"  {M}[6]{RST} ☑️  {B}MODO SIN INTERNET (Solo 1 Palomita Gris al Recibir Mensajes){RST}")
+        print(f"  {C}[7]{RST} 🔵 {B}CONTROL DE VISTO (Activar / Ocultar Doble Check Azul y Audio){RST}")
         print(f"  {W}[0]{RST} ↩️  Volver al Panel Principal The Vincel")
 
         op = input(f"\n{C}[Visibilidad 111] Elige una opción: {RST}").strip()
         if op == "1":
             c["hide_my_online"] = True; save_cfg(c); apply_and_restart()
-            print(f"{G}{B}✅ Modo Fantasma activado.{RST}"); time.sleep(1.2)
+            print(f"{G}{B}✅ Modo Fantasma activado.{RST}"); time.sleep(1.1)
         elif op == "2":
             c["hide_my_online"] = False; c["extreme_ghost"] = False; save_cfg(c); apply_and_restart()
-            print(f"{Y}{B}✅ Modo Visible activado.{RST}"); time.sleep(1.2)
+            print(f"{Y}{B}✅ Modo Visible activado.{RST}"); time.sleep(1.1)
         elif op == "3":
             c["watch_others_online"] = not watch_on; save_cfg(c)
             print(f"{G}✅ Detección actualizada.{RST}"); time.sleep(1.0)
@@ -64,11 +67,15 @@ def main():
             c["extreme_ghost"] = not ext_on
             if c["extreme_ghost"]: c["hide_my_online"] = True
             save_cfg(c); apply_and_restart()
-            print(f"{R}{B}🔥 Modo Extremo {'ACTIVADO' if c['extreme_ghost'] else 'DESACTIVADO'}.{RST}"); time.sleep(1.3)
+            print(f"{R}{B}🔥 Modo Extremo {'ACTIVADO' if c['extreme_ghost'] else 'DESACTIVADO'}.{RST}"); time.sleep(1.2)
         elif op == "6":
             c["one_tick_mode"] = not one_tick
             save_cfg(c); apply_and_restart()
-            print(f"{M}{B}☑️ Modo Sin Internet (1 Palomita) {'ACTIVADO: solo verán 1 check' if c['one_tick_mode'] else 'DESACTIVADO: vuelven los 2 checks'}.{RST}"); time.sleep(1.4)
+            print(f"{M}{B}☑️ Modo Sin Internet (1 Palomita) {'ACTIVADO' if c['one_tick_mode'] else 'DESACTIVADO'}.{RST}"); time.sleep(1.2)
+        elif op == "7":
+            c["hide_read_receipts"] = not hide_read
+            save_cfg(c); apply_and_restart()
+            print(f"{C}{B}🔵 Control de Visto: {'OCULTO (Nadie verá tu visto azul)' if c['hide_read_receipts'] else 'VISIBLE (Se marcará visto azul)'}.{RST}"); time.sleep(1.3)
         elif op == "0":
             break
 
