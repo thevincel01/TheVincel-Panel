@@ -54,7 +54,7 @@ try:
             pass
 
     # Configuracion multi-dispositivo y scroll tactil limpio (tmux 3.0a compatible, cero puntos, cero encogimiento)
-    tmux_cfg = 'set -g mouse on\nset -g history-limit 15000\nset -g default-terminal "screen-256color"\nset -g window-size largest\nsetw -g aggressive-resize on\nset -g status off\nbind -n WheelUpPane if-shell -F -t = "#{mouse_any_flag}" "send-keys -M" "if -Ft= \'#{pane_in_mode}\' \'send-keys -M\' \'select-pane -t=; copy-mode -e; send-keys -M\'"\nbind -n WheelDownPane select-pane -t= \\; send-keys -M\n'
+    tmux_cfg = 'set -g mouse off\nset -g history-limit 15000\nset -g default-terminal "screen-256color"\nset -g window-size largest\nsetw -g aggressive-resize on\nset -g status off\nbind -n WheelUpPane if-shell -F -t = "#{mouse_any_flag}" "send-keys -M" "if -Ft= \'#{pane_in_mode}\' \'send-keys -M\' \'select-pane -t=; copy-mode -e; send-keys -M\'"\nbind -n WheelDownPane select-pane -t= \\; send-keys -M\n'
     open("/root/.tmux.conf", "w").write(tmux_cfg)
     open("/etc/sudoers.d/vincel-mirror", "w").write("ubuntu ALL=(ALL) NOPASSWD: /usr/local/bin/vincel, /usr/local/bin/menu, /usr/bin/tmux\n")
     os.chmod("/etc/sudoers.d/vincel-mirror", 0o440)
