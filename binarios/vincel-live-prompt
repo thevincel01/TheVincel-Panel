@@ -2,6 +2,7 @@
 import os, sys, glob, json, time, tty, termios, select, hashlib, subprocess
 
 BTN_DIR = "/etc/thevincel/custom_buttons"
+_PREV_CPU = [None]
 
 def sig():
     h = hashlib.sha256()
@@ -16,8 +17,25 @@ def count_btns():
         except Exception: pass
     return mx
 
+def real_cpu_pct():
+    try:
+        vals = [int(x) for x in open("/proc/stat").readline().split()[1:8]]
+        idle, total = vals[3] + vals[4], sum(vals)
+        if _PREV_CPU[0] is None:
+            _PREV_CPU[0] = (idle, total)
+            time.sleep(0.08)
+            vals = [int(x) for x in open("/proc/stat").readline().split()[1:8]]
+            idle, total = vals[3] + vals[4], sum(vals)
+        p_idle, p_total = _PREV_CPU[0]
+        _PREV_CPU[0] = (idle, total)
+        dt = max(1, total - p_total)
+        pct = max(0, min(100, int(round(100.0 * (1.0 - (idle - p_idle) / dt)))))
+        return f"{pct}%"
+    except Exception:
+        return "0%"
+
 def st():
-    c = open("/proc/loadavg").read().split()[0]
+    c = real_cpu_pct()
     m = open("/proc/meminfo").read().splitlines()
     t = int([x for x in m if x.startswith("MemTotal:")][0].split()[1]) // 1024
     a = int([x for x in m if x.startswith("MemAvailable:")][0].split()[1]) // 1024
