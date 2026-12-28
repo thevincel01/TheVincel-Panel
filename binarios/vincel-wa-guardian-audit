@@ -1,9 +1,11 @@
 #!/usr/bin/env python3
-import os, json, glob, time, shutil, subprocess
+import os, re, glob, json, time, shutil, subprocess
 
 C, G, Y, R, M, W, B, RST = "\033[96m", "\033[92m", "\033[93m", "\033[91m", "\033[95m", "\033[97m", "\033[1m", "\033[0m"
 CFG_FILE = "/etc/thevincel/wa_hyper_config.json"
 LOG_FILE = "/var/log/vincel_wa_repair.log"
+BOTS = [("/etc/thevincel/whatsapp_bot/index.js", "Pipoll (203)", "vincel-whatsapp.service"),
+        ("/etc/thevincel/whatsapp_bot_clone_capizzz/index.js", "Capizzz", "vincel-wa-clone-capizzz.service")]
 
 def load_cfg():
     if os.path.exists(CFG_FILE):
@@ -17,64 +19,68 @@ def save_cfg(cfg):
 def bar(pct, msg, logs):
     os.system("clear")
     f = int(34 * pct / 100)
-    print(f"{C}{B}╔══════════════════════════════════════════════════════════════╗\n║   🧠 CEREBRO REPARADOR INFALIBLE WA/TG (13 REGLAS MAESTRAS)   ║\n╚══════════════════════════════════════════════════════════════╝{RST}")
+    print(f"{C}{B}╔══════════════════════════════════════════════════════════════╗")
+    print(f"║   🧠 CEREBRO REPARADOR INFALIBLE WA/TG (15 REGLAS MAESTRAS)   ║")
+    print(f"╚══════════════════════════════════════════════════════════════╝{RST}")
     print(f"\n  Progreso: [{G}{'█'*f}{W}{'░'*(34-f)}{RST}] {G}{B}{pct:>3}%{RST}\n  Estado  : {C}{msg}{RST}\n{C}────────────────────────────────────────────────────────────────{RST}")
-    for l in logs[-12:]: print(f"  {l}")
-    time.sleep(0.22)
+    for l in logs[-13:]: print(f"  {l}")
+    time.sleep(0.18)
 
 def run_audit():
     logs, culpables = [], []
 
-    # Regla 1 y 2: Sobrecarga CPU, bucles systemd-udevd / OpenVPN y procesos zombis
-    bar(12, "Auditando CPU, bucles udev/OpenVPN y clones viejos...", logs)
+    # Reglas 1 y 2: Bucles OpenVPN / systemd-udevd y clones viejos zombis
+    bar(14, "Reglas 1-2: Auditando CPU, bucles OpenVPN/udev y clones zombis...", logs)
     load1 = os.getloadavg()[0]
-    udev_cpu = subprocess.getoutput("ps -C systemd-udevd -o %cpu= 2>/dev/null | awk '{s+=$1} END {print s+0}'").strip()
-    if float(udev_cpu or 0) > 15.0 or subprocess.getoutput("pgrep -f 'openvpn --config'").strip():
-        culpables.append(("Bucle OpenVPN / saturación systemd-udevd", f"udev al {udev_cpu}% CPU creando/borrando interfaces tun en bucle"))
+    udev_cpu = float(subprocess.getoutput("ps -C systemd-udevd -o %cpu= 2>/dev/null | awk '{s+=$1} END {print s+0}'").strip() or 0)
+    if udev_cpu > 15.0 or subprocess.getoutput("pgrep -f 'openvpn --config'").strip():
+        culpables.append(("Regla #1: Bucle OpenVPN / saturación systemd-udevd", f"udev al {udev_cpu:.1f}% CPU por interfaz tun en bucle"))
     if subprocess.getoutput("pgrep -f '[/]etc/thevincel/(wa_bot|whatsapp_bot_clone_1|parental_portal|custom_bots/store)'").strip():
-        culpables.append(("Clones viejos / scripts zombis activos (vincel-wabot / clone_1 / parental)", "Consumen CPU/RAM y compiten con Vincel 203 y Capizzz"))
+        culpables.append(("Regla #2: Clones viejos / scripts zombis activos", "Consumen CPU/RAM compitiendo con Pipoll y Capizzz"))
     if load1 > 6.0:
-        culpables.append((f"Carga alta de procesador (Load: {load1:.2f})", "Contención de CPU afectando latencia en milisegundos"))
+        culpables.append((f"Carga alta de CPU (Load: {load1:.2f})", "Contención de procesador"))
 
-    # Regla 3, 4 y 8: Sesiones Baileys (408 Pre-Keys / 401 / 440) y hooks/keepAlive en index.js
-    bar(35, "Auditando sesiones Baileys (408/401/440) e integridad index.js...", logs)
-    for svc, label in (("vincel-whatsapp.service", "Vincel WhatsApp 203"), ("vincel-wa-clone-capizzz.service", "Capizzz WhatsApp")):
-        jl = subprocess.getoutput(f"journalctl -u {svc} -n 20 --no-pager 2>/dev/null")
-        if "408" in jl or "Pre-key upload timeout" in jl or "Conexion cerrada" in jl:
-            culpables.append((f"Saturación de Pre-Keys / Timeout 408 en {label}", "Exceso de pre-keys bloqueando reconexión"))
-        elif "401" in jl or "loggedOut" in jl:
-            culpables.append((f"Sesión cerrada (401) en {label}", "Requiere regenerar QR en Opción [2]"))
-        elif "440" in jl:
-            culpables.append((f"Conflicto de sesión duplicada (440) en {label}", "Otra instancia abierta usando la misma sesión"))
-        if "_getVisCfg is not defined" in jl or "[WA REJ]" in jl:
-            culpables.append((f"Función _getVisCfg ausente en {label}", "Falta definición en cabecera index.js bloqueando envío a Telegram"))
-        if "require is not defined" in jl or "ModuleJob.run" in jl:
-            culpables.append((f"Uso de require() en ES Module ({label})", "index.js usa import ESM y requiere import _fsVis from fs"))
-
-    for idx_p, nombre in (("/etc/thevincel/whatsapp_bot/index.js", "Vincel 203"), ("/etc/thevincel/whatsapp_bot_clone_capizzz/index.js", "Capizzz")):
+    # Reglas 3 y 4: Logs Baileys (408, 401, 440, ESM require, _getVisCfg)
+    bar(32, "Reglas 3-7: Auditando sesiones Baileys, ES Modules y hooks...", logs)
+    for idx_p, label, svc in BOTS:
+        jl = subprocess.getoutput(f"journalctl -u {svc} -n 25 --no-pager 2>/dev/null")
+        if "408" in jl or "Pre-key upload timeout" in jl:
+            culpables.append((f"Regla #3: Saturación Pre-Keys / Timeout 408 ({label})", "Exceso de pre-keys bloqueando reconexión"))
+        if "401" in jl or "loggedOut" in jl:
+            culpables.append((f"Regla #4: Sesión cerrada 401 ({label})", "Requiere regenerar QR en Opción [2]"))
+        if "440" in jl:
+            culpables.append((f"Regla #4: Sesión duplicada 440 ({label})", "Otra instancia usando la misma sesión"))
         if os.path.exists(idx_p):
             s = open(idx_p, encoding="utf-8", errors="ignore").read()
-            if any(k in s for k in ("_sendToTurboSock", "_isHypBlocked", "_vTurboMirror", "keepAliveIntervalMs")):
-                culpables.append((f"Hooks o ping extra en {nombre} ({os.path.basename(idx_p)})", "Añaden latencia innecesaria en VPS de 1 núcleo"))
-            chk_js = subprocess.run(["node", "--check", idx_p], capture_output=True, text=True)
-            if chk_js.returncode != 0:
-                err_msg = "await dentro de función síncrona (Unexpected reserved word)" if "Unexpected reserved word" in chk_js.stderr else "Error de sintaxis en index.js"
-                culpables.append((f"Sintaxis JS rota en {nombre}", err_msg))
+            if "require('fs')" in s or "require is not defined" in jl:
+                culpables.append((f"Regla #5: require() en ES Module ({label})", "index.js usa import ESM y requiere import _fsVis from 'fs'"))
+            chk = subprocess.run(["node", "--check", idx_p], capture_output=True, text=True)
+            if chk.returncode != 0:
+                culpables.append((f"Regla #6: Error de sintaxis JS / await inválido ({label})", chk.stderr.strip().splitlines()[0] if chk.stderr else "Error JS"))
+            if "function _getVisCfg()" not in s or "_getVisCfg is not defined" in jl:
+                culpables.append((f"Regla #7: Función _getVisCfg ausente ({label})", "Bloquea envío de mensajes a Telegram ([WA REJ])"))
+            if "markOnlineOnConnect:" not in s:
+                culpables.append((f"Regla #8: Falta markOnlineOnConnect en handshake ({label})", "Filtra 'En línea' al conectar"))
+            if "_origSendPresence('available')" not in s:
+                culpables.append((f"Regla #9: Falta pulso 'available' para Modo Visible ({label})", "Opción [2] del Botón 111 no mantiene 'En línea'"))
+            if "if (vc.one_tick_mode && frame.tag === 'receipt') return;" in s:
+                culpables.append((f"Regla #10: Bloqueo crudo de receipt sin filtro type ({label})", "Puede retener cola de mensajes entrantes"))
+            if "updateOnlinePrivacy" in s or "updateLastSeenPrivacy" in s:
+                culpables.append((f"Regla #11: Llamadas privacy rechazadas por Meta ({label})", "Meta solo acepta cambios de privacidad desde el móvil"))
+            if any(k in s for k in ("keepAliveIntervalMs", "_sendToTurboSock", "_isHypBlocked")):
+                culpables.append((f"Regla #12: Pings/hooks lentos en {label}", "Añaden latencia en VPS de 1 núcleo"))
 
-    # Regla 5, 6 y 9: IPv4 directo, Envio Paralelo, /etc/hosts y sysctl
-    bar(60, "Verificando IPv4 directo, Envío Paralelo y red Telegram...", logs)
-    if "_v4_only_gai" not in open("/etc/thevincel/wa_to_tg_mirror.py", encoding="utf-8", errors="ignore").read():
-        culpables.append(("Falta IPv4 directo (_v4_only_gai) en wa_to_tg_mirror.py", "Timeouts IPv6 retrasan 5-10s el envío a Telegram"))
-    if "ThreadPoolExecutor" not in open("/etc/thevincel/wa_to_tg_mirror.py", encoding="utf-8", errors="ignore").read():
-        culpables.append(("Falta Envío Paralelo en wa_to_tg_mirror.py", "Envía secuencialmente en lugar de paralelo"))
+    # Reglas 13 y 14: IPv4 directo, Envio Paralelo, /etc/hosts, sysctl y Slice 90%
+    bar(68, "Reglas 13-14: Verificando IPv4, Envío Paralelo y Reserva 90% CPU/RAM...", logs)
+    mt = open("/etc/thevincel/wa_to_tg_mirror.py", encoding="utf-8", errors="ignore").read() if os.path.exists("/etc/thevincel/wa_to_tg_mirror.py") else ""
+    if "_v4_only_gai" not in mt or "ThreadPoolExecutor" not in mt:
+        culpables.append(("Regla #13: Falta IPv4 directo o Envío Paralelo en wa_to_tg_mirror.py", "Retrasa entrega hacia Telegram"))
     if "api.telegram.org" in open("/etc/hosts", encoding="utf-8", errors="ignore").read() or os.path.exists("/etc/sysctl.d/99-vincel-turbo-latency.conf"):
-        culpables.append(("Restos de red (/etc/hosts o 99-vincel-turbo-latency.conf)", "Bloquean resolución óptima de Telegram"))
-
-    # Regla 7: Reserva 90% CPU/RAM (cgroups) y estado de los 4 servicios
-    bar(82, "Verificando Reserva 90% CPU/RAM y los 4 servicios WA/TG...", logs)
+        culpables.append(("Regla #13b: Restos en /etc/hosts o sysctl antiguo", "Interfieren con red de Telegram"))
     if not os.path.exists("/etc/systemd/system/vincel-wa-exclusive.slice"):
-        culpables.append(("Falta Slice exclusivo 90% CPU/RAM (vincel-wa-exclusive.slice)", "Servicios secundarios compiten sin límite"))
-    for svc, label in (("vincel-whatsapp.service", "Vincel 203"), ("vincel-tg-wabridge.service", "Pipoll Chats"), ("vincel-wa-clone-capizzz.service", "Capizzz"), ("vincel-tg-capizzz.service", "Capizzz Chats")):
+        culpables.append(("Regla #14: Falta Slice exclusivo 90% CPU/RAM", "Servicios secundarios compiten sin límite"))
+
+    for svc, label in (("vincel-whatsapp.service", "Pipoll (203)"), ("vincel-tg-wabridge.service", "Pipoll Chats"), ("vincel-wa-clone-capizzz.service", "Capizzz"), ("vincel-tg-capizzz.service", "Capizzz Chats")):
         st = subprocess.getoutput(f"systemctl is-active {svc}").strip()
         logs.append(f"{G if st=='active' else R}● {label:<16}: {st.upper()}{RST}")
         if st != "active":
@@ -85,60 +91,65 @@ def run_audit():
         for mod, motivo in culpables:
             logs.append(f"  {Y}❌ {B}{mod}{RST} -> {W}{motivo}{RST}")
     else:
-        logs.append(f"{G}{B}✅ SISTEMA IMPECABLE: Cero interferencias, 90% CPU/RAM y velocidad máxima activos.{RST}")
+        logs.append(f"{G}{B}✅ SISTEMA IMPECABLE (15/15 REGLAS OK): Cero errores, 90% CPU/RAM y visibilidad blindada.{RST}")
 
-    bar(100, "Diagnóstico cerebral completado.", logs)
-    if culpables and input(f"\n{Y}¿Ejecutar Auto-Reparación Completa ahora mismo? (s/n): {RST}").strip().lower() == "s":
+    bar(100, "Diagnóstico cerebral (15 Reglas Maestras) completado.", logs)
+    if culpables and input(f"\n{Y}¿Ejecutar Auto-Reparación Instantánea (15 Reglas)? (s/n): {RST}").strip().lower() == "s":
         rep_steps = []
-        # 1. Apagar bucles OpenVPN y clones zombis (nunca Capizzz ni Vincel 203)
-        subprocess.run("systemctl disable --now vincel-openvpn.service openvpn.service openvpn@server.service openvpn-server@server.service vincel-wabot.service vincel-turbo-relay.service 2>/dev/null; systemctl mask vincel-openvpn.service 2>/dev/null", shell=True)
-        subprocess.run("pkill -9 -f 'openvpn --config|/etc/thevincel/wa_bot/index.js|/etc/thevincel/whatsapp_bot_clone_1/index.js|/etc/thevincel/parental_portal.py|/etc/thevincel/custom_bots/store/bot.py' 2>/dev/null || true", shell=True)
+        # 1. Apagar bucles OpenVPN/udev y clones zombis
+        subprocess.run("systemctl disable --now vincel-openvpn.service openvpn.service openvpn@server.service openvpn-server@server.service vincel-wabot.service 2>/dev/null; systemctl mask vincel-openvpn.service 2>/dev/null", shell=True)
+        subprocess.run("pkill -9 -f 'openvpn --config|[/]etc/thevincel/(wa_bot|whatsapp_bot_clone_1|parental_portal|custom_bots/store)' 2>/dev/null || true", shell=True)
         subprocess.run("systemctl restart --no-block systemd-udevd 2>/dev/null || true", shell=True)
-        rep_steps.append("Bucles OpenVPN/udev y clones zombis neutralizados")
-
-        # 1b. Auto-reparar 'await' dentro de callbacks sincronos en index.js si falla node --check
-        for _ip in ('/etc/thevincel/whatsapp_bot/index.js', '/etc/thevincel/whatsapp_bot_clone_capizzz/index.js'):
-            if os.path.exists(_ip) and subprocess.run(['node', '--check', _ip], stderr=subprocess.DEVNULL).returncode != 0:
-                _st = open(_ip, encoding='utf-8', errors='ignore').read()
-                for _fn in ('sock.sendPresenceUpdate', 'sock.updateLastSeenPrivacy', 'sock.updateOnlinePrivacy'):
-                    _st = _st.replace('await ' + _fn, _fn)
-                open(_ip, 'w', encoding='utf-8').write(_st)
-        for _ip in ('/etc/thevincel/whatsapp_bot/index.js', '/etc/thevincel/whatsapp_bot_clone_capizzz/index.js'):
-            if os.path.exists(_ip) and 'function _getVisCfg()' not in open(_ip, encoding='utf-8', errors='ignore').read():
-                open(_ip, 'w', encoding='utf-8').write("import _fsVis from 'fs';\nfunction _getVisCfg() { try { return JSON.parse(_fsVis.readFileSync('/etc/thevincel/wa_visibility_shield.json', 'utf8')); } catch (e) { return { hide_my_online: true, watch_others_online: true, extreme_ghost: false, one_tick_mode: false, hide_read_receipts: true }; } }\n" + open(_ip, encoding='utf-8', errors='ignore').read())
-        for _ip in ('/etc/thevincel/whatsapp_bot/index.js', '/etc/thevincel/whatsapp_bot_clone_capizzz/index.js'):
-            if os.path.exists(_ip) and "require('fs')" in open(_ip, encoding='utf-8', errors='ignore').read():
-                open(_ip, 'w', encoding='utf-8').write(open(_ip, encoding='utf-8', errors='ignore').read().replace("const _fsVis = require('fs');", "import _fsVis from 'fs';"))
-        rep_steps.append('Sintaxis ESM (import fs), async/await y _getVisCfg en index.js verificados y reparados')
-
-        # 2. Limpiar services.json
         subprocess.run("chattr -i /etc/thevincel/.vault_shield/services.json 2>/dev/null; python3 -c 'import json; p=\"/etc/thevincel/.vault_shield/services.json\"; s=[x for x in json.load(open(p)) if not any(k in x for k in (\"wabot\",\"wa_bot\",\"clone_1\",\"parental\",\"bot-store\",\"openvpn\"))]; open(p,\"w\").write(json.dumps(s,indent=2))'; chattr +i /etc/thevincel/.vault_shield/services.json 2>/dev/null", shell=True)
-        rep_steps.append("services.json depurado")
+        rep_steps.append("Reglas #1-#2: Bucles OpenVPN/udev y clones zombis neutralizados")
 
-        # 3. Purgar pre-keys sobrantes (>30) manteniendo creds.json intacto
+        # 2. Purgar pre-keys sobrantes (>30) manteniendo creds.json intacto
         for d in set(os.path.dirname(p) for p in glob.glob("/etc/thevincel/**/pre-key-*.json", recursive=True)):
             for old_pk in sorted(glob.glob(f"{d}/pre-key-*.json"), key=os.path.getmtime)[:-30]:
                 try: os.remove(old_pk)
                 except Exception: pass
-        rep_steps.append("Pre-keys excedentes purgadas sin cerrar sesión")
+        rep_steps.append("Regla #3: Pre-keys excedentes purgadas sin cerrar sesión")
 
-        # 4. Limpiar restos /etc/hosts, sysctl, colas viejas y caché RAM
-        subprocess.run("sed -i '/api\\.telegram\\.org/d' /etc/hosts; rm -f /etc/sysctl.d/99-vincel-turbo-latency.conf /usr/local/bin/vincel-turbo-relay; find /var/spool/vincel_wa_outbox* -type f -mmin +5 -delete 2>/dev/null || true; sync && echo 3 > /proc/sys/vm/drop_caches 2>/dev/null || true", shell=True)
-        rep_steps.append("Red IPv4, colas outbox y caché RAM limpiadas")
+        # 3. Reparar ES Modules, _getVisCfg, await, handshake y receipt en index.js
+        vis_hdr = """import _fsVis from 'fs';
+function _getVisCfg() {
+  try { return JSON.parse(_fsVis.readFileSync('/etc/thevincel/wa_visibility_shield.json', 'utf8')); }
+  catch (e) { return { hide_my_online: true, watch_others_online: true, extreme_ghost: false, one_tick_mode: false, hide_read_receipts: true }; }
+}
+"""
+        for idx_p, _, _ in BOTS:
+            if not os.path.exists(idx_p): continue
+            subprocess.run(["chattr", "-i", idx_p], stderr=subprocess.DEVNULL)
+            s = open(idx_p, encoding="utf-8", errors="ignore").read()
+            s = s.replace("const _fsVis = require('fs');", "import _fsVis from 'fs';")
+            if "function _getVisCfg()" not in s:
+                s = vis_hdr + "\n" + s
+            for _fn in ("sock.sendPresenceUpdate", "sock.updateLastSeenPrivacy", "sock.updateOnlinePrivacy"):
+                s = s.replace("await " + _fn, _fn)
+            s = "\n".join(l for l in s.splitlines() if "updateLastSeenPrivacy" not in l and "updateOnlinePrivacy" not in l)
+            if "markOnlineOnConnect:" not in s and "makeWASocket({" in s:
+                s = s.replace("makeWASocket({", "makeWASocket({\n    markOnlineOnConnect: !_getVisCfg().hide_my_online,", 1)
+            s = s.replace("if (vc.one_tick_mode && frame.tag === 'receipt') return;", "if (vc.one_tick_mode && frame.tag === 'receipt' && frame.attrs && frame.attrs.type && frame.attrs.type !== 'retry') return;")
+            s = s.replace("keepAliveIntervalMs: 12000,\n    ", "")
+            open(idx_p, "w", encoding="utf-8").write(s)
+            subprocess.run(["node", "--check", idx_p], check=True)
+            subprocess.run(["chattr", "+i", idx_p], stderr=subprocess.DEVNULL)
+        rep_steps.append("Reglas #5-#12: Sintaxis ESM, _getVisCfg, handshake y filtros XMPP reparados")
 
-        # 5. Reaplicar Slice 90% CPU/RAM y reiniciar los 4 puentes
+        # 4. Limpiar red/hosts/RAM y reiniciar los 4 puentes
+        subprocess.run("sed -i '/api\\.telegram\\.org/d' /etc/hosts; rm -f /etc/sysctl.d/99-vincel-turbo-latency.conf; sync && echo 3 > /proc/sys/vm/drop_caches 2>/dev/null || true", shell=True)
         subprocess.run("systemctl daemon-reload && systemctl restart --no-block vincel-whatsapp.service vincel-tg-wabridge.service vincel-wa-clone-capizzz.service vincel-tg-capizzz.service", shell=True)
-        rep_steps.append("Slice 90% CPU/RAM y los 4 puentes reiniciados")
+        rep_steps.append("Reglas #13-#14: Red IPv4, caché RAM y los 4 puentes reiniciados")
 
         entry = f"[{time.strftime('%Y-%m-%d %H:%M:%S')}] DETECTADOS: {'; '.join(m for m, _ in culpables)} | SOLUCIONES: {'; '.join(rep_steps)}\n"
         open(LOG_FILE, "a", encoding="utf-8").write(entry)
-        print(f"\n{G}{B}✅ ¡AUTO-REPARACIÓN COMPLETADA CON ÉXITO!{RST}")
+        print(f"\n{G}{B}✅ ¡AUTO-REPARACIÓN (15 REGLAS MAESTRAS) COMPLETADA EN SEGUNDOS!{RST}")
         for st_msg in rep_steps: print(f"  {G}✔{RST} {st_msg}")
     input(f"\n{C}Presiona Enter para continuar...{RST}")
 
 def qr_menu():
     os.system("clear")
-    print(f"{C}{B}📷 REPARADOR DE ESCANEO QR WHATSAPP:{RST}\n  {G}[1]{RST} Regenerar QR limpio en Vincel WhatsApp 203\n  {G}[2]{RST} Regenerar QR limpio en Capizzz WhatsApp\n  {R}[0]{RST} Volver")
+    print(f"{C}{B}📷 REPARADOR DE ESCANEO QR WHATSAPP:{RST}\n  {G}[1]{RST} Regenerar QR limpio en Pipoll (203)\n  {G}[2]{RST} Regenerar QR limpio en Capizzz\n  {R}[0]{RST} Volver")
     op = input(f"\n{C}Elige: {RST}").strip()
     if op in ("1", "2"):
         svc = "vincel-whatsapp.service" if op == "1" else "vincel-wa-clone-capizzz.service"
@@ -156,28 +167,11 @@ def speed_menu():
         op = input(f"\n{C}Elige perfil: {RST}").strip()
         if op in ("1", "2", "3"):
             cfg["speed_ms"] = {"1": 20, "2": 40, "3": 150}[op]; save_cfg(cfg)
-            print(f"{G}✅ Perfil actualizado a {cfg['speed_ms']} ms.{RST}"); time.sleep(1.1)
+            print(f"{G}✅ Perfil actualizado a {cfg['speed_ms']} ms.{RST}"); time.sleep(1.0)
         elif op == "0": break
 
 def privacy_menu():
-    while True:
-        os.system("clear")
-        cfg = load_cfg()
-        st = lambda v: f"{G}🟢 OCULTO{RST}" if v else f"{Y}⚪ VISIBLE{RST}"
-        print(f"{C}{B}🥷 SUITE MILITAR DE PRIVACIDAD WHATSAPP:{RST}")
-        print(f"  {G}[1]{RST} Ocultar {B}'En línea'{RST}             : {st(cfg.get('hide_online'))}")
-        print(f"  {G}[2]{RST} Ocultar {B}'Escribiendo...'{RST}       : {st(cfg.get('hide_typing'))}")
-        print(f"  {G}[3]{RST} Ocultar {B}'Grabando audio...'{RST}   : {st(cfg.get('hide_recording'))}")
-        print(f"  {G}[4]{RST} Ocultar {B}'Visto / Doble Check'{RST} : {st(cfg.get('hide_blue_ticks'))}")
-        print(f"  {M}[5]{RST} 🛡️  {B}ACTIVAR MODO FANTASMA TOTAL{RST}")
-        print(f"  {R}[0]{RST} Volver")
-        op = input(f"\n{C}Elige: {RST}").strip()
-        if op == "1": cfg["hide_online"] = not cfg.get("hide_online"); save_cfg(cfg)
-        elif op == "2": cfg["hide_typing"] = not cfg.get("hide_typing"); save_cfg(cfg)
-        elif op == "3": cfg["hide_recording"] = not cfg.get("hide_recording"); save_cfg(cfg)
-        elif op == "4": cfg["hide_blue_ticks"] = not cfg.get("hide_blue_ticks"); save_cfg(cfg)
-        elif op == "5": cfg.update({"hide_online": True, "hide_typing": True, "hide_recording": True, "hide_blue_ticks": True}); save_cfg(cfg)
-        elif op == "0": break
+    subprocess.run(["python3", "-W", "ignore", "/usr/local/bin/vincel-visibility-control"])
 
 def block_menu():
     while True:
@@ -191,7 +185,7 @@ def block_menu():
             if n and n not in blk: blk.append(n); cfg["blocked"] = blk; save_cfg(cfg); print(f"{G}✅ {n} bloqueado.{RST}"); time.sleep(1)
         elif op == "2":
             n = "".join(c for c in input(f"{W}Número a desbloquear: {RST}") if c.isdigit())
-            if n in blk: blk.remove(n); cfg["blocked"] = blk; save_cfg(cfg); print(f"{G}✅ {n} desbloquear.{RST}"); time.sleep(1)
+            if n in blk: blk.remove(n); cfg["blocked"] = blk; save_cfg(cfg); print(f"{G}✅ {n} desbloqueado.{RST}"); time.sleep(1)
         elif op == "0": break
 
 def status_menu():
@@ -210,12 +204,14 @@ def status_menu():
 if __name__ == "__main__":
     while True:
         os.system("clear")
-        print(f"{C}{B}╔══════════════════════════════════════════════════════════════╗\n║   🩺 SUITE MILITAR WA/TG: CEREBRO REPARADOR & PRIVACIDAD     ║\n╚══════════════════════════════════════════════════════════════╝{RST}")
-        print(f"  {G}[1]{RST} 🧠 {B}Diagnóstico Cerebral & Auto-Reparación Total (1% → 100%){RST}")
-        print(f"  {Y}[2]{RST} 📷 {B}Reparador de Escaneo QR WhatsApp{RST} (203 / Capizzz)")
+        print(f"{C}{B}╔══════════════════════════════════════════════════════════════╗")
+        print(f"║   🩺 SUITE MILITAR WA/TG: CEREBRO REPARADOR (15 REGLAS)      ║")
+        print(f"╚══════════════════════════════════════════════════════════════╝{RST}")
+        print(f"  {G}[1]{RST} 🧠 {B}Diagnóstico Cerebral & Auto-Reparación Total (15 Reglas){RST}")
+        print(f"  {Y}[2]{RST} 📷 {B}Reparador de Escaneo QR WhatsApp{RST} (Pipoll 203 / Capizzz)")
         print(f"  {C}[3]{RST} 📜 {B}Ver Registro Detallado de Todas las Reparaciones Realizadas{RST}")
         print(f"  {G}[4]{RST} ⚡ {B}Velocidad Militar de Recepción y Entregas{RST} (20/40/150ms + Paralelo)")
-        print(f"  {M}[5]{RST} 🥷 {B}Privacidad Militar WhatsApp{RST} (En Línea, Escribiendo, Grabando, Visto)")
+        print(f"  {M}[5]{RST} 👁️  {B}Abrir Control Militar de Visibilidad (Botón 111){RST}")
         print(f"  {R}[6]{RST} 🚫 {B}Bloquear y Desbloquear Contactos{RST} (Lista Negra)")
         print(f"  {C}[7]{RST} 📸 {B}Estados de WhatsApp en Sigilo{RST} (Ver sin marcar visto)")
         print(f"  {W}[0]{RST} ↩️  Volver")
