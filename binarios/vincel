@@ -1434,7 +1434,7 @@ _v_rt() {
     echo -e "  ${C_CYAN}[${C_GREEN}112${C_CYAN}]${C_GREEN} 📡 Monitor de Tráfico de Red & Conexiones Activas${C_RESET}"
     echo -e "  ${C_CYAN}[${C_GREEN}113${C_CYAN}]${C_YELLOW} 🧹 Limpiador Turbo de RAM, Caché & Logs (1-Click)${C_RESET}"
       echo -e "  ${C_CYAN}────────────────────────────────────────────────────────────────────────────${C_RESET}"
-      echo -e "  ${C_YELLOW}[ A ]${C_PINK} Pagina Anterior (1-20)     ${C_CYAN}[ 99 ]${C_PINK} 🔍 Buscar   ${C_RED}[ 0 ]${C_PINK} Salir${C_RESET}"
+      echo -e "  ${C_YELLOW}[ A ]${C_PINK} Anterior  [N] Sig.     ${C_CYAN}[ 99 ]${C_PINK} 🔍 Buscar   ${C_RED}[ 0 ]${C_PINK} Salir${C_RESET}"
     fi
     echo ""
     main_opt=$(/usr/local/bin/vincel-live-prompt); _rc=$?; [ $_rc -eq 99 ] && exec /usr/local/bin/vincel; [ -z "$main_opt" ] && continue
