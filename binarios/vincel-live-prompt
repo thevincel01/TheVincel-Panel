@@ -21,7 +21,7 @@ def st():
     t = int([x for x in m if x.startswith("MemTotal:")][0].split()[1]) // 1024
     a = int([x for x in m if x.startswith("MemAvailable:")][0].split()[1]) // 1024
     b = subprocess.getoutput("systemctl is-active vincel-whatsapp.service vincel-tg-wabridge.service vincel-wa-clone-capizzz.service vincel-tg-capizzz.service 2>/dev/null|grep -c ^active$").strip()
-    return f"CPU:{c} | RAM:{t-a}/{t}M | BOTS:{b}/4 | {time.strftime('%I:%M:%S %p')}"
+    return f"CPU:{c}|RAM:{t-a}M|BOT:{b}/4|{time.strftime('%I:%M:%S')}"
 
 base_sig = sig()
 tot_b = count_btns()
@@ -39,7 +39,7 @@ try:
         ns = time.strftime("%S")
         if ns != ls:
             ls = ns
-            sys.stderr.write(f"\r\033[K\033[1;33m⚡[{st()}]\033[0m \033[1;36mOpción (1-{tot_b}):\033[0m {''.join(buf)}")
+            sys.stderr.write(f"\r\033[K\033[1;33m⚡[{st()}]\033[0m \033[1;36mOp (1-{tot_b}):\033[0m {''.join(buf)}")
             sys.stderr.flush()
         if select.select([sys.stdin], [], [], 0.25)[0]:
             ch = os.read(fd, 1).decode("utf-8", errors="ignore")
