@@ -1,0 +1,36 @@
+#!/usr/bin/env python3
+import os, time, subprocess
+
+CACHE = "/dev/shm/.vincel_proto_cache.env"
+if os.path.exists(CACHE) and (time.time() - os.path.getmtime(CACHE)) < 4.0:
+    print(open(CACHE).read(), end="")
+    raise SystemExit(0)
+
+ps = subprocess.getoutput("ps -eo comm,args 2>/dev/null").lower()
+ss = subprocess.getoutput("ss -tuln 2>/dev/null")
+
+def has(kw): return "ON" if kw in ps else "OFF"
+
+data = {
+    "ST_SSH": "ON",
+    "ST_SSL": has("stunnel"),
+    "ST_XRAY": has("xray") if "xray" in ps else has("v2ray"),
+    "ST_DNS": has("iodine") if "iodine" in ps else has("dnstt"),
+    "ST_CF": has("cloudflared"),
+    "ST_VMESS": has("xray") if "xray" in ps else has("v2ray"),
+    "ST_SING": has("sing-box"),
+    "ST_STLS": has("shadow-tls"),
+    "ST_WARP": has("warp") if "warp" in ps else ("ON" if "wgcf" in ps else "OFF"),
+    "ST_UDP": has("badvpn-udpgw"),
+    "ST_BHTTP": has("bhttp") if "bhttp" in ps else has("python3.*ws"),
+    "ST_HYS": has("hysteria"),
+    "ST_SQUID": has("squid"),
+    "ST_XHTTP": has("xray"),
+    "ST_ZIVPN": has("zivpn"),
+    "ST_NAIVE": has("naive"),
+    "ST_WG": "ON" if ("wg-quick" in ps or ":51820 " in ss) else "OFF",
+    "ST_FTP": has("vsftpd") if "vsftpd" in ps else has("proftpd"),
+}
+out = "\n".join(f'{k}="{v}"' for k, v in data.items()) + "\n"
+open(CACHE, "w").write(out)
+print(out, end="")

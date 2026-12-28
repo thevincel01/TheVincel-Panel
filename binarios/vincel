@@ -1315,6 +1315,7 @@ _v_rt() {
   printf "\033[s\033[5;2H\033[1;36m⚡ LIVE 250ms: CPU: \033[1;33m%s\033[1;36m │ RAM: \033[1;32m%s\033[1;36m │ BOTS: \033[1;32m%s/4 ON\033[1;36m │ \033[1;37m%s\033[0m\033[K\033[u" "$(awk '{print $1}' /proc/loadavg)" "$(free -m|awk '/Mem:/{printf "%s/%sMB",$3,$2}')" "$(systemctl is-active vincel-whatsapp.service vincel-tg-wabridge.service vincel-wa-clone-capizzz.service vincel-tg-capizzz.service 2>/dev/null|grep -c '^active$')" "$(date '+%I:%M:%S %p')"
 }
   while true; do
+    eval "$(/usr/local/bin/vincel-fast-state 2>/dev/null)"
     clear
     if [[ "$MENU_PAGE" == "1" ]]; then
       echo -e "  ${C_CYAN}══════════════════════ GESTION DE PROTOCOLOS (PAG 1/2) ═════════════════════${C_RESET}"
