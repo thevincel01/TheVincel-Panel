@@ -75,6 +75,7 @@ done
 cp -f /usr/local/bin/vincel /usr/local/bin/menu 2>/dev/null || true
 cat << 'EOF_TMUX_INST' > /root/.tmux.conf
 set -g mouse off
+set -ga terminal-overrides ',xterm*:smcup@:rmcup@'
 set -g history-limit 15000
 set -g default-terminal "screen-256color"
 set -g window-size largest
