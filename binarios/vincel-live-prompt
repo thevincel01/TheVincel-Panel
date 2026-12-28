@@ -3,7 +3,7 @@ import os, re, sys, time, tty, termios, select, hashlib, subprocess
 
 def sig():
     h = hashlib.sha256()
-    for p in ("/usr/local/bin/vincel", "/etc/thevincel/live_dashboard_v98.sh"):
+    for p in ("/usr/local/bin/vincel", "/etc/thevincel/live_dashboard_v98.sh", "/usr/local/bin/vincel-live-prompt"):
         if os.path.exists(p): h.update(open(p, "rb").read())
     return h.hexdigest()
 
