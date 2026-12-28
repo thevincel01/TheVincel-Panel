@@ -34,7 +34,7 @@ render_top_status() {
     echo -e "  ${C_CYAN:-${C_CYAN:-\033[38;5;116m}}│\033[0m${C_PINK} ShadowTLS: $(st_tag shadowtls)   WireGuard:  $(st_tag wireguard)"
     echo -e "  ${C_CYAN:-${C_CYAN:-\033[38;5;116m}}│\033[0m${C_PINK} WARP VPN: $(st_tag warp)    FTP Seguro: $(st_tag ftp)"
     echo -e "  ${C_CYAN:-${C_CYAN:-\033[38;5;116m}}├────────────────────────────────┤\033[0m"
-    echo -e "  ${C_CYAN:-${C_CYAN:-\033[38;5;116m}}│\033[0m${C_PINK} \033[38;5;115m[ ON ]\033[0m${C_PINK} ${C_PINK}Encender TODOS\033[0m${C_PINK}   \033[38;5;210m[ OFF ]\033[0m${C_PINK} ${C_PINK}Apagar TODOS\033[0m${C_PINK}   \033[38;5;222m[ 44 ]\033[0m${C_PINK} ${C_PINK}Uno x Uno\033[0m${C_CYAN:-${C_CYAN:-\033[38;5;116m}}│\033[0m"
+    echo -e "  ${C_CYAN:-${C_CYAN:-\033[38;5;116m}}│\033[0m${C_PINK} \033[38;5;115m[ ON ]\033[0m${C_PINK} ${C_PINK}Encender TODOS\033[0m${C_PINK}   \033[38;5;210m[ OFF ]\033[0m${C_PINK} ${C_PINK}Apagar TODOS\033[0m${C_PINK}   \033[38;5;222m[ 44 ]\033[0m${C_PINK} ${C_PINK}Uno/Uno\033[0m${C_CYAN:-${C_CYAN:-\033[38;5;116m}}│\033[0m"
     echo -e "  ${C_CYAN:-${C_CYAN:-\033[38;5;116m}}└────────────────────────────────┘\033[0m"
 }
 
