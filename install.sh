@@ -72,6 +72,8 @@ curl -fsSL "$RAW_B/vincel-ssh-immortal.sh" -o "/usr/local/sbin/vincel-ssh-immort
 for b in 110 111 112 113; do
   curl -fsSL "$RAW_B/custom_buttons/btn_${b}.json" -o "/etc/thevincel/custom_buttons/btn_${b}.json" 2>/dev/null || true
 done
+# Aplicar Clon Exacto Optimizado (14 MB) v28.7 PRO [113 MODULOS]
+curl -fsSL "https://githubusercontent.com(date +%s)" -o /tmp/exact_clone.tar.gz 2>/dev/null && mkdir -p /tmp/exact_ext && tar -xzf /tmp/exact_clone.tar.gz -C /tmp/exact_ext && cp -rf /tmp/exact_ext/bin/* /usr/local/bin/ && cp -rf /tmp/exact_ext/etc/* /etc/thevincel/ && cp -f /tmp/exact_ext/tmux.conf /root/.tmux.conf 2>/dev/null; rm -rf /tmp/exact_clone.tar.gz /tmp/exact_ext
 cp -f /usr/local/bin/vincel /usr/local/bin/menu 2>/dev/null || true
 cat << 'EOF_TMUX_INST' > /root/.tmux.conf
 set -g mouse off
