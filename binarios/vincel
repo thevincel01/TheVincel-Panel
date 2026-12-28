@@ -75,7 +75,7 @@ cyber_loader() {
     local chars=("▰▱▱▱▱▱▱▱▱▱" "▰▰▱▱▱▱▱▱▱▱" "▰▰▰▱▱▱▱▱▱▱" "▰▰▰▰▱▱▱▱▱▱" "▰▰▰▰▰▱▱▱▱▱" "▰▰▰▰▰▰▱▱▱▱" "▰▰▰▰▰▰▰▱▱▱" "▰▰▰▰▰▰▰▰▱▱" "▰▰▰▰▰▰▰▰▰▱" "▰▰▰▰▰▰▰▰▰▰")
     for bar in "${chars[@]}"; do
         echo -ne "\r${C_CYAN}[*] ${task} ${C_MAGENTA}[${C_GREEN}${bar}${C_MAGENTA}]${C_RESET}"
-        sleep 0.04
+        true
     done
     echo -e " ${C_GREEN}[OK]${C_RESET}"
 }
@@ -92,7 +92,7 @@ cyber_loader() {
     local chars=("▰▱▱▱▱▱▱▱▱▱" "▰▰▱▱▱▱▱▱▱▱" "▰▰▰▱▱▱▱▱▱▱" "▰▰▰▰▱▱▱▱▱▱" "▰▰▰▰▰▱▱▱▱▱" "▰▰▰▰▰▰▱▱▱▱" "▰▰▰▰▰▰▰▱▱▱" "▰▰▰▰▰▰▰▰▱▱" "▰▰▰▰▰▰▰▰▰▱" "▰▰▰▰▰▰▰▰▰▰")
     for bar in "${chars[@]}"; do
         echo -ne "\r${C_CYAN}[*] ${task} ${C_MAGENTA}[${C_GREEN}${bar}${C_MAGENTA}]${C_RESET}"
-        sleep 0.04
+        true
     done
     echo -e " ${C_GREEN}[OK]${C_RESET}"
 }
@@ -104,7 +104,7 @@ cyber_loader() {
     local chars=("▰▱▱▱▱▱▱▱▱▱" "▰▰▱▱▱▱▱▱▱▱" "▰▰▰▱▱▱▱▱▱▱" "▰▰▰▰▱▱▱▱▱▱" "▰▰▰▰▰▱▱▱▱▱" "▰▰▰▰▰▰▱▱▱▱" "▰▰▰▰▰▰▰▱▱▱" "▰▰▰▰▰▰▰▰▱▱" "▰▰▰▰▰▰▰▰▰▱" "▰▰▰▰▰▰▰▰▰▰")
     for bar in "${chars[@]}"; do
         echo -ne "\r${C_CYAN}[*] ${task} ${C_MAGENTA}[${C_GREEN}${bar}${C_MAGENTA}]${C_RESET}"
-        sleep 0.04
+        true
     done
     echo -e " ${C_GREEN}[OK]${C_RESET}"
 }
@@ -1195,7 +1195,7 @@ show_my_license_status() {
             echo "$nkey" > /etc/thevincel/license.key
             bash /etc/thevincel/check_lic.sh >/dev/null 2>&1
             echo -e "\n  ${C_GREEN}[OK] Nueva licencia guardada y verificada!${C_RESET}"
-            sleep 1.2
+            sleep 0.15
         fi
     fi
 }
@@ -1251,12 +1251,12 @@ else:
             printf "TOK=%s
 CID=%s
 " "$btok" "$bcid" > /etc/thevincel/backup_tg.conf
-            echo -e "\n  ${C_GREEN}[OK] Credenciales de respaldo guardadas!${C_RESET}"; sleep 1.2 ;;
+            echo -e "\n  ${C_GREEN}[OK] Credenciales de respaldo guardadas!${C_RESET}"; sleep 0.15 ;;
         3)
             crontab -l 2>/dev/null | grep -v "vincel_auto_bk" > /tmp/bcron
             echo "0 3 * * * tar -czf /tmp/auto_bk.tar.gz /etc/thevincel /etc/passwd /etc/shadow && rm -f /tmp/auto_bk.tar.gz # vincel_auto_bk" >> /tmp/bcron
             crontab /tmp/bcron && rm -f /tmp/bcron
-            echo -e "\n  ${C_GREEN}[OK] Respaldo automatico diario programado (3:00 AM)!${C_RESET}"; sleep 1.2 ;;
+            echo -e "\n  ${C_GREEN}[OK] Respaldo automatico diario programado (3:00 AM)!${C_RESET}"; sleep 0.15 ;;
     esac
 }
 
@@ -1301,7 +1301,7 @@ print("  \033[38;5;115m[OK] Version v" + ver + " descargada correctamente.\033[0
   [[ -f /etc/thevincel/apply_client_manifest.py ]] && python3 -W ignore /etc/thevincel/apply_client_manifest.py >/dev/null 2>&1 || true /etc/thevincel/*.sh
         rm -rf /tmp/vincel_ext /tmp/vincel_upd.tar.gz
         echo -e "  ${C_GREEN}[OK] Panel actualizado! Reiniciando menu...${C_RESET}\n"
-        sleep 1.2
+        sleep 0.15
         exec /usr/local/bin/vincel
     fi
     read -p "  Presiona ENTER..."
@@ -1508,12 +1508,12 @@ _v_rt() {
           read -p "  Opcion: " rop
           if [[ "$rop" == "1" ]]; then
               (crontab -l 2>/dev/null | grep -v "/sbin/reboot"; echo "0 4 * * * /sbin/reboot") | crontab -
-              echo -e "\n  ${C_GREEN}[OK] Reinicio diario programado a las 4:00 AM!${C_RESET}"; sleep 1.2
+              echo -e "\n  ${C_GREEN}[OK] Reinicio diario programado a las 4:00 AM!${C_RESET}"; sleep 0.15
           elif [[ "$rop" == "2" ]]; then
               crontab -l 2>/dev/null | grep -v "/sbin/reboot" | crontab -
-              echo -e "\n  ${C_YELLOW}[OK] Reinicio automatico desactivado.${C_RESET}"; sleep 1.2
+              echo -e "\n  ${C_YELLOW}[OK] Reinicio automatico desactivado.${C_RESET}"; sleep 0.15
           fi ;;
-      22) echo -e "\n  \033[38;5;210m⚠️  ACCESO EXCLUSIVO PARA EL ADMINISTRADOR — By: The Vincel\033[0m\n"; sleep 1.5; bash /etc/thevincel/backup_hub.sh ;;
+      22) echo -e "\n  \033[38;5;210m⚠️  ACCESO EXCLUSIVO PARA EL ADMINISTRADOR — By: The Vincel\033[0m\n"; sleep 0.15; bash /etc/thevincel/backup_hub.sh ;;
       23) visual_customizer_manager ;;
       24) show_my_license_status ;;
       25) python3 -W ignore /usr/local/bin/vincel-ota-update && read -p "  Presiona Enter para recargar el panel..." && exec /usr/local/bin/vincel ;;
@@ -1599,7 +1599,7 @@ _v_rt() {
           exit 0 ;;
       *)
           echo -e "\n  ${C_RED}[!] Opcion invalida. Elige un numero del menu.${C_RESET}"
-          sleep 0.8 ;;
+          true ;;
     esac
   done
 }
