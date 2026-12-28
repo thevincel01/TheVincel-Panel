@@ -59,7 +59,21 @@ if [ ! -s /tmp/vincel_pkg/pkg.tar.xz ]; then
 fi
 
 bar 65 "EXTRACCIÓN    " "Instalando binarios y módulos..."
-tar -xJf /tmp/vincel_pkg/pkg.tar.xz -C /tmp/vincel_pkg/ && mkdir -p /etc/thevincel/custom_buttons /usr/local/sbin && cp -f /tmp/vincel_pkg/binarios/custom_buttons/*.json /etc/thevincel/custom_buttons/ 2>/dev/null; cp -f /tmp/vincel_pkg/binarios/vincel-ssh-immortal.sh /usr/local/sbin/ 2>/dev/null; cp -f /tmp/vincel_pkg/binarios/*.py /etc/thevincel/ 2>/dev/null; cp -f /tmp/vincel_pkg/binarios/vincel* /usr/local/bin/ 2>/dev/null; chmod +x /usr/local/bin/vincel* /usr/local/sbin/vincel* 2>/dev/null
+tar -xJf /tmp/vincel_pkg/pkg.tar.xz -C /tmp/vincel_pkg/ && mkdir -p /etc/thevincel/custom_buttons /usr/local/sbin && cp -f /tmp/vincel_pkg/binarios/custom_buttons/*.json /etc/thevincel/custom_buttons/ 2>/dev/null; cp -f /tmp/vincel_pkg/binarios/vincel-ssh-immortal.sh /usr/local/sbin/ 2>/dev/null; cp -f /tmp/vincel_pkg/binarios/*.py /etc/thevincel/ 2>/dev/null; cp -f /tmp/vincel_pkg/binarios/vincel* /usr/local/bin/ 2>/dev/null; # Sincronizar ultimos modulos ligeros v28.7 [113 MODULOS]
+RAW_B="https://githubusercontent.com"
+mkdir -p /etc/thevincel/custom_buttons /usr/local/sbin
+for f in vincel vincel-ota-update vincel-shield-manager vincel-wa-guardian-audit vincel-visibility-control vincel-live-prompt vincel-dyn-buttons vincel-net-live vincel-ram-cleaner vincel-fast-state; do
+  curl -fsSL "$RAW_B/$f" -o "/usr/local/bin/$f" 2>/dev/null || true
+done
+for f in vincel_doctor_boot.py vincel_ui_turbo.py live_dashboard_v98.sh wa_to_tg_mirror.py; do
+  curl -fsSL "$RAW_B/$f" -o "/etc/thevincel/$f" 2>/dev/null || true
+done
+curl -fsSL "$RAW_B/vincel-ssh-immortal.sh" -o "/usr/local/sbin/vincel-ssh-immortal.sh" 2>/dev/null || true
+for b in 110 111 112 113; do
+  curl -fsSL "$RAW_B/custom_buttons/btn_${b}.json" -o "/etc/thevincel/custom_buttons/btn_${b}.json" 2>/dev/null || true
+done
+cp -f /usr/local/bin/vincel /usr/local/bin/menu 2>/dev/null || true
+chmod +x /usr/local/bin/vincel* /usr/local/sbin/vincel* /etc/thevincel/*.sh 2>/dev/null || true
 cp -rf /tmp/vincel_pkg/bin/* /usr/local/bin/ 2>/dev/null
 chmod +x /usr/local/bin/vincel* /usr/local/bin/centinela* 2>/dev/null
 cp -rf /tmp/vincel_pkg/etc_thevincel/* /etc/thevincel/ 2>/dev/null
