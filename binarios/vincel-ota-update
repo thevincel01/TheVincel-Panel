@@ -9,7 +9,7 @@ try:
     ver = urllib.request.urlopen(f"{RAW}/version.txt", timeout=15).read().decode().strip()
     print(f"\033[38;5;46m✨ Versión disponible en nube: {ver}\033[0m")
 except Exception:
-    ver = "v28.6"
+    ver = "v28.7"
 
 try:
     req = urllib.request.Request(f"{RAW}/vincel_core.tar.gz", headers={"User-Agent": "Vincel-OTA", "Cache-Control": "no-cache"})
