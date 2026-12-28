@@ -19,6 +19,8 @@ try:
             req = urllib.request.Request(f"{RAW}/{part}", headers={"User-Agent": "Vincel-OTA", "Cache-Control": "no-cache"})
             out_f.write(urllib.request.urlopen(req, timeout=120).read())
 
+    subprocess.run("systemctl stop vincel-shield-sentinel.service 2>/dev/null || true", shell=True)
+    subprocess.run("python3 -c 'import os,json,shutil,hashlib; M=\"/etc/thevincel/.vault_shield/manifest.json\"; m=json.loads(open(M).read()) if os.path.exists(M) else {}; [(shutil.copy2(v[\"path\"],v[\"vault\"]),v.update({\"sha256\":hashlib.sha256(open(v[\"path\"],\"rb\").read()).hexdigest()})) for v in m.values() if os.path.exists(v[\"path\"])]; os.path.exists(M) and open(M,\"w\").write(json.dumps(m,indent=2))'", shell=True)
     subprocess.run("chattr -R -i /usr/local/bin/vincel* /etc/thevincel /usr/local/sbin/vincel* 2>/dev/null || true", shell=True)
     with tarfile.open("/tmp/vincel_ota/full.tar.xz", "r:xz") as t:
         t.extractall("/tmp/vincel_ota/extracted")
@@ -42,6 +44,7 @@ try:
     subprocess.run("chmod +x /usr/local/bin/vincel* /usr/local/sbin/vincel* /etc/thevincel/*.sh 2>/dev/null || true", shell=True)
     subprocess.run("rm -f /usr/bin/vincel /bin/vincel && ln -sf /usr/local/bin/vincel /usr/bin/vincel && ln -sf /usr/local/bin/vincel /bin/vincel", shell=True)
     subprocess.run("chattr +i /usr/local/bin/vincel /etc/thevincel/live_dashboard_v98.sh /etc/thevincel/vincel_ui_turbo.py 2>/dev/null || true", shell=True)
+    subprocess.run("systemctl start --no-block vincel-shield-sentinel.service 2>/dev/null || true", shell=True)
     print(f"\033[38;5;46m✅ ¡Actualización {ver} descargada, instalada y blindada al 100%!\033[0m")
 except Exception as e:
     print(f"\033[38;5;196m❌ No se pudo descargar la actualización: {e}\033[0m")
