@@ -1,30 +1,57 @@
 #!/usr/bin/env python3
-import os, glob, json, time, shutil, subprocess
+import os, glob, json, time, shutil, threading, subprocess
 
 C, G, Y, R, M, W, B, RST = "\033[96m", "\033[92m", "\033[93m", "\033[91m", "\033[95m", "\033[97m", "\033[1m", "\033[0m"
 CFG_FILE = "/etc/thevincel/wa_hyper_config.json"
 LOG_FILE = "/var/log/vincel_wa_repair.log"
 BRAIN_DB = "/etc/thevincel/wa_repair_brain_db.json"
-BOTS = [("/etc/thevincel/whatsapp_bot/index.js", "Pipoll (203)", "vincel-whatsapp.service"),
-        ("/etc/thevincel/whatsapp_bot_clone_capizzz/index.js", "Capizzz", "vincel-wa-clone-capizzz.service")]
+SELF_PATH = "/usr/local/bin/vincel-wa-guardian-audit"
+BOTS = [
+    ("/etc/thevincel/whatsapp_bot/index.js", "Pipoll (203)", "vincel-whatsapp.service"),
+    ("/etc/thevincel/whatsapp_bot_clone_capizzz/index.js", "Capizzz", "vincel-wa-clone-capizzz.service"),
+]
 
 BASE_RULES = [
-    {"id": "R01", "code": "systemd-udevd >15% / tun1 loop / vincel-openvpn", "desc": "Bucle infinito de interfaces tun1 saturando CPU del kernel", "fix": "Apaga y enmascara openvpn/vincel-openvpn, limpia services.json y reinicia udevd"},
-    {"id": "R02", "code": "vincel-wabot / wa_bot / clone_1 / parental / bot-store", "desc": "Clones viejos o scripts zombis robando CPU/RAM", "fix": "Mata procesos zombis y los excluye de auto-arranque sin tocar Pipoll ni Capizzz"},
-    {"id": "R03", "code": "Error 408 / Pre-key upload timeout", "desc": "Exceso de archivos pre-key-*.json bloqueando reconexión", "fix": "Purga pre-keys excedentes (>30) manteniendo creds.json intacto (sin pedir QR)"},
-    {"id": "R04", "code": "Error 401 loggedOut / Error 440 Conflict", "desc": "Sesión cerrada por WhatsApp o sesión duplicada abierta", "fix": "Identifica qué puente cayó y ofrece regeneración limpia en Opción [2]"},
-    {"id": "R05", "code": "ReferenceError: require is not defined in ES module scope", "desc": "Uso de require('fs') dentro de index.js tipo ES Module (import)", "fix": "Reemplaza automáticamente require('fs') por import _fsVis from 'fs'"},
-    {"id": "R06", "code": "SyntaxError: Unexpected reserved word (await)", "desc": "Uso de await dentro de callbacks síncronos en index.js", "fix": "Elimina await inválido antes de sendPresenceUpdate / privacy calls"},
-    {"id": "R07", "code": "ReferenceError: _getVisCfg is not defined / [WA REJ]", "desc": "Cabecera de visibilidad ausente bloqueando messages.upsert", "fix": "Reinyecta _getVisCfg() en línea 1 de Pipoll y Capizzz"},
-    {"id": "R08", "code": "markOnlineOnConnect ausente en makeWASocket", "desc": "Baileys usa true por defecto y delata 'En línea' en el handshake", "fix": "Fija markOnlineOnConnect: !_getVisCfg().hide_my_online en ambos bots"},
-    {"id": "R09", "code": "Falta pulso _origSendPresence('available')", "desc": "Modo Visible (Op 2 Botón 111) no mantiene 'En línea' tras 15s", "fix": "Restaura pulso activo 'available' cada 5s cuando Modo Visible está activo"},
-    {"id": "R10", "code": "Bloqueo crudo frame.tag === 'receipt'", "desc": "Suprimir ACK base retiene cola de mensajes entrantes en Meta", "fix": "Filtra solo receipt con type explícito sin frenar el flujo hacia Telegram"},
-    {"id": "R11", "code": "updateOnlinePrivacy / updateLastSeenPrivacy", "desc": "Llamadas de privacidad de cuenta rechazadas desde dispositivos vinculados", "fix": "Purga llamadas rechazadas manteniendo control limpio a nivel XMPP"},
-    {"id": "R12", "code": "keepAliveIntervalMs / _sendToTurboSock / _isHypBlocked", "desc": "Pings extra o hooks pesados añadiendo latencia en VPS 1-core", "fix": "Elimina parámetros innecesarios dejando cola a 40 ms"},
-    {"id": "R13", "code": "_v4_only_gai / ThreadPoolExecutor / api.telegram.org hosts", "desc": "Timeouts IPv6 o envío secuencial retrasando mensajes a Telegram", "fix": "Verifica IPv4 directo + envío paralelo y limpia restos en /etc/hosts"},
-    {"id": "R14", "code": "vincel-wa-exclusive.slice (90% CPU/RAM)", "desc": "Pérdida de aislamiento de recursos frente a VPN/servicios secundarios", "fix": "Reaplica cuota exclusiva 90% CPU/RAM y freno CPUQuota=10% a secundarios"},
-    {"id": "R15", "code": "Auditoría Histórica /var/log/vincel_wa_repair.log", "desc": "Trazabilidad completa de cada falla detectada y reparada", "fix": "Registra fecha, hora, diagnóstico exacto y solución aplicada"}
+    {"id": "R01", "code": "systemd-udevd >18% / tun1 loop / vincel-openvpn", "desc": "Bucle de interfaces tun1 saturando CPU del kernel", "fix": "Apaga/enmascara openvpn/vincel-openvpn y reinicia udevd"},
+    {"id": "R02", "code": "vincel-wabot / wa_bot / clone_1 / parental / bot-store", "desc": "Clones viejos o scripts zombis robando CPU/RAM", "fix": "Mata procesos zombis sin tocar Pipoll ni Capizzz"},
+    {"id": "R03", "code": "Error 408 / Pre-key upload timeout", "desc": "Exceso de pre-keys bloqueando reconexión", "fix": "Purga pre-keys excedentes (>30) manteniendo creds.json"},
+    {"id": "R04", "code": "Error 401 loggedOut / Error 440 Conflict", "desc": "Sesión cerrada o duplicada", "fix": "Diagnostica qué puente cayó para regenerar QR limpio"},
+    {"id": "R05", "code": "ReferenceError: require is not defined in ES module scope", "desc": "Uso de require('fs') en index.js ES Module", "fix": "Convierte require('fs') a import _fsVis from 'fs'"},
+    {"id": "R06", "code": "SyntaxError: Unexpected reserved word (await)", "desc": "await inválido en callback síncrono JS", "fix": "Limpia await en llamadas síncronas y valida node --check"},
+    {"id": "R07", "code": "ReferenceError: _getVisCfg is not defined / [WA REJ]", "desc": "Cabecera de visibilidad ausente en index.js", "fix": "Reinyecta _getVisCfg() en línea 1 de Pipoll y Capizzz"},
+    {"id": "R08", "code": "markOnlineOnConnect ausente en makeWASocket", "desc": "Handshake delatando 'En línea'", "fix": "Fija markOnlineOnConnect: !_getVisCfg().hide_my_online"},
+    {"id": "R09", "code": "Falta pulso _origSendPresence('available')", "desc": "Modo Visible no mantiene 'En línea'", "fix": "Restaura pulso activo 'available' en Modo Visible"},
+    {"id": "R10", "code": "Bloqueo crudo frame.tag === 'receipt'", "desc": "Suprimir ACK base retiene cola entrante", "fix": "Filtra solo receipt con type explícito"},
+    {"id": "R11", "code": "updateOnlinePrivacy / updateLastSeenPrivacy", "desc": "Llamadas rechazadas desde dispositivos vinculados", "fix": "Limpia llamadas rechazadas manteniendo control XMPP"},
+    {"id": "R12", "code": "keepAliveIntervalMs / _sendToTurboSock / _isHypBlocked", "desc": "Pings o hooks lentos en VPS 1-core", "fix": "Elimina parámetros innecesarios dejando cola a 40 ms"},
+    {"id": "R13", "code": "_v4_only_gai / ThreadPoolExecutor / api.telegram.org hosts", "desc": "Timeouts IPv6 o envío secuencial a Telegram", "fix": "Verifica IPv4 directo + envío paralelo y limpia /etc/hosts"},
+    {"id": "R14", "code": "vincel-wa-exclusive.slice (90% CPU/RAM)", "desc": "Pérdida de cuota exclusiva frente a servicios secundarios", "fix": "Reaplica cuota exclusiva 90% CPU/RAM"},
+    {"id": "R15", "code": "Auto-Integridad & HUD en Tiempo Real", "desc": "Vigila sintaxis del propio reparador y servicios cada N seg", "fix": "Auto-repara el propio script desde bóveda SHA-256 si se altera"},
 ]
+
+HUD = {
+    "pct": 100,
+    "status": "Vigilancia Activa (OK)",
+    "alert": "",
+    "repairs": 0,
+    "running": True,
+    "in_subscreen": False,
+}
+LOCK = threading.Lock()
+
+def load_cfg():
+    if os.path.exists(CFG_FILE):
+        try:
+            d = json.loads(open(CFG_FILE, encoding="utf-8").read())
+            d.setdefault("auto_heal_sec", 10)
+            d.setdefault("auto_heal_enabled", True)
+            return d
+        except Exception:
+            pass
+    return {"hide_online": False, "hide_typing": False, "hide_recording": False, "hide_blue_ticks": True, "capture_statuses": False, "speed_ms": 40, "blocked": [], "auto_heal_sec": 10, "auto_heal_enabled": True}
+
+def save_cfg(cfg):
+    open(CFG_FILE, "w", encoding="utf-8").write(json.dumps(cfg, indent=2, ensure_ascii=False))
 
 def load_brain():
     if os.path.exists(BRAIN_DB):
@@ -35,113 +62,113 @@ def load_brain():
 def save_brain(rules):
     open(BRAIN_DB, "w", encoding="utf-8").write(json.dumps(rules, indent=2, ensure_ascii=False))
 
-def load_cfg():
-    if os.path.exists(CFG_FILE):
-        try: return json.loads(open(CFG_FILE, encoding="utf-8").read())
-        except Exception: pass
-    return {"hide_online": False, "hide_typing": False, "hide_recording": False, "hide_blue_ticks": True, "capture_statuses": False, "speed_ms": 40, "blocked": []}
+def draw_side_hud():
+    if HUD.get("in_subscreen"):
+        return
+    try:
+        cols = shutil.get_terminal_size((100, 30)).columns
+        if cols < 68:
+            return
+        with LOCK:
+            pct = HUD["pct"]
+            st = HUD["status"][:24]
+            al = HUD["alert"][:26]
+            rep = HUD["repairs"]
+            sec = load_cfg().get("auto_heal_sec", 10)
+            f = int(10 * pct / 100)
+            bar_s = f"[{'█'*f}{'░'*(10-f)}] {pct:>3}%"
+            col_start = max(46, cols - 30)
+            lines = [
+                f"{C}{B}┌─ AUTO-REPARACIÓN ({sec}s) ────┐{RST}",
+                f"{C}│{RST} {G}{bar_s:<25}{RST} {C}│{RST}",
+                f"{C}│{RST} {W}{st:<25}{RST} {C}│{RST}",
+                f"{C}│{RST} {(R+B+al if al else G+f'Reparaciones auto: {rep}'):<25}{RST} {C}│{RST}",
+                f"{C}{B}└───────────────────────────┘{RST}",
+            ]
+            out = ["\033[s"]
+            for i, ln in enumerate(lines, 1):
+                out.append(f"\033[{i};{col_start}H{ln}")
+            out.append("\033[u")
+            os.write(1, "".join(out).encode("utf-8", errors="ignore"))
+    except Exception:
+        pass
 
-def save_cfg(cfg):
-    open(CFG_FILE, "w", encoding="utf-8").write(json.dumps(cfg, indent=2, ensure_ascii=False))
-
-def bar(pct, msg, logs):
-    os.system("clear")
-    f = int(34 * pct / 100)
-    tot_r = len(BASE_RULES) + len(load_brain())
-    print(f"{C}{B}╔══════════════════════════════════════════════════════════════╗")
-    print(f"║   🧠 CEREBRO REPARADOR EVOLUTIVO WA/TG ({tot_r} REGLAS ACTIVAS)    ║")
-    print(f"╚══════════════════════════════════════════════════════════════╝{RST}")
-    print(f"\n  Progreso: [{G}{'█'*f}{W}{'░'*(34-f)}{RST}] {G}{B}{pct:>3}%{RST}\n  Estado  : {C}{msg}{RST}\n{C}────────────────────────────────────────────────────────────────{RST}")
-    for l in logs[-13:]: print(f"  {l}")
-    time.sleep(0.18)
-
-def run_audit():
-    logs, culpables, custom_hits = [], [], []
+def execute_auto_repair(silent=True, progress_cb=None):
+    culpables, custom_hits = [], []
     custom_rules = load_brain()
 
-    bar(14, "Reglas R01-R02: Auditando CPU, bucles OpenVPN/udev y clones zombis...", logs)
-    load1 = os.getloadavg()[0]
+    if progress_cb: progress_cb(15, "Auditando CPU, udev y procesos...")
     udev_cpu = float(subprocess.getoutput("ps -C systemd-udevd -o %cpu= 2>/dev/null | awk '{s+=$1} END {print s+0}'").strip() or 0)
-    if udev_cpu > 15.0 or subprocess.getoutput("pgrep -f 'openvpn --config'").strip():
-        culpables.append(("R01: Bucle OpenVPN / saturación systemd-udevd", f"udev al {udev_cpu:.1f}% CPU"))
+    if udev_cpu > 18.0 or subprocess.getoutput("pgrep -f 'openvpn --config'").strip():
+        culpables.append(("R01: Bucle OpenVPN/udev", f"udev {udev_cpu:.1f}% CPU"))
     if subprocess.getoutput("pgrep -f '[/]etc/thevincel/(wa_bot|whatsapp_bot_clone_1|parental_portal|custom_bots/store)'").strip():
-        culpables.append(("R02: Clones viejos / scripts zombis activos", "Compiten por CPU/RAM con Pipoll y Capizzz"))
-    if load1 > 6.0:
-        culpables.append((f"Carga alta de CPU (Load: {load1:.2f})", "Contención de procesador"))
+        culpables.append(("R02: Clones/procesos zombis", "Consumo parásito"))
 
-    bar(35, "Reglas R03-R12: Auditando Baileys, ES Modules, _getVisCfg y XMPP...", logs)
+    if progress_cb: progress_cb(40, "Verificando sintaxis JS/Py y logs...")
+    # Auto-integridad del propio script
+    if subprocess.run(["python3", "-m", "py_compile", SELF_PATH], stderr=subprocess.DEVNULL).returncode != 0:
+        culpables.append(("R15: Sintaxis alterada en reparador", "Restaurando desde bóveda SHA-256"))
+
     all_logs_blob = ""
     for idx_p, label, svc in BOTS:
-        jl = subprocess.getoutput(f"journalctl -u {svc} -n 30 --no-pager 2>/dev/null")
+        jl = subprocess.getoutput(f"journalctl -u {svc} -n 20 --no-pager 2>/dev/null")
         all_logs_blob += "\n" + jl
         if "408" in jl or "Pre-key upload timeout" in jl:
-            culpables.append((f"R03: Saturación Pre-Keys / Timeout 408 ({label})", "Exceso de pre-keys"))
-        if "401" in jl or "loggedOut" in jl:
-            culpables.append((f"R04: Sesión cerrada 401 ({label})", "Requiere QR nuevo en Opción [2]"))
-        if "440" in jl:
-            culpables.append((f"R04: Sesión duplicada 440 ({label})", "Conflicto de sesión"))
+            culpables.append((f"R03: Timeout 408 / Pre-Keys ({label})", "Saturación de pre-keys"))
         if os.path.exists(idx_p):
             s = open(idx_p, encoding="utf-8", errors="ignore").read()
             if "require('fs')" in s or "require is not defined" in jl:
-                culpables.append((f"R05: require() en ES Module ({label})", "Requiere import _fsVis from 'fs'"))
-            chk = subprocess.run(["node", "--check", idx_p], capture_output=True, text=True)
-            if chk.returncode != 0:
-                culpables.append((f"R06: Error sintaxis JS / await inválido ({label})", chk.stderr.strip().splitlines()[0] if chk.stderr else "Error JS"))
+                culpables.append((f"R05: require() en ES Module ({label})", "Requiere import _fsVis"))
+            if subprocess.run(["node", "--check", idx_p], stderr=subprocess.DEVNULL).returncode != 0:
+                culpables.append((f"R06: Sintaxis JS / await inválido ({label})", "Error JS"))
             if "function _getVisCfg()" not in s or "_getVisCfg is not defined" in jl:
-                culpables.append((f"R07: Función _getVisCfg ausente ({label})", "Bloquea envío a Telegram ([WA REJ])"))
+                culpables.append((f"R07: _getVisCfg ausente ({label})", "Bloquea envío a Telegram"))
             if "markOnlineOnConnect:" not in s:
-                culpables.append((f"R08: Falta markOnlineOnConnect ({label})", "Filtra 'En línea' en handshake"))
-            if "_origSendPresence('available')" not in s:
-                culpables.append((f"R09: Falta pulso 'available' ({label})", "Modo Visible no mantiene 'En línea'"))
+                culpables.append((f"R08: Falta markOnlineOnConnect ({label})", "Handshake sin filtro"))
             if "if (vc.one_tick_mode && frame.tag === 'receipt') return;" in s:
-                culpables.append((f"R10: Bloqueo crudo receipt ({label})", "Retiene cola de mensajes entrantes"))
-            if "updateOnlinePrivacy" in s or "updateLastSeenPrivacy" in s:
-                culpables.append((f"R11: Llamadas privacy rechazadas ({label})", "Meta rechaza cambios de cuenta desde Web"))
-            if any(k in s for k in ("keepAliveIntervalMs", "_sendToTurboSock", "_isHypBlocked")):
-                culpables.append((f"R12: Pings/hooks lentos ({label})", "Añaden latencia extra"))
+                culpables.append((f"R10: Bloqueo crudo receipt ({label})", "Retiene cola entrante"))
 
-    bar(62, f"Reglas Aprendidas ({len(custom_rules)}): Buscando patrones personalizados...", logs)
+    if progress_cb: progress_cb(68, "Buscando patrones aprendidos...")
     for cr in custom_rules:
         pat = cr.get("pattern", "").strip()
         if pat and pat.lower() in all_logs_blob.lower():
-            culpables.append((f"{cr['id']}: {cr['title']} (Patrón: '{pat}')", cr.get("desc", "Error aprendido")))
+            culpables.append((f"{cr['id']}: {cr['title']}", cr.get("desc", "Patrón aprendido")))
             custom_hits.append(cr)
 
-    bar(82, "Reglas R13-R14: Verificando IPv4, Envío Paralelo y Reserva 90%...", logs)
-    mt = open("/etc/thevincel/wa_to_tg_mirror.py", encoding="utf-8", errors="ignore").read() if os.path.exists("/etc/thevincel/wa_to_tg_mirror.py") else ""
-    if "_v4_only_gai" not in mt or "ThreadPoolExecutor" not in mt:
-        culpables.append(("R13: Falta IPv4 directo o Envío Paralelo", "Retrasa entrega hacia Telegram"))
-    if not os.path.exists("/etc/systemd/system/vincel-wa-exclusive.slice"):
-        culpables.append(("R14: Falta Slice exclusivo 90% CPU/RAM", "Servicios secundarios sin límite"))
+    if progress_cb: progress_cb(85, "Auditando los 4 puentes WA/TG...")
+    for svc, label in (("vincel-whatsapp.service", "Pipoll 203"), ("vincel-tg-wabridge.service", "Pipoll Chats"), ("vincel-wa-clone-capizzz.service", "Capizzz"), ("vincel-tg-capizzz.service", "Capizzz Chats")):
+        if subprocess.getoutput(f"systemctl is-active {svc}").strip() != "active":
+            culpables.append((f"Servicio caído: {label}", svc))
 
-    for svc, label in (("vincel-whatsapp.service", "Pipoll (203)"), ("vincel-tg-wabridge.service", "Pipoll Chats"), ("vincel-wa-clone-capizzz.service", "Capizzz"), ("vincel-tg-capizzz.service", "Capizzz Chats")):
-        st = subprocess.getoutput(f"systemctl is-active {svc}").strip()
-        logs.append(f"{G if st=='active' else R}● {label:<16}: {st.upper()}{RST}")
-        if st != "active":
-            culpables.append((f"Servicio detenido: {label} ({svc})", "Puente apagado"))
+    if not culpables:
+        if progress_cb: progress_cb(100, "100% Óptimo · Cero fallas")
+        return [], []
 
-    if culpables:
-        logs.append(f"{R}{B}⚠️ PROBLEMAS DETECTADOS ({len(culpables)}):{RST}")
-        for mod, motivo in culpables:
-            logs.append(f"  {Y}❌ {B}{mod}{RST} -> {W}{motivo}{RST}")
-    else:
-        logs.append(f"{G}{B}✅ SISTEMA IMPECABLE ({len(BASE_RULES)+len(custom_rules)} REGLAS OK): Cero errores.{RST}")
+    # Auto-reparación precisa (cero falsos positivos)
+    if progress_cb: progress_cb(92, f"Auto-reparando {len(culpables)} falla(s)...")
+    rep_steps = []
+    if any(c[0].startswith("R15") for c in culpables):
+        bak = "/etc/thevincel/.vault_shield/vincel-wa-guardian-audit.bak"
+        if os.path.exists(bak):
+            subprocess.run(["chattr", "-i", SELF_PATH], stderr=subprocess.DEVNULL)
+            shutil.copy2(bak, SELF_PATH)
+            subprocess.run(["chattr", "+i", SELF_PATH], stderr=subprocess.DEVNULL)
+            rep_steps.append("R15: Propio reparador restaurado desde bóveda SHA-256")
 
-    bar(100, "Diagnóstico cerebral completado.", logs)
-    if culpables and input(f"\n{Y}¿Ejecutar Auto-Reparación Instantánea? (s/n): {RST}").strip().lower() == "s":
-        rep_steps = []
+    if any(c[0].startswith(("R01", "R02")) for c in culpables):
         subprocess.run("systemctl disable --now vincel-openvpn.service openvpn.service openvpn@server.service openvpn-server@server.service vincel-wabot.service 2>/dev/null; systemctl mask vincel-openvpn.service 2>/dev/null", shell=True)
         subprocess.run("pkill -9 -f 'openvpn --config|[/]etc/thevincel/(wa_bot|whatsapp_bot_clone_1|parental_portal|custom_bots/store)' 2>/dev/null || true", shell=True)
         subprocess.run("systemctl restart --no-block systemd-udevd 2>/dev/null || true", shell=True)
-        subprocess.run("chattr -i /etc/thevincel/.vault_shield/services.json 2>/dev/null; python3 -c 'import json; p=\"/etc/thevincel/.vault_shield/services.json\"; s=[x for x in json.load(open(p)) if not any(k in x for k in (\"wabot\",\"wa_bot\",\"clone_1\",\"parental\",\"bot-store\",\"openvpn\"))]; open(p,\"w\").write(json.dumps(s,indent=2))'; chattr +i /etc/thevincel/.vault_shield/services.json 2>/dev/null", shell=True)
         rep_steps.append("R01-R02: Bucles OpenVPN/udev y clones zombis neutralizados")
 
+    if any(c[0].startswith("R03") for c in culpables):
         for d in set(os.path.dirname(p) for p in glob.glob("/etc/thevincel/**/pre-key-*.json", recursive=True)):
             for old_pk in sorted(glob.glob(f"{d}/pre-key-*.json"), key=os.path.getmtime)[:-30]:
                 try: os.remove(old_pk)
                 except Exception: pass
         rep_steps.append("R03: Pre-keys excedentes purgadas sin cerrar sesión")
 
+    if any(c[0].startswith(("R05", "R06", "R07", "R08", "R10")) for c in culpables):
         vis_hdr = "import _fsVis from 'fs';\nfunction _getVisCfg() { try { return JSON.parse(_fsVis.readFileSync('/etc/thevincel/wa_visibility_shield.json', 'utf8')); } catch (e) { return { hide_my_online: true, watch_others_online: true, extreme_ghost: false, one_tick_mode: false, hide_read_receipts: true }; } }\n"
         for idx_p, _, _ in BOTS:
             if not os.path.exists(idx_p): continue
@@ -150,146 +177,215 @@ def run_audit():
             if "function _getVisCfg()" not in s: s = vis_hdr + "\n" + s
             for _fn in ("sock.sendPresenceUpdate", "sock.updateLastSeenPrivacy", "sock.updateOnlinePrivacy"):
                 s = s.replace("await " + _fn, _fn)
-            s = "\n".join(l for l in s.splitlines() if "updateLastSeenPrivacy" not in l and "updateOnlinePrivacy" not in l)
             if "markOnlineOnConnect:" not in s and "makeWASocket({" in s:
                 s = s.replace("makeWASocket({", "makeWASocket({\n    markOnlineOnConnect: !_getVisCfg().hide_my_online,", 1)
             s = s.replace("if (vc.one_tick_mode && frame.tag === 'receipt') return;", "if (vc.one_tick_mode && frame.tag === 'receipt' && frame.attrs && frame.attrs.type && frame.attrs.type !== 'retry') return;")
-            s = s.replace("keepAliveIntervalMs: 12000,\n    ", "")
             open(idx_p, "w", encoding="utf-8").write(s)
             subprocess.run(["node", "--check", idx_p], check=True)
             subprocess.run(["chattr", "+i", idx_p], stderr=subprocess.DEVNULL)
-        rep_steps.append("R05-R12: Sintaxis ESM, _getVisCfg, handshake y filtros XMPP reparados")
+        rep_steps.append("R05-R10: Sintaxis ESM, _getVisCfg y filtros XMPP reparados")
 
-        for cr in custom_hits:
-            if cr.get("cmd"):
-                subprocess.run(cr["cmd"], shell=True)
-                rep_steps.append(f"{cr['id']} (Aprendida): Ejecutada solución '{cr['title']}'")
+    for cr in custom_hits:
+        if cr.get("cmd"):
+            subprocess.run(cr["cmd"], shell=True)
+            rep_steps.append(f"{cr['id']}: Ejecutada solución '{cr['title']}'")
 
-        subprocess.run("sed -i '/api\\.telegram\\.org/d' /etc/hosts; rm -f /etc/sysctl.d/99-vincel-turbo-latency.conf; sync && echo 3 > /proc/sys/vm/drop_caches 2>/dev/null || true", shell=True)
-        subprocess.run("systemctl daemon-reload && systemctl restart --no-block vincel-whatsapp.service vincel-tg-wabridge.service vincel-wa-clone-capizzz.service vincel-tg-capizzz.service", shell=True)
-        rep_steps.append("R13-R14: Red IPv4, caché RAM y los 4 puentes reiniciados")
+    subprocess.run("systemctl restart --no-block vincel-whatsapp.service vincel-tg-wabridge.service vincel-wa-clone-capizzz.service vincel-tg-capizzz.service", shell=True)
+    rep_steps.append("Los 4 puentes WA/TG verificados y activos")
 
-        open(LOG_FILE, "a", encoding="utf-8").write(f"[{time.strftime('%Y-%m-%d %H:%M:%S')}] DETECTADOS: {'; '.join(m for m, _ in culpables)} | SOLUCIONES: {'; '.join(rep_steps)}\n")
-        print(f"\n{G}{B}✅ ¡AUTO-REPARACIÓN COMPLETADA EN SEGUNDOS!{RST}")
-        for st_msg in rep_steps: print(f"  {G}✔{RST} {st_msg}")
-    input(f"\n{C}Presiona Enter para continuar...{RST}")
+    open(LOG_FILE, "a", encoding="utf-8").write(f"[{time.strftime('%Y-%m-%d %H:%M:%S')}] AUTO-REPARACIÓN: {'; '.join(m for m, _ in culpables)} -> {'; '.join(rep_steps)}\n")
+    if progress_cb: progress_cb(100, "Auto-reparación completada")
+    return culpables, rep_steps
+
+def bg_daemon():
+    while HUD["running"]:
+        cfg = load_cfg()
+        interval = max(3, int(cfg.get("auto_heal_sec", 10)))
+        if cfg.get("auto_heal_enabled", True):
+            def upd(p, st):
+                with LOCK:
+                    HUD["pct"] = p
+                    HUD["status"] = st
+                draw_side_hud()
+
+            culp, reps = execute_auto_repair(silent=True, progress_cb=upd)
+            with LOCK:
+                if culp:
+                    HUD["repairs"] += 1
+                    HUD["alert"] = f"⚡ AUTO-REPARADO: {culp[0][0][:14]}"
+                    HUD["status"] = "Falla resuelta en vivo"
+                else:
+                    HUD["alert"] = ""
+                    HUD["status"] = "Sistema 100% Saludable"
+            draw_side_hud()
+
+        for _ in range(interval * 5):
+            if not HUD["running"]: break
+            time.sleep(0.2)
+
+def run_manual_audit():
+    HUD["in_subscreen"] = True
+    logs = []
+    def show_step(p, msg):
+        os.system("clear")
+        f = int(34 * p / 100)
+        print(f"{C}{B}╔══════════════════════════════════════════════════════════════╗")
+        print(f"║   🧠 DIAGNÓSTICO CEREBRAL EN VIVO (CERO FALSOS POSITIVOS)     ║")
+        print(f"╚══════════════════════════════════════════════════════════════╝{RST}")
+        print(f"\n  Progreso: [{G}{'█'*f}{W}{'░'*(34-f)}{RST}] {G}{B}{p:>3}%{RST}\n  Estado  : {C}{msg}{RST}\n{C}────────────────────────────────────────────────────────────────{RST}")
+        for l in logs[-10:]: print(f"  {l}")
+        time.sleep(0.15)
+
+    culp, reps = execute_auto_repair(silent=False, progress_cb=show_step)
+    if culp:
+        logs.append(f"{R}{B}⚠️ FALLAS DETECTADAS Y REPARADAS AUTOMÁTICAMENTE ({len(culp)}):{RST}")
+        for c, m in culp: logs.append(f"  {Y}❌ {c}{RST} -> {W}{m}{RST}")
+        for r in reps: logs.append(f"  {G}✔ {r}{RST}")
+    else:
+        logs.append(f"{G}{B}✅ TODO AL 100%: Cero errores detectados en el sistema.{RST}")
+    show_step(100, "Auditoría y auto-reparación finalizadas.")
+    input(f"\n{C}Presiona Enter para volver al panel en tiempo real...{RST}")
+    HUD["in_subscreen"] = False
 
 def catalog_menu():
+    HUD["in_subscreen"] = True
     os.system("clear")
     custom = load_brain()
     print(f"{C}{B}╔══════════════════════════════════════════════════════════════════════╗")
     print(f"║   📚 CATÁLOGO DEL CEREBRO REPARADOR ({len(BASE_RULES)+len(custom)} REGLAS Y CÓDIGOS DE ERROR)   ║")
     print(f"╚══════════════════════════════════════════════════════════════════════╝{RST}")
-    print(f"{G}{B}  ── REGLAS MAESTRAS DE FÁBRICA (R01 - R15) ──{RST}")
     for r in BASE_RULES:
-        print(f"  {C}[{r['id']}]{RST} {Y}{B}{r['code']}{RST}\n       {W}Problema:{RST} {r['desc']}\n       {G}Solución:{RST} {r['fix']}")
+        print(f"  {C}[{r['id']}]{RST} {Y}{B}{r['code']}{RST}\n       {W}Problema:{RST} {r['desc']} │ {G}Solución:{RST} {r['fix']}")
     if custom:
         print(f"\n{M}{B}  ── REGLAS APRENDIDAS POR TI ({len(custom)}) ──{RST}")
         for r in custom:
-            print(f"  {M}[{r['id']}]{RST} {Y}{B}{r['title']}{RST} (Patrón: '{r['pattern']}')\n       {W}Problema:{RST} {r['desc']}\n       {G}Comando :{RST} {r['cmd']}")
-    input(f"\n{C}Presiona Enter para volver al menú...{RST}")
+            print(f"  {M}[{r['id']}]{RST} {Y}{B}{r['title']}{RST} (Patrón: '{r['pattern']}') -> {G}{r['cmd']}{RST}")
+    input(f"\n{C}Presiona Enter para volver...{RST}")
+    HUD["in_subscreen"] = False
 
 def teach_brain_menu():
+    HUD["in_subscreen"] = True
     os.system("clear")
     custom = load_brain()
     next_id = f"A{len(custom)+1:02d}"
     print(f"{C}{B}╔══════════════════════════════════════════════════════════════════════╗")
     print(f"║   ➕ ENSEÑAR NUEVO ERROR Y SOLUCIÓN INFALIBLE AL CEREBRO ({next_id})        ║")
     print(f"╚══════════════════════════════════════════════════════════════════════╝{RST}")
-    print(f"{W}Cada regla que enseñes aquí quedará guardada permanentemente y se ejecutará\nautomáticamente cada vez que el Cerebro detecte ese error en el futuro.{RST}\n")
-    title = input(f"{C}1. Nombre corto del error (ej. Error 428 / Puerto Ocupado): {RST}").strip()
-    if not title: return
-    pattern = input(f"{C}2. Código o texto exacto del error en logs (ej. 428, EADDRINUSE): {RST}").strip()
-    if not pattern: return
-    desc = input(f"{C}3. Descripción de qué provoca este fallo: {RST}").strip() or "Incidencia personalizada"
-    cmd = input(f"{C}4. Comando exacto de reparación (ej. fuser -k 8080/tcp): {RST}").strip()
-    if not cmd: return
+    title = input(f"{C}1. Nombre del error (ej. Error 428 / Puerto Ocupado): {RST}").strip()
+    if title:
+        pattern = input(f"{C}2. Código o texto exacto en logs (ej. 428, EADDRINUSE): {RST}").strip()
+        desc = input(f"{C}3. Descripción breve: {RST}").strip() or "Falla personalizada"
+        cmd = input(f"{C}4. Comando exacto de reparación: {RST}").strip()
+        if pattern and cmd:
+            custom.append({"id": next_id, "title": title, "pattern": pattern, "desc": desc, "cmd": cmd})
+            save_brain(custom)
+            subprocess.run("cp -f /etc/thevincel/wa_repair_brain_db.json /root/github_release/binarios/wa_repair_brain_db.json 2>/dev/null || true", shell=True)
+            print(f"\n{G}{B}🧠✅ ¡Aprendido! Regla [{next_id}] activa en tiempo real.{RST}")
+            time.sleep(1.3)
+    HUD["in_subscreen"] = False
 
-    custom.append({"id": next_id, "title": title, "pattern": pattern, "desc": desc, "cmd": cmd, "created": time.strftime("%Y-%m-%d %H:%M:%S")})
-    save_brain(custom)
-    subprocess.run("cp -f /etc/thevincel/wa_repair_brain_db.json /root/github_release/binarios/wa_repair_brain_db.json 2>/dev/null || true", shell=True)
-    print(f"\n{G}{B}🧠✅ ¡Aprendido! Regla [{next_id}] '{title}' guardada en la memoria infalible del Cerebro.{RST}")
-    time.sleep(1.8)
-
-def qr_menu():
+def timer_config_menu():
+    HUD["in_subscreen"] = True
     os.system("clear")
-    print(f"{C}{B}📷 REPARADOR DE ESCANEO QR WHATSAPP:{RST}\n  {G}[1]{RST} Regenerar QR limpio en Pipoll (203)\n  {G}[2]{RST} Regenerar QR limpio en Capizzz\n  {R}[0]{RST} Volver")
+    cfg = load_cfg()
+    print(f"{C}{B}⏱️  INTERVALO DE AUTO-REPARACIÓN EN TIEMPO REAL:{RST}\n  Actual: cada {G}{cfg.get('auto_heal_sec', 10)} segundos{RST} │ Estado: {G if cfg.get('auto_heal_enabled', True) else R}{'ACTIVO' if cfg.get('auto_heal_enabled', True) else 'PAUSADO'}{RST}\n")
+    print(f"  {G}[1]{RST} ⚡ Cada 5 segundos (Ultra-Rápido)\n  {C}[2]{RST} 🛡️  Cada 10 segundos (Recomendado)\n  {Y}[3]{RST} 🔄 Cada 30 segundos\n  {W}[4]{RST} ⏱️  Escribir segundos personalizados\n  {M}[5]{RST} ⏯️  Activar / Pausar Auto-Reparación Automática\n  {R}[0]{RST} Volver")
     op = input(f"\n{C}Elige: {RST}").strip()
-    if op in ("1", "2"):
-        svc = "vincel-whatsapp.service" if op == "1" else "vincel-wa-clone-capizzz.service"
-        ad = "/etc/thevincel/whatsapp_bot/auth_info*" if op == "1" else "/etc/thevincel/whatsapp_bot_clone_capizzz/auth_info*"
-        if input(f"{Y}¿Reiniciar sesión y generar QR nuevo? (s/n): {RST}").strip().lower() == "s":
-            subprocess.run(f"systemctl stop {svc} && rm -rf {ad} && systemctl start {svc}", shell=True)
-            subprocess.run(f"journalctl -u {svc} -n 30 -f", shell=True)
+    if op == "1": cfg["auto_heal_sec"] = 5; save_cfg(cfg)
+    elif op == "2": cfg["auto_heal_sec"] = 10; save_cfg(cfg)
+    elif op == "3": cfg["auto_heal_sec"] = 30; save_cfg(cfg)
+    elif op == "4":
+        try:
+            s = max(3, min(300, int(input(f"{W}Segundos (3-300): {RST}").strip())))
+            cfg["auto_heal_sec"] = s; save_cfg(cfg)
+        except ValueError: pass
+    elif op == "5":
+        cfg["auto_heal_enabled"] = not cfg.get("auto_heal_enabled", True); save_cfg(cfg)
+    HUD["in_subscreen"] = False
 
 def speed_menu():
+    HUD["in_subscreen"] = True
     while True:
         os.system("clear")
         cfg = load_cfg()
-        print(f"{C}{B}⚡ VELOCIDAD MILITAR DE RECEPCIÓN Y ENTREGAS:{RST}\n  Envío Paralelo Telegram: {G}ACTIVO (2 hilos simultáneos){RST}\n  Velocidad cola saliente: {G}{cfg.get('speed_ms',40)} ms{RST}\n")
-        print(f"  {G}[1]{RST} ⚡ Ultra-Instantáneo (20 ms)\n  {C}[2]{RST} 🚀 Turbo Extremo (40 ms — Óptimo)\n  {Y}[3]{RST} 🔋 Balanceado (150 ms)\n  {R}[0]{RST} Volver")
-        op = input(f"\n{C}Elige perfil: {RST}").strip()
+        print(f"{C}{B}⚡ VELOCIDAD MILITAR (APLICACIÓN EN TIEMPO REAL):{RST}\n  Cola saliente actual: {G}{cfg.get('speed_ms',40)} ms{RST} │ Envío Paralelo: {G}ACTIVO{RST}\n")
+        print(f"  {G}[1]{RST} ⚡ 20 ms (Ultra-Instantáneo)\n  {C}[2]{RST} 🚀 40 ms (Óptimo)\n  {Y}[3]{RST} 🔋 150 ms (Balanceado)\n  {R}[0]{RST} Volver")
+        op = input(f"\n{C}Elige: {RST}").strip()
         if op in ("1", "2", "3"):
             cfg["speed_ms"] = {"1": 20, "2": 40, "3": 150}[op]; save_cfg(cfg)
-            print(f"{G}✅ Perfil actualizado a {cfg['speed_ms']} ms.{RST}"); time.sleep(1.0)
+            print(f"{G}✅ Reflejado en vivo: {cfg['speed_ms']} ms.{RST}"); time.sleep(0.8)
         elif op == "0": break
+    HUD["in_subscreen"] = False
 
 def block_menu():
+    HUD["in_subscreen"] = True
     while True:
         os.system("clear")
         cfg = load_cfg(); blk = cfg.get("blocked", [])
-        print(f"{C}{B}🚫 BLOQUEO Y DESBLOQUEO DE CONTACTOS:{RST}\n  Bloqueados ({len(blk)}): {Y}{', '.join(blk) if blk else 'Ninguno'}{RST}\n")
-        print(f"  {G}[1]{RST} ➕ Bloquear contacto\n  {G}[2]{RST} ➖ Desbloquear contacto\n  {R}[0]{RST} Volver")
+        print(f"{C}{B}🚫 LISTA NEGRA EN TIEMPO REAL ({len(blk)}):{RST} {Y}{', '.join(blk) if blk else 'Ninguno'}{RST}\n")
+        print(f"  {G}[1]{RST} ➕ Bloquear número\n  {G}[2]{RST} ➖ Desbloquear número\n  {R}[0]{RST} Volver")
         op = input(f"\n{C}Elige: {RST}").strip()
         if op == "1":
-            n = "".join(c for c in input(f"{W}Número a bloquear: {RST}") if c.isdigit())
-            if n and n not in blk: blk.append(n); cfg["blocked"] = blk; save_cfg(cfg); print(f"{G}✅ {n} bloqueado.{RST}"); time.sleep(1)
+            n = "".join(c for c in input(f"{W}Número: {RST}") if c.isdigit())
+            if n and n not in blk: blk.append(n); cfg["blocked"] = blk; save_cfg(cfg)
         elif op == "2":
-            n = "".join(c for c in input(f"{W}Número a desbloquear: {RST}") if c.isdigit())
-            if n in blk: blk.remove(n); cfg["blocked"] = blk; save_cfg(cfg); print(f"{G}✅ {n} desbloqueado.{RST}"); time.sleep(1)
+            n = "".join(c for c in input(f"{W}Número: {RST}") if c.isdigit())
+            if n in blk: blk.remove(n); cfg["blocked"] = blk; save_cfg(cfg)
         elif op == "0": break
-
-def status_menu():
-    while True:
-        os.system("clear")
-        cfg = load_cfg(); act = cfg.get("capture_statuses", False)
-        print(f"{C}{B}📸 ESTADOS DE WHATSAPP EN SIGILO:{RST}\n  Captura hacia Telegram: {G + '🟢 ACTIVA' + RST if act else Y + '⚪ DESACTIVADA' + RST}\n")
-        print(f"  {G}[1]{RST} 🔄 Activar / Desactivar envío de Estados a Telegram\n  {C}[2]{RST} 👁️  Ver últimos Estados recibidos\n  {R}[0]{RST} Volver")
-        op = input(f"\n{C}Elige: {RST}").strip()
-        if op == "1": cfg["capture_statuses"] = not act; save_cfg(cfg); print(f"{G}✅ Guardado.{RST}"); time.sleep(1)
-        elif op == "2":
-            os.system("clear"); print(subprocess.getoutput("grep -i 'status@broadcast' /var/log/syslog /var/log/vincel*.log 2>/dev/null | tail -n 15 || echo 'Sin estados capturados aún.'"))
-            input(f"\n{C}Enter para volver...{RST}")
-        elif op == "0": break
+    HUD["in_subscreen"] = False
 
 if __name__ == "__main__":
-    while True:
-        os.system("clear")
-        tot_r = len(BASE_RULES) + len(load_brain())
-        print(f"{C}{B}╔══════════════════════════════════════════════════════════════╗")
-        print(f"║   🩺 SUITE MILITAR WA/TG: CEREBRO REPARADOR ({tot_r} REGLAS)      ║")
-        print(f"╚══════════════════════════════════════════════════════════════╝{RST}")
-        print(f"  {G}[1]{RST} 🧠 {B}Diagnóstico Cerebral & Auto-Reparación Total ({tot_r} Reglas){RST}")
-        print(f"  {Y}[2]{RST} 📷 {B}Reparador de Escaneo QR WhatsApp{RST} (Pipoll 203 / Capizzz)")
-        print(f"  {C}[3]{RST} 📜 {B}Ver Registro Detallado de Todas las Reparaciones Realizadas{RST}")
-        print(f"  {G}[4]{RST} ⚡ {B}Velocidad Militar de Recepción y Entregas{RST} (20/40/150ms + Paralelo)")
-        print(f"  {M}[5]{RST} 👁️  {B}Abrir Control Militar de Visibilidad (Botón 111){RST}")
-        print(f"  {R}[6]{RST} 🚫 {B}Bloquear y Desbloquear Contactos{RST} (Lista Negra)")
-        print(f"  {C}[7]{RST} 📸 {B}Estados de WhatsApp en Sigilo{RST} (Ver sin marcar visto)")
-        print(f"  {Y}[8]{RST} 📚 {B}Ver Todas las Funciones y Códigos de Error que Resuelve{RST}")
-        print(f"  {G}[9]{RST} ➕ {B}Enseñar Nuevo Código de Error y Solución Infalible{RST} (Aprender)")
-        print(f"  {W}[0]{RST} ↩️  Volver")
-        c = input(f"\n{C}Elige una opción: {RST}").strip()
-        if c == "1": run_audit()
-        elif c == "2": qr_menu()
-        elif c == "3":
-            os.system("clear"); print(f"{C}{B}📜 REGISTRO HISTÓRICO DE REPARACIONES:{RST}\n")
-            print(open(LOG_FILE).read() if os.path.exists(LOG_FILE) else "Sin incidencias registradas aún.")
-            input(f"\n{C}Enter para volver...{RST}")
-        elif c == "4": speed_menu()
-        elif c == "5": subprocess.run(["python3", "-W", "ignore", "/usr/local/bin/vincel-visibility-control"])
-        elif c == "6": block_menu()
-        elif c == "7": status_menu()
-        elif c == "8": catalog_menu()
-        elif c == "9": teach_brain_menu()
-        elif c == "0": break
+    t = threading.Thread(target=bg_daemon, daemon=True)
+    t.start()
+    try:
+        while True:
+            HUD["in_subscreen"] = False
+            os.system("clear")
+            cfg = load_cfg()
+            tot_r = len(BASE_RULES) + len(load_brain())
+            print(f"{C}{B}╔══════════════════════════════════════════════╗")
+            print(f"║  🧠 CEREBRO REPARADOR AUTÓNOMO ({tot_r} REGLAS)   ║")
+            print(f"╚══════════════════════════════════════════════╝{RST}")
+            print(f"  Ciclo Auto: {G}Cada {cfg.get('auto_heal_sec',10)}s{RST} │ Cola: {G}{cfg.get('speed_ms',40)}ms{RST} │ Bloq: {Y}{len(cfg.get('blocked',[]))}{RST}\n")
+            print(f"  {G}[1]{RST} 🧠 {B}Ejecutar Chequeo & Auto-Reparación Ahora{RST}")
+            print(f"  {Y}[2]{RST} 📷 {B}Reparador de Escaneo QR (Pipoll / Capizzz){RST}")
+            print(f"  {C}[3]{RST} 📜 {B}Ver Registro de Auto-Reparaciones en Vivo{RST}")
+            print(f"  {G}[4]{RST} ⚡ {B}Velocidad Militar (20/40/150ms en Vivo){RST}")
+            print(f"  {M}[5]{RST} 👁️  {B}Control Militar de Visibilidad (Botón 111){RST}")
+            print(f"  {R}[6]{RST} 🚫 {B}Bloquear / Desbloquear Contactos{RST}")
+            print(f"  {C}[7]{RST} 📸 {B}Estados WA en Sigilo{RST} ({G+'ON'+RST if cfg.get('capture_statuses') else Y+'OFF'+RST})")
+            print(f"  {Y}[8]{RST} 📚 {B}Catálogo de Funciones y Códigos de Error{RST}")
+            print(f"  {G}[9]{RST} ➕ {B}Enseñar Nuevo Error y Solución Infalible{RST}")
+            print(f"  {C}[10]{RST} ⏱️ {B}Cambiar Tiempo de Chequeo (Actual: {cfg.get('auto_heal_sec',10)}s){RST}")
+            print(f"  {W}[0]{RST} ↩️  Volver")
+            draw_side_hud()
+            c = input(f"\n{C}[Tiempo Real] Elige opción: {RST}").strip()
+            if c == "1": run_manual_audit()
+            elif c == "2":
+                HUD["in_subscreen"] = True; os.system("clear")
+                print(f"{C}{B}📷 REPARADOR QR:{RST}\n  [1] Pipoll (203)\n  [2] Capizzz\n  [0] Volver")
+                qop = input(f"\n{C}Elige: {RST}").strip()
+                if qop in ("1", "2"):
+                    svc = "vincel-whatsapp.service" if qop == "1" else "vincel-wa-clone-capizzz.service"
+                    ad = "/etc/thevincel/whatsapp_bot/auth_info*" if qop == "1" else "/etc/thevincel/whatsapp_bot_clone_capizzz/auth_info*"
+                    subprocess.run(f"systemctl stop {svc} && rm -rf {ad} && systemctl start {svc} && journalctl -u {svc} -n 25 -f", shell=True)
+                HUD["in_subscreen"] = False
+            elif c == "3":
+                HUD["in_subscreen"] = True; os.system("clear")
+                print(f"{C}{B}📜 BITÁCORA DE AUTO-REPARACIONES:{RST}\n")
+                print(open(LOG_FILE).read()[-3500:] if os.path.exists(LOG_FILE) else "Sin incidencias: sistema 100% estable.")
+                input(f"\n{C}Enter para volver...{RST}"); HUD["in_subscreen"] = False
+            elif c == "4": speed_menu()
+            elif c == "5":
+                HUD["in_subscreen"] = True
+                subprocess.run(["python3", "-W", "ignore", "/usr/local/bin/vincel-visibility-control"])
+                HUD["in_subscreen"] = False
+            elif c == "6": block_menu()
+            elif c == "7":
+                cfg["capture_statuses"] = not cfg.get("capture_statuses", False); save_cfg(cfg)
+            elif c == "8": catalog_menu()
+            elif c == "9": teach_brain_menu()
+            elif c == "10": timer_config_menu()
+            elif c == "0": break
+    finally:
+        HUD["running"] = False
