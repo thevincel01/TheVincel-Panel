@@ -1,0 +1,12 @@
+#!/usr/bin/env python3
+import os, time, subprocess
+C, G, Y, W, B, RST = "\033[96m", "\033[92m", "\033[93m", "\033[97m", "\033[1m", "\033[0m"
+os.system("clear")
+print(f"{C}{B}╔══════════════════════════════════════════════════════════════════╗")
+print(f"║   📡 BOTÓN 112: MONITOR DE TRÁFICO DE RED Y CONEXIONES ACTIVAS   ║")
+print(f"╚══════════════════════════════════════════════════════════════════╝{RST}\n")
+print(f"{G}{B}● Puertos TCP/UDP Escuchando:{RST}")
+print(subprocess.getoutput("ss -tunlp | awk 'NR==1 || /LISTEN|UNCONN/' | head -n 18"))
+print(f"\n{Y}{B}● Conexiones Establecidas (IPs Activas):{RST}")
+print(subprocess.getoutput("ss -tunap state established | head -n 15"))
+input(f"\n{C}Presiona Enter para volver al Panel Principal...{RST}")
