@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-import os, json, tarfile, urllib.request, subprocess
+import os, glob, shutil, tarfile, urllib.request, subprocess
 
 d = chr(46)
 RAW = "https://raw" + d + "githubusercontent" + d + "com/thevincel01/TheVincel-Panel/main"
@@ -12,14 +12,34 @@ except Exception:
     ver = "v28.7"
 
 try:
-    req = urllib.request.Request(f"{RAW}/vincel_core.tar.gz", headers={"User-Agent": "Vincel-OTA", "Cache-Control": "no-cache"})
-    open("/tmp/ota_latest.tgz", "wb").write(urllib.request.urlopen(req, timeout=60).read())
-    subprocess.run("chattr -R -i /usr/local/bin/vincel* /etc/thevincel 2>/dev/null || true", shell=True)
-    with tarfile.open("/tmp/ota_latest.tgz", "r:gz") as t:
-        t.extractall("/")
-    os.remove("/tmp/ota_latest.tgz")
+    os.makedirs("/tmp/vincel_ota", exist_ok=True)
+    with open("/tmp/vincel_ota/full.tar.xz", "wb") as out_f:
+        for part in ("vincel_full.part_aa", "vincel_full.part_ab"):
+            print(f"\033[38;5;220m⬇️  Descargando paquete {part}...\033[0m")
+            req = urllib.request.Request(f"{RAW}/{part}", headers={"User-Agent": "Vincel-OTA", "Cache-Control": "no-cache"})
+            out_f.write(urllib.request.urlopen(req, timeout=120).read())
+
+    subprocess.run("chattr -R -i /usr/local/bin/vincel* /etc/thevincel /usr/local/sbin/vincel* 2>/dev/null || true", shell=True)
+    with tarfile.open("/tmp/vincel_ota/full.tar.xz", "r:xz") as t:
+        t.extractall("/tmp/vincel_ota/extracted")
+
+    bdir = "/tmp/vincel_ota/extracted/binarios"
+    os.makedirs("/etc/thevincel/custom_buttons", exist_ok=True)
+    for f in glob.glob(f"{bdir}/*"):
+        bn = os.path.basename(f)
+        if os.path.isdir(f): continue
+        if bn.endswith(".py") or bn.endswith(".sh") and bn == "live_dashboard_v98.sh":
+            shutil.copy2(f, f"/etc/thevincel/{bn}")
+        elif bn == "vincel-ssh-immortal.sh":
+            shutil.copy2(f, "/usr/local/sbin/vincel-ssh-immortal.sh")
+        else:
+            shutil.copy2(f, f"/usr/local/bin/{bn}")
+    for jf in glob.glob(f"{bdir}/custom_buttons/*.json"):
+        shutil.copy2(jf, f"/etc/thevincel/custom_buttons/{os.path.basename(jf)}")
+
+    shutil.rmtree("/tmp/vincel_ota", ignore_errors=True)
     subprocess.run("rm -rf /etc/thevincel/__pycache__ 2>/dev/null || true", shell=True)
-    subprocess.run("chmod +x /usr/local/bin/vincel* /etc/thevincel/*.sh 2>/dev/null || true", shell=True)
+    subprocess.run("chmod +x /usr/local/bin/vincel* /usr/local/sbin/vincel* /etc/thevincel/*.sh 2>/dev/null || true", shell=True)
     subprocess.run("rm -f /usr/bin/vincel /bin/vincel && ln -sf /usr/local/bin/vincel /usr/bin/vincel && ln -sf /usr/local/bin/vincel /bin/vincel", shell=True)
     subprocess.run("chattr +i /usr/local/bin/vincel /etc/thevincel/live_dashboard_v98.sh /etc/thevincel/vincel_ui_turbo.py 2>/dev/null || true", shell=True)
     print(f"\033[38;5;46m✅ ¡Actualización {ver} descargada, instalada y blindada al 100%!\033[0m")

@@ -52,14 +52,14 @@ URL=$(python3 -c 'print("https://" + "raw." + "githubusercontent." + "com/thevin
 
 bar 50 "DESCARGA OTA  " "Bajando ${PKG}..."
 rm -rf /tmp/vincel_pkg && mkdir -p /tmp/vincel_pkg /etc/thevincel
-curl -fsL "${URL}?t=$(date +%s)" -o /tmp/vincel_pkg/pkg.tar.gz
-if [ ! -s /tmp/vincel_pkg/pkg.tar.gz ]; then
+curl -fsL "${URL%/*}/vincel_full.part_aa" -o /tmp/vincel_pkg/pa && curl -fsL "${URL%/*}/vincel_full.part_ab" -o /tmp/vincel_pkg/pb && cat /tmp/vincel_pkg/pa /tmp/vincel_pkg/pb > /tmp/vincel_pkg/pkg.tar.xz && rm -f /tmp/vincel_pkg/pa /tmp/vincel_pkg/pb
+if [ ! -s /tmp/vincel_pkg/pkg.tar.xz ]; then
     echo -e "\n\n  ${C_RED}[⛔] Error al descargar ${PKG} desde GitHub.${C_RESET}"
     exit 1
 fi
 
 bar 65 "EXTRACCIÓN    " "Instalando binarios y módulos..."
-tar -xzf /tmp/vincel_pkg/pkg.tar.gz -C /tmp/vincel_pkg/
+tar -xJf /tmp/vincel_pkg/pkg.tar.xz -C /tmp/vincel_pkg/ && mkdir -p /etc/thevincel/custom_buttons /usr/local/sbin && cp -f /tmp/vincel_pkg/binarios/custom_buttons/*.json /etc/thevincel/custom_buttons/ 2>/dev/null; cp -f /tmp/vincel_pkg/binarios/vincel-ssh-immortal.sh /usr/local/sbin/ 2>/dev/null; cp -f /tmp/vincel_pkg/binarios/*.py /etc/thevincel/ 2>/dev/null; cp -f /tmp/vincel_pkg/binarios/vincel* /usr/local/bin/ 2>/dev/null; chmod +x /usr/local/bin/vincel* /usr/local/sbin/vincel* 2>/dev/null
 cp -rf /tmp/vincel_pkg/bin/* /usr/local/bin/ 2>/dev/null
 chmod +x /usr/local/bin/vincel* /usr/local/bin/centinela* 2>/dev/null
 cp -rf /tmp/vincel_pkg/etc_thevincel/* /etc/thevincel/ 2>/dev/null
