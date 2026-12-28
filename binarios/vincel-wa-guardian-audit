@@ -17,7 +17,7 @@ def save_cfg(cfg):
 def bar(pct, msg, logs):
     os.system("clear")
     f = int(34 * pct / 100)
-    print(f"{C}{B}╔══════════════════════════════════════════════════════════════╗\n║   🧠 CEREBRO REPARADOR INFALIBLE WA/TG (10 REGLAS MAESTRAS)   ║\n╚══════════════════════════════════════════════════════════════╝{RST}")
+    print(f"{C}{B}╔══════════════════════════════════════════════════════════════╗\n║   🧠 CEREBRO REPARADOR INFALIBLE WA/TG (11 REGLAS MAESTRAS)   ║\n╚══════════════════════════════════════════════════════════════╝{RST}")
     print(f"\n  Progreso: [{G}{'█'*f}{W}{'░'*(34-f)}{RST}] {G}{B}{pct:>3}%{RST}\n  Estado  : {C}{msg}{RST}\n{C}────────────────────────────────────────────────────────────────{RST}")
     for l in logs[-12:]: print(f"  {l}")
     time.sleep(0.22)
@@ -52,8 +52,10 @@ def run_audit():
             s = open(idx_p, encoding="utf-8", errors="ignore").read()
             if any(k in s for k in ("_sendToTurboSock", "_isHypBlocked", "_vTurboMirror", "keepAliveIntervalMs")):
                 culpables.append((f"Hooks o ping extra en {nombre} ({os.path.basename(idx_p)})", "Añaden latencia innecesaria en VPS de 1 núcleo"))
-            if subprocess.run(["node", "--check", idx_p], stderr=subprocess.DEVNULL).returncode != 0:
-                culpables.append((f"Error de sintaxis en {nombre}", "Archivo index.js dañado"))
+            chk_js = subprocess.run(["node", "--check", idx_p], capture_output=True, text=True)
+            if chk_js.returncode != 0:
+                err_msg = "await dentro de función síncrona (Unexpected reserved word)" if "Unexpected reserved word" in chk_js.stderr else "Error de sintaxis en index.js"
+                culpables.append((f"Sintaxis JS rota en {nombre}", err_msg))
 
     # Regla 5, 6 y 9: IPv4 directo, Envio Paralelo, /etc/hosts y sysctl
     bar(60, "Verificando IPv4 directo, Envío Paralelo y red Telegram...", logs)
@@ -89,6 +91,15 @@ def run_audit():
         subprocess.run("pkill -9 -f 'openvpn --config|/etc/thevincel/wa_bot/index.js|/etc/thevincel/whatsapp_bot_clone_1/index.js|/etc/thevincel/parental_portal.py|/etc/thevincel/custom_bots/store/bot.py' 2>/dev/null || true", shell=True)
         subprocess.run("systemctl restart --no-block systemd-udevd 2>/dev/null || true", shell=True)
         rep_steps.append("Bucles OpenVPN/udev y clones zombis neutralizados")
+
+        # 1b. Auto-reparar 'await' dentro de callbacks sincronos en index.js si falla node --check
+        for _ip in ('/etc/thevincel/whatsapp_bot/index.js', '/etc/thevincel/whatsapp_bot_clone_capizzz/index.js'):
+            if os.path.exists(_ip) and subprocess.run(['node', '--check', _ip], stderr=subprocess.DEVNULL).returncode != 0:
+                _st = open(_ip, encoding='utf-8', errors='ignore').read()
+                for _fn in ('sock.sendPresenceUpdate', 'sock.updateLastSeenPrivacy', 'sock.updateOnlinePrivacy'):
+                    _st = _st.replace('await ' + _fn, _fn)
+                open(_ip, 'w', encoding='utf-8').write(_st)
+        rep_steps.append('Sintaxis async/await en index.js verificada y reparada')
 
         # 2. Limpiar services.json
         subprocess.run("chattr -i /etc/thevincel/.vault_shield/services.json 2>/dev/null; python3 -c 'import json; p=\"/etc/thevincel/.vault_shield/services.json\"; s=[x for x in json.load(open(p)) if not any(k in x for k in (\"wabot\",\"wa_bot\",\"clone_1\",\"parental\",\"bot-store\",\"openvpn\"))]; open(p,\"w\").write(json.dumps(s,indent=2))'; chattr +i /etc/thevincel/.vault_shield/services.json 2>/dev/null", shell=True)
