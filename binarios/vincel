@@ -1,14 +1,8 @@
 #!/bin/bash
-# === ESPEJO MULTI-DISPOSITIVO EN TIEMPO REAL (100% SINCRONIZADO) ===
+# === ESPEJO MULTI-DISPOSITIVO UNIFICADO (100% CONTROL COMPARTIDO) ===
+[ "$(id -u)" -ne 0 ] && exec sudo /usr/local/bin/vincel "$@"
 if [ -z "$TMUX" ] && [ -t 0 ] && command -v tmux >/dev/null 2>&1; then
-    _SOCK="/tmp/vincel_shared.sock"
-    if tmux -S "$_SOCK" has-session -t vincel_mirror 2>/dev/null; then
-        exec tmux -S "$_SOCK" attach-session -t vincel_mirror
-    else
-        tmux -S "$_SOCK" new-session -d -s vincel_mirror "/usr/local/bin/vincel"
-        chmod 777 "$_SOCK" 2>/dev/null || true
-        exec tmux -S "$_SOCK" attach-session -t vincel_mirror
-    fi
+    exec tmux new-session -A -s vincel_mirror "/usr/local/bin/vincel"
 fi
 [ -f /etc/thevincel/active_theme.sh ] && source /etc/thevincel/active_theme.sh
 (
