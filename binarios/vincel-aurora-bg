@@ -4,25 +4,18 @@ import os, sys, json
 CFG = "/etc/thevincel/aurora_bg.json"
 C, G, Y, W, M, B, RST = "\033[96m", "\033[92m", "\033[93m", "\033[97m", "\033[95m", "\033[1m", "\033[0m"
 
-# Paletas base (RGB arriba, centro, abajo) inspiradas en el degradado Aurora Indigo -> Esmeralda -> Bosque
 PALETTES = {
-    "aurora_emerald": {
-        "name": "Aurora Esmeralda & Índigo (Original)",
-        "top": (18, 42, 68),
-        "mid": (16, 78, 66),
-        "bot": (14, 58, 48),
+    "aurora_photo_exact": {
+        "name": "Aurora Oscuro Captura (Índigo -> Esmeralda Sutil)",
+        "rgb": (20, 44, 41),
     },
-    "cyber_teal": {
-        "name": "Cyber Turquesa & Zafiro Profundo",
-        "top": (15, 36, 74),
-        "mid": (14, 86, 88),
-        "bot": (12, 48, 62),
+    "slate_indigo": {
+        "name": "Azul Pizarra Medianoche (Midnight Slate)",
+        "rgb": (21, 31, 48),
     },
-    "royal_forest": {
-        "name": "Esmeralda Imperial & Obsidiana",
-        "top": (22, 34, 52),
-        "mid": (20, 92, 68),
-        "bot": (12, 44, 36),
+    "deep_jade": {
+        "name": "Jade Oscuro Ahumado (Smoked Jade)",
+        "rgb": (17, 41, 35),
     },
 }
 
@@ -30,7 +23,7 @@ def load_cfg():
     if os.path.exists(CFG):
         try: return json.loads(open(CFG, encoding="utf-8").read())
         except Exception: pass
-    return {"enabled": True, "intensity": 65, "palette": "aurora_emerald"}
+    return {"enabled": True, "intensity": 85, "palette": "aurora_photo_exact"}
 
 def save_cfg(d):
     os.makedirs(os.path.dirname(CFG), exist_ok=True)
@@ -38,19 +31,18 @@ def save_cfg(d):
 
 def scaled_rgb(rgb, intensity):
     f = max(0, min(100, int(intensity))) / 100.0
-    return tuple(int(round(c * f)) for c in rgb)
+    base = (8, 12, 18)
+    return tuple(int(round(base[i] + (rgb[i] - base[i]) * f)) for i in range(3))
 
 def apply_bg_now():
     d = load_cfg()
-    if not d.get("enabled", True) or d.get("intensity", 65) <= 0:
-        # Restaurar fondo negro profundo por defecto
+    if not d.get("enabled", True) or d.get("intensity", 85) <= 0:
         sys.stdout.write("\033]11;#080c12\007\033[49m")
         sys.stdout.flush()
         return
-    pal = PALETTES.get(d.get("palette", "aurora_emerald"), PALETTES["aurora_emerald"])
-    r, g, b = scaled_rgb(pal["mid"], d["intensity"])
+    pal = PALETTES.get(d.get("palette", "aurora_photo_exact"), PALETTES["aurora_photo_exact"])
+    r, g, b = scaled_rgb(pal["rgb"], d["intensity"])
     hex_col = f"#{r:02x}{g:02x}{b:02x}"
-    # Aplicar color de fondo nativo de terminal (OSC 11) + fondo ANSI 24-bit
     sys.stdout.write(f"\033]11;{hex_col}\007\033[48;2;{r};{g};{b}m")
     sys.stdout.flush()
 
@@ -59,8 +51,8 @@ def interactive_menu():
         d = load_cfg()
         apply_bg_now()
         os.system("clear")
-        pal = PALETTES.get(d.get("palette", "aurora_emerald"), PALETTES["aurora_emerald"])
-        inten = int(d.get("intensity", 65))
+        pal = PALETTES.get(d.get("palette", "aurora_photo_exact"), PALETTES["aurora_photo_exact"])
+        inten = int(d.get("intensity", 85))
         bars = int(inten / 5)
         bar_str = f"{G}{'█' * bars}{W}{'░' * (20 - bars)}{RST}"
         st = f"{G}ACTIVO{RST}" if d.get("enabled", True) and inten > 0 else f"{Y}APAGADO{RST}"
@@ -69,47 +61,38 @@ def interactive_menu():
         print(f"║   🎨 ESTUDIO DE FONDO AURORA & INTENSIDAD EN VIVO (114)  ║")
         print(f"╚══════════════════════════════════════════════════════════╝{RST}")
         print(f"  Estado Actual : {st}")
-        print(f"  Estilo Fondo  : {Y}{B}{pal['name']}{RST}")
+        print(f"  Tono Calibrado: {Y}{B}{pal['name']}{RST}")
         print(f"  Intensidad    : [{bar_str}] {G}{B}{inten}%{RST}\n")
         print(f"  {G}[1]{RST} 🔼 {B}Subir Intensidad (+10%){RST}")
         print(f"  {Y}[2]{RST} 🔽 {B}Bajar Intensidad (-10%){RST}")
-        print(f"  {C}[3]{RST} 🎚️  {B}Elegir Intensidad Exacta (10% - 100%){RST}")
-        print(f"  {M}[4]{RST} 🌈 {B}Cambiar Tono Degradado (Esmeralda / Zafiro / Bosque){RST}")
-        print(f"  {W}[5]{RST} 💡 {B}Encender / Apagar Fondo Aurora{RST}")
+        print(f"  {C}[3]{RST} 🎚️  {B}Elegir Intensidad Exacta (0% - 100%){RST}")
+        print(f"  {M}[4]{RST} 🌈 {B}Cambiar Tono (Aurora Captura / Pizarra / Jade){RST}")
+        print(f"  {W}[5]{RST} 💡 {B}Encender / Apagar Fondo{RST}")
         print(f"  {W}[0]{RST} ↩️  Guardar y Volver al Panel")
 
         op = input(f"\n{C}[Fondo Aurora] Elige opción: {RST}").strip()
         if op == "1":
-            d["enabled"] = True
-            d["intensity"] = min(100, inten + 10)
-            save_cfg(d)
+            d["enabled"] = True; d["intensity"] = min(100, inten + 10); save_cfg(d)
         elif op == "2":
             d["intensity"] = max(0, inten - 10)
             if d["intensity"] == 0: d["enabled"] = False
             save_cfg(d)
         elif op == "3":
-            val = input(f"{C}Escribe intensidad (0 a 100): {RST}").strip()
+            val = input(f"{C}Intensidad (0 a 100): {RST}").strip()
             if val.isdigit():
                 v = max(0, min(100, int(val)))
-                d["intensity"] = v
-                d["enabled"] = v > 0
-                save_cfg(d)
+                d["intensity"] = v; d["enabled"] = v > 0; save_cfg(d)
         elif op == "4":
             keys = list(PALETTES.keys())
-            idx = (keys.index(d.get("palette", "aurora_emerald")) + 1) % len(keys)
-            d["palette"] = keys[idx]
-            d["enabled"] = True
-            save_cfg(d)
+            d["palette"] = keys[(keys.index(d.get("palette", "aurora_photo_exact")) + 1) % len(keys)]
+            d["enabled"] = True; save_cfg(d)
         elif op == "5":
             d["enabled"] = not d.get("enabled", True)
-            if d["enabled"] and d.get("intensity", 0) == 0: d["intensity"] = 65
+            if d["enabled"] and d.get("intensity", 0) == 0: d["intensity"] = 85
             save_cfg(d)
         elif op == "0":
             apply_bg_now()
             break
 
 if __name__ == "__main__":
-    if "--apply" in sys.argv:
-        apply_bg_now()
-    else:
-        interactive_menu()
+    apply_bg_now() if "--apply" in sys.argv else interactive_menu()

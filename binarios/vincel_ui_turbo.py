@@ -161,7 +161,7 @@ def render_main_header():
     spd_lbl = "0.00s" if spd == 0 else f"{spd:.2f}s"
 
     print(f"{p}╔══════════════════════════════════════════════════════════════════════════════╗{rst}")
-    print(f"{p}║{s}      ⚡ THE VINCEL PANEL PRO v28.7 — FAST & FURIOUS HYPER-TURBO [113 MÓDULOS]       {p}║{rst}")
+    print(f"{p}║{s}      ⚡ THE VINCEL PANEL PRO v28.7 — FAST & FURIOUS HYPER-TURBO [114 MÓDULOS]       {p}║{rst}")
     print(f"{p}╚══════════════════════════════════════════════════════════════════════════════╝{rst}")
     render_hud()
     print(f"  {p}•{rst} {wh}Tema:{rst} {w}{th['name']}{rst}  {p}│{rst}  {wh}Animación:{rst} {p}{spd_lbl}{rst}  {p}│{rst}  {wh}Shield:{rst} {ok}PROTEGIDO 24/7{rst}\n")
