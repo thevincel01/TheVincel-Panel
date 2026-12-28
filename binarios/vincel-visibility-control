@@ -40,11 +40,11 @@ def main():
         op = input(f"\n{C}[Visibilidad 111] Elige una opción: {RST}").strip()
         if op == "1":
             c["hide_my_online"] = True; save_cfg(c); apply_and_restart()
-            print(f"{G}{B}✅ Modo Fantasma ACTIVADO: Nadie te verá 'En línea' en Vincel 203 ni en Capizzz.{RST}")
+            print(f"{G}{B}✅ Modo Fantasma Militar ACTIVADO: Privacidad nativa Meta fijada en 'Nadie' (match_last_seen + unavailable).{RST}")
             time.sleep(1.5)
         elif op == "2":
             c["hide_my_online"] = False; save_cfg(c); apply_and_restart()
-            print(f"{Y}{B}✅ Modo Visible ACTIVADO: Ahora te verán 'En línea' normalmente.{RST}")
+            print(f"{Y}{B}✅ Modo Visible ACTIVADO: Privacidad nativa Meta restaurada a 'Todos' (available).{RST}")
             time.sleep(1.5)
         elif op == "3":
             c["watch_others_online"] = not watch_on; save_cfg(c)
