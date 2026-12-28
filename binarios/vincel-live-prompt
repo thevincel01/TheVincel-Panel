@@ -63,8 +63,9 @@ try:
             sys.stderr.flush(); sys.exit(99)
         ns = time.strftime("%S")
         if ns != ls:
+            up = "\033[1A\r\033[K" if os.get_terminal_size().columns < 56 else "\r\033[K"
             ls = ns
-            sys.stderr.write(f"\r\033[K\033[1;33m⚡[{st()}]\033[0m \033[1;36mOp (1-{tot_b}):\033[0m {''.join(buf)}")
+            sys.stderr.write(f"{up}\033[1;33m⚡[{st()}]\033[0m \033[1;36mOp (1-{tot_b}):\033[0m {''.join(buf)}")
             sys.stderr.flush()
         if select.select([sys.stdin], [], [], 0.25)[0]:
             raw = os.read(fd, 32)
