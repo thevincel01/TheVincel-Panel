@@ -1,0 +1,14 @@
+#!/usr/bin/env python3
+import os, subprocess
+C, G, Y, W, B, RST = "\033[96m", "\033[92m", "\033[93m", "\033[97m", "\033[1m", "\033[0m"
+os.system("clear")
+before = subprocess.getoutput("free -m | awk '/Mem:/ {print $3\"/\"$2\" MB\"}'")
+subprocess.run("sync && echo 3 > /proc/sys/vm/drop_caches 2>/dev/null || true", shell=True)
+subprocess.run("journalctl --vacuum-time=2d >/dev/null 2>&1 || true", shell=True)
+after = subprocess.getoutput("free -m | awk '/Mem:/ {print $3\"/\"$2\" MB\"}'")
+print(f"{C}{B}╔══════════════════════════════════════════════════════════════════╗")
+print(f"║   🧹 BOTÓN 113: LIMPIADOR TURBO DE RAM, CACHÉ Y LOGS             ║")
+print(f"╚══════════════════════════════════════════════════════════════════╝{RST}\n")
+print(f"  {Y}RAM Antes  :{RST} {W}{before}{RST}")
+print(f"  {G}RAM Ahora  :{RST} {G}{B}{after}{RST}  {C}(Liberación completada al instante){RST}")
+input(f"\n{C}Presiona Enter para volver al Panel Principal...{RST}")

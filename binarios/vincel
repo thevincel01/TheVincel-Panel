@@ -1425,6 +1425,7 @@ _v_rt() {
     echo -e "  ${C_CYAN}[${C_GREEN}110${C_CYAN}]${C_PINK} 🛡️  Escudo Militar Global & Máquina del Tiempo (30d)${C_RESET}"
     echo -e "  ${C_CYAN}[${C_GREEN}111${C_CYAN}]${C_YELLOW} 👁️ Control Militar Visibilidad WA (Fantasma / En Línea)${C_RESET}"
     echo -e "  ${C_CYAN}[${C_GREEN}112${C_CYAN}]${C_GREEN} 📡 Monitor de Tráfico de Red & Conexiones Activas${C_RESET}"
+    echo -e "  ${C_CYAN}[${C_GREEN}113${C_CYAN}]${C_YELLOW} 🧹 Limpiador Turbo de RAM, Caché & Logs (1-Click)${C_RESET}"
       echo -e "  ${C_CYAN}────────────────────────────────────────────────────────────────────────────${C_RESET}"
       echo -e "  ${C_YELLOW}[ A ]${C_PINK} Pagina Anterior (1-20)     ${C_CYAN}[ 99 ]${C_PINK} 🔍 Buscar   ${C_RED}[ 0 ]${C_PINK} Salir${C_RESET}"
     fi
@@ -1583,6 +1584,7 @@ _v_rt() {
   110) python3 -W ignore /usr/local/bin/vincel-shield-manager ;;
   111) python3 -W ignore /usr/local/bin/vincel-visibility-control ;;
   112) python3 -W ignore /usr/local/bin/vincel-net-live ;;
+  113) python3 -W ignore /usr/local/bin/vincel-ram-cleaner ;;
       0)
           printf "\033[r\033[2J\033[H"
           echo -e "\n  ${C_CYAN}Saliendo de The Vincel Pro... ¡Hasta pronto!${C_RESET}\n"
