@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-import os, json, time, shutil, subprocess
+import os, json, time, subprocess
 
 C, G, Y, R, M, W, B, RST = "\033[96m", "\033[92m", "\033[93m", "\033[91m", "\033[95m", "\033[97m", "\033[1m", "\033[0m"
 CFG_P = "/etc/thevincel/wa_visibility_shield.json"
@@ -9,7 +9,7 @@ def load_cfg():
     if os.path.exists(CFG_P):
         try: return json.loads(open(CFG_P, encoding="utf-8").read())
         except Exception: pass
-    return {"hide_my_online": True, "watch_others_online": True}
+    return {"hide_my_online": True, "watch_others_online": True, "extreme_ghost": False, "one_tick_mode": False}
 
 def save_cfg(c):
     open(CFG_P, "w", encoding="utf-8").write(json.dumps(c, indent=2))
@@ -24,37 +24,51 @@ def main():
         c = load_cfg()
         hide_on = c.get("hide_my_online", True)
         watch_on = c.get("watch_others_online", True)
+        ext_on = c.get("extreme_ghost", False)
+        one_tick = c.get("one_tick_mode", False)
+
         print(f"{C}{B}╔══════════════════════════════════════════════════════════════════════╗")
         print(f"║   👁️  BOTÓN 111: CONTROL MILITAR DE VISIBILIDAD (FANTASMA / EN LÍNEA) ║")
         print(f"╠══════════════════════════════════════════════════════════════════════╣")
-        print(f"║{RST}  Puentes: {G}Vincel WhatsApp 203{RST} & {G}Capizzz{RST} │ Estado: {M}CERO INTERFERENCIAS{RST} {C}{B}║")
+        print(f"║{RST}  Puentes: {G}Vincel WhatsApp 203{RST} & {G}Capizzz{RST} │ Estado: {M}CONTROL DE PROTOCOLO{RST}  {C}{B}║")
         print(f"╚══════════════════════════════════════════════════════════════════════╝{RST}")
-        print(f"  Tu Estado Saliente ('En línea') : {G + '🥷 OCULTO (Nadie te ve En Línea)' + RST if hide_on else Y + '🟢 VISIBLE (Te ven En Línea)' + RST}")
-        print(f"  Ver Presencia de Contactos      : {G + '👁️  ACTIVO (Protocolo Real Meta)' + RST if watch_on else Y + '⚪ PAUSADO' + RST}\n")
+        print(f"  Estado Saliente ('En línea')   : {G + '🥷 OCULTO' + RST if hide_on else Y + '🟢 VISIBLE' + RST}")
+        print(f"  Modo Extremo (Cero 'En línea') : {R + B + '🔥 ACTIVO (Silencio XMPP Total)' + RST if ext_on else W + '⚪ Desactivado' + RST}")
+        print(f"  Modo Sin Internet (1 Palomita) : {M + B + '☑️  ACTIVO (Sin 2do Check)' + RST if one_tick else W + '⚪ Desactivado (2 Checks normales)' + RST}")
+        print(f"  Detección Contactos 'En Línea' : {G + '👁️  ACTIVO' + RST if watch_on else Y + '⚪ PAUSADO' + RST}\n")
+
         print(f"  {G}[1]{RST} 🥷 {B}OCULTAR mi 'En Línea' en Vincel 203 y Capizzz{RST} (Modo Fantasma)")
         print(f"  {Y}[2]{RST} 🟢 {B}MOSTRAR mi 'En Línea' en Vincel 203 y Capizzz{RST} (Modo Visible)")
         print(f"  {C}[3]{RST} 👁️  {B}Activar / Pausar Detección de Contactos 'En Línea'{RST}")
-        print(f"  {M}[4]{RST} 📜 {B}Ver Registro Real de Contactos Detectados 'En Línea'{RST} (Sin falsos positivos)")
-        print(f"  {R}[0]{RST} ↩️  Volver al Panel Principal The Vincel")
+        print(f"  {W}[4]{RST} 📜 {B}Ver Registro Real de Contactos Detectados 'En Línea'{RST}")
+        print(f"  {R}[5]{RST} 🔥 {B}MODO EXTREMO (Bloqueo Total de Presencia y ACKs en Socket){RST}")
+        print(f"  {M}[6]{RST} ☑️  {B}MODO SIN INTERNET (Solo 1 Palomita Gris al Recibir Mensajes){RST}")
+        print(f"  {W}[0]{RST} ↩️  Volver al Panel Principal The Vincel")
 
         op = input(f"\n{C}[Visibilidad 111] Elige una opción: {RST}").strip()
         if op == "1":
             c["hide_my_online"] = True; save_cfg(c); apply_and_restart()
-            print(f"{G}{B}✅ Modo Fantasma Militar ACTIVADO: Privacidad nativa Meta fijada en 'Nadie' (match_last_seen + unavailable).{RST}")
-            time.sleep(1.5)
+            print(f"{G}{B}✅ Modo Fantasma activado.{RST}"); time.sleep(1.2)
         elif op == "2":
-            c["hide_my_online"] = False; save_cfg(c); apply_and_restart()
-            print(f"{Y}{B}✅ Modo Visible ACTIVADO: Privacidad nativa Meta restaurada a 'Todos' (available).{RST}")
-            time.sleep(1.5)
+            c["hide_my_online"] = False; c["extreme_ghost"] = False; save_cfg(c); apply_and_restart()
+            print(f"{Y}{B}✅ Modo Visible activado.{RST}"); time.sleep(1.2)
         elif op == "3":
             c["watch_others_online"] = not watch_on; save_cfg(c)
-            print(f"{G}✅ Detección de contactos actualizada.{RST}"); time.sleep(1.1)
+            print(f"{G}✅ Detección actualizada.{RST}"); time.sleep(1.0)
         elif op == "4":
             os.system("clear")
-            print(f"{C}{B}📜 CONTACTOS REALES DETECTADOS 'EN LÍNEA' (PROTOCOLO OFICIAL META):{RST}")
-            print(f"{Y}Nota: Si un contacto ocultó su 'En línea' en su WhatsApp, Meta no emite evento (cero falsos positivos).{RST}\n")
-            print(open(LOG_P, encoding="utf-8", errors="ignore").read()[-3500:] if os.path.exists(LOG_P) else "Aún no hay registros de presencia entrante desde la activación.")
-            input(f"\n{C}Presiona Enter para volver...{RST}")
+            print(f"{C}{B}📜 CONTACTOS REALES DETECTADOS 'EN LÍNEA':{RST}\n")
+            print(open(LOG_P, encoding="utf-8", errors="ignore").read()[-3500:] if os.path.exists(LOG_P) else "Sin registros aún.")
+            input(f"\n{C}Enter para volver...{RST}")
+        elif op == "5":
+            c["extreme_ghost"] = not ext_on
+            if c["extreme_ghost"]: c["hide_my_online"] = True
+            save_cfg(c); apply_and_restart()
+            print(f"{R}{B}🔥 Modo Extremo {'ACTIVADO' if c['extreme_ghost'] else 'DESACTIVADO'}.{RST}"); time.sleep(1.3)
+        elif op == "6":
+            c["one_tick_mode"] = not one_tick
+            save_cfg(c); apply_and_restart()
+            print(f"{M}{B}☑️ Modo Sin Internet (1 Palomita) {'ACTIVADO: solo verán 1 check' if c['one_tick_mode'] else 'DESACTIVADO: vuelven los 2 checks'}.{RST}"); time.sleep(1.4)
         elif op == "0":
             break
 
