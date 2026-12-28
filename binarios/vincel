@@ -462,6 +462,11 @@ _vincel_live_telemetry_tick() {
     printf "\033[s\033[5;2H\033[1;36m⚡ LIVE 250ms: CPU: \033[1;33m%s\033[1;36m │ RAM: \033[1;32m%s\033[1;36m │ BOTS: \033[1;32m%s/4 ON\033[1;36m │ \033[1;37m%s\033[0m\033[K\033[u" "$_cpu" "$_ram" "$_bots" "$_dt"
 }
 
+_V_MT=$(stat -c %Y /usr/local/bin/vincel 2>/dev/null || echo 0)
+_v_rt() {
+  [ "$(stat -c %Y /usr/local/bin/vincel 2>/dev/null || echo 0)" != "$_V_MT" ] && exec /usr/local/bin/vincel
+  printf "\033[s\033[5;2H\033[1;36m⚡ LIVE 250ms: CPU: \033[1;33m%s\033[1;36m │ RAM: \033[1;32m%s\033[1;36m │ BOTS: \033[1;32m%s/4 ON\033[1;36m │ \033[1;37m%s\033[0m\033[K\033[u" "$(awk '{print $1}' /proc/loadavg)" "$(free -m|awk '/Mem:/{printf "%s/%sMB",$3,$2}')" "$(systemctl is-active vincel-whatsapp.service vincel-tg-wabridge.service vincel-wa-clone-capizzz.service vincel-tg-capizzz.service 2>/dev/null|grep -c '^active$')" "$(date '+%I:%M:%S %p')"
+}
 while true; do
 clear
 show_banner
@@ -518,6 +523,11 @@ esac
 done
 }
 protocols_hub() {
+_V_MT=$(stat -c %Y /usr/local/bin/vincel 2>/dev/null || echo 0)
+_v_rt() {
+  [ "$(stat -c %Y /usr/local/bin/vincel 2>/dev/null || echo 0)" != "$_V_MT" ] && exec /usr/local/bin/vincel
+  printf "\033[s\033[5;2H\033[1;36m⚡ LIVE 250ms: CPU: \033[1;33m%s\033[1;36m │ RAM: \033[1;32m%s\033[1;36m │ BOTS: \033[1;32m%s/4 ON\033[1;36m │ \033[1;37m%s\033[0m\033[K\033[u" "$(awk '{print $1}' /proc/loadavg)" "$(free -m|awk '/Mem:/{printf "%s/%sMB",$3,$2}')" "$(systemctl is-active vincel-whatsapp.service vincel-tg-wabridge.service vincel-wa-clone-capizzz.service vincel-tg-capizzz.service 2>/dev/null|grep -c '^active$')" "$(date '+%I:%M:%S %p')"
+}
 while true; do
 clear
 show_banner
@@ -775,6 +785,11 @@ esac
 done
 }
 users_manager() {
+_V_MT=$(stat -c %Y /usr/local/bin/vincel 2>/dev/null || echo 0)
+_v_rt() {
+  [ "$(stat -c %Y /usr/local/bin/vincel 2>/dev/null || echo 0)" != "$_V_MT" ] && exec /usr/local/bin/vincel
+  printf "\033[s\033[5;2H\033[1;36m⚡ LIVE 250ms: CPU: \033[1;33m%s\033[1;36m │ RAM: \033[1;32m%s\033[1;36m │ BOTS: \033[1;32m%s/4 ON\033[1;36m │ \033[1;37m%s\033[0m\033[K\033[u" "$(awk '{print $1}' /proc/loadavg)" "$(free -m|awk '/Mem:/{printf "%s/%sMB",$3,$2}')" "$(systemctl is-active vincel-whatsapp.service vincel-tg-wabridge.service vincel-wa-clone-capizzz.service vincel-tg-capizzz.service 2>/dev/null|grep -c '^active$')" "$(date '+%I:%M:%S %p')"
+}
 while true; do
 clear
 show_banner
@@ -889,6 +904,11 @@ esac
 done
 }
 port_manager() {
+_V_MT=$(stat -c %Y /usr/local/bin/vincel 2>/dev/null || echo 0)
+_v_rt() {
+  [ "$(stat -c %Y /usr/local/bin/vincel 2>/dev/null || echo 0)" != "$_V_MT" ] && exec /usr/local/bin/vincel
+  printf "\033[s\033[5;2H\033[1;36m⚡ LIVE 250ms: CPU: \033[1;33m%s\033[1;36m │ RAM: \033[1;32m%s\033[1;36m │ BOTS: \033[1;32m%s/4 ON\033[1;36m │ \033[1;37m%s\033[0m\033[K\033[u" "$(awk '{print $1}' /proc/loadavg)" "$(free -m|awk '/Mem:/{printf "%s/%sMB",$3,$2}')" "$(systemctl is-active vincel-whatsapp.service vincel-tg-wabridge.service vincel-wa-clone-capizzz.service vincel-tg-capizzz.service 2>/dev/null|grep -c '^active$')" "$(date '+%I:%M:%S %p')"
+}
 while true; do
 clear
 show_banner
@@ -933,6 +953,11 @@ esac
 done
 }
 extras_menu() {
+_V_MT=$(stat -c %Y /usr/local/bin/vincel 2>/dev/null || echo 0)
+_v_rt() {
+  [ "$(stat -c %Y /usr/local/bin/vincel 2>/dev/null || echo 0)" != "$_V_MT" ] && exec /usr/local/bin/vincel
+  printf "\033[s\033[5;2H\033[1;36m⚡ LIVE 250ms: CPU: \033[1;33m%s\033[1;36m │ RAM: \033[1;32m%s\033[1;36m │ BOTS: \033[1;32m%s/4 ON\033[1;36m │ \033[1;37m%s\033[0m\033[K\033[u" "$(awk '{print $1}' /proc/loadavg)" "$(free -m|awk '/Mem:/{printf "%s/%sMB",$3,$2}')" "$(systemctl is-active vincel-whatsapp.service vincel-tg-wabridge.service vincel-wa-clone-capizzz.service vincel-tg-capizzz.service 2>/dev/null|grep -c '^active$')" "$(date '+%I:%M:%S %p')"
+}
     while true; do
         clear
         show_banner
@@ -974,6 +999,11 @@ extras_menu() {
 
 trojan_ss_manager() {
     touch "$BASE_DIR/ts_users.db"
+_V_MT=$(stat -c %Y /usr/local/bin/vincel 2>/dev/null || echo 0)
+_v_rt() {
+  [ "$(stat -c %Y /usr/local/bin/vincel 2>/dev/null || echo 0)" != "$_V_MT" ] && exec /usr/local/bin/vincel
+  printf "\033[s\033[5;2H\033[1;36m⚡ LIVE 250ms: CPU: \033[1;33m%s\033[1;36m │ RAM: \033[1;32m%s\033[1;36m │ BOTS: \033[1;32m%s/4 ON\033[1;36m │ \033[1;37m%s\033[0m\033[K\033[u" "$(awk '{print $1}' /proc/loadavg)" "$(free -m|awk '/Mem:/{printf "%s/%sMB",$3,$2}')" "$(systemctl is-active vincel-whatsapp.service vincel-tg-wabridge.service vincel-wa-clone-capizzz.service vincel-tg-capizzz.service 2>/dev/null|grep -c '^active$')" "$(date '+%I:%M:%S %p')"
+}
     while true; do
         clear
         show_banner
@@ -1272,6 +1302,11 @@ print("  \033[38;5;115m[OK] Version v" + ver + " descargada correctamente.\033[0
 
 main_menu() {
   MENU_PAGE=1
+_V_MT=$(stat -c %Y /usr/local/bin/vincel 2>/dev/null || echo 0)
+_v_rt() {
+  [ "$(stat -c %Y /usr/local/bin/vincel 2>/dev/null || echo 0)" != "$_V_MT" ] && exec /usr/local/bin/vincel
+  printf "\033[s\033[5;2H\033[1;36m⚡ LIVE 250ms: CPU: \033[1;33m%s\033[1;36m │ RAM: \033[1;32m%s\033[1;36m │ BOTS: \033[1;32m%s/4 ON\033[1;36m │ \033[1;37m%s\033[0m\033[K\033[u" "$(awk '{print $1}' /proc/loadavg)" "$(free -m|awk '/Mem:/{printf "%s/%sMB",$3,$2}')" "$(systemctl is-active vincel-whatsapp.service vincel-tg-wabridge.service vincel-wa-clone-capizzz.service vincel-tg-capizzz.service 2>/dev/null|grep -c '^active$')" "$(date '+%I:%M:%S %p')"
+}
   while true; do
     clear
     if [[ "$MENU_PAGE" == "1" ]]; then
@@ -1393,7 +1428,7 @@ main_menu() {
       echo -e "  ${C_YELLOW}[ A ]${C_PINK} Pagina Anterior (1-20)     ${C_CYAN}[ 99 ]${C_PINK} 🔍 Buscar   ${C_RED}[ 0 ]${C_PINK} Salir${C_RESET}"
     fi
     echo ""
-    read -p "  [The Vincel] Elige una opción: " main_opt
+    main_opt=$(/usr/local/bin/vincel-live-prompt); _rc=$?; [ $_rc -eq 99 ] && exec /usr/local/bin/vincel; [ -z "$main_opt" ] && continue
     [[ "${main_opt,,}" == "n" ]] && { MENU_PAGE=2; continue; }
     [[ "${main_opt,,}" == "a" ]] && { MENU_PAGE=1; continue; }
     [[ "${main_opt,,}" == "on" ]] && { bash /etc/thevincel/live_dashboard_v98.sh; [ -f /etc/thevincel/active_theme.sh ] && source /etc/thevincel/active_theme.sh; [ -f /etc/thevincel/active_theme.sh ] && source /etc/thevincel/active_theme.sh START_ALL; continue; }

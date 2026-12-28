@@ -1,0 +1,18 @@
+#!/usr/bin/env python3
+import os,sys,time,tty,termios,select
+W=["/usr/local/bin/vincel","/etc/thevincel/live_dashboard_v98.sh","/etc/thevincel/vincel_ui_turbo.py","/usr/local/bin/vincel-shield-manager","/usr/local/bin/vincel-visibility-control"]
+mt=lambda:tuple(os.path.getmtime(x) if os.path.exists(x) else 0 for x in W)
+b=mt(); fd=sys.stdin.fileno(); old=termios.tcgetattr(fd); buf=[]; t0=time.time()
+try:
+ tty.setcbreak(fd)
+ while True:
+  if mt()!=b: sys.exit(99)
+  if not buf and time.time()-t0>=2.0: print(""); sys.exit(0)
+  sys.stderr.write(f"\r\033[K\033[1;33m⚡[{time.strftime('%I:%M:%S %p')} | LIVE]\033[0m \033[1;36mOpción:\033[0m {"".join(buf)}"); sys.stderr.flush()
+  if select.select([sys.stdin],[],[],0.25)[0]:
+   ch=os.read(fd,1).decode("utf-8","ignore")
+   if ch in ("\r","\n"): sys.stderr.write("\n"); print("".join(buf)); sys.exit(0)
+   elif ch in ("\x7f","\b"): buf.pop() if buf else None
+   elif ch=="\x03": print("0"); sys.exit(0)
+   elif ch.isprintable(): buf.append(ch)
+finally: termios.tcsetattr(fd,termios.TCSADRAIN,old)
