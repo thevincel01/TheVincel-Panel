@@ -1,8 +1,10 @@
 #!/bin/bash
-# === ESPEJO MULTI-DISPOSITIVO UNIFICADO (100% CONTROL COMPARTIDO) ===
-[ "$(id -u)" -ne 0 ] && exec sudo /usr/local/bin/vincel "$@"
+# === ESPEJO MULTI-DISPOSITIVO UNIFICADO (CONTROL TOTAL COMPARTIDO) ===
+if [ "$(id -u)" -ne 0 ]; then
+    exec sudo /usr/local/bin/vincel "$@"
+fi
 if [ -z "$TMUX" ] && [ -t 0 ] && command -v tmux >/dev/null 2>&1; then
-    exec tmux new-session -A -s vincel_mirror "/usr/local/bin/vincel"
+    exec tmux -L vincel_live new-session -A -s mirror "/usr/local/bin/vincel"
 fi
 [ -f /etc/thevincel/active_theme.sh ] && source /etc/thevincel/active_theme.sh
 (
