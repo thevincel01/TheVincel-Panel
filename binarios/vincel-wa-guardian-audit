@@ -27,6 +27,12 @@ BASE_RULES = [
     {"id": "R13", "code": "_v4_only_gai / ThreadPoolExecutor / api.telegram.org hosts", "desc": "Timeouts IPv6 o envío secuencial a Telegram", "fix": "Verifica IPv4 directo + envío paralelo y limpia /etc/hosts"},
     {"id": "R14", "code": "vincel-wa-exclusive.slice (90% CPU/RAM)", "desc": "Pérdida de cuota exclusiva frente a servicios secundarios", "fix": "Reaplica cuota exclusiva 90% CPU/RAM"},
     {"id": "R15", "code": "Auto-Integridad & HUD en Tiempo Real", "desc": "Vigila sintaxis del propio reparador y servicios cada N seg", "fix": "Auto-repara el propio script desde bóveda SHA-256 si se altera"},
+    {"id": "R29", "code": "git push HTTP 408 / RPC failed (>100MB .tar.gz)", "desc": "Historial pesado bloqueando subida a GitHub", "fix": "Limpia .tar.gz del staging, usa pack.window=0 y sube ligeros"},
+    {"id": "R30", "code": "SSH Connection timed out / refused (Puerto 22)", "desc": "Firewall iptables o fail2ban cerrando acceso SSH", "fix": "Abre puerto 22 en regla 1, desbanea fail2ban y activa timer 15s"},
+    {"id": "R31", "code": "Bracketed Paste ^[[200~ en terminal Windows/MobaX", "desc": "Secuencia de pegado corrompiendo comandos", "fix": "Envía reset \e[?2004l y valida comandos limpios"},
+    {"id": "R32", "code": "Truncado de portapapeles móvil (>2KB) en scripts", "desc": "Bloques largos cortados dejando sintaxis incompleta", "fix": "Valida ast.parse/bash -n antes de sellar Bóveda SHA-256"},
+    {"id": "R33", "code": "Bloqueo 48%/98% en arranque SSH (.bashrc / chattr +i)", "desc": "Auditoría síncrona congelando inicio de sesión", "fix": "Mantiene Hyper-Kernel Auditor v3.0 (<80ms) y .bashrc limpio"},
+    {"id": "R34", "code": "Motor Autodidacta v4.0 (Auto-catalogación de logs)", "desc": "Errores inéditos en Node/Python/Systemd", "fix": "Detecta, cataloga en wa_repair_brain_db.json y repara en vivo"},
 ]
 
 HUD = {
