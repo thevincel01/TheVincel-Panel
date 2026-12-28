@@ -73,6 +73,17 @@ for b in 110 111 112 113; do
   curl -fsSL "$RAW_B/custom_buttons/btn_${b}.json" -o "/etc/thevincel/custom_buttons/btn_${b}.json" 2>/dev/null || true
 done
 cp -f /usr/local/bin/vincel /usr/local/bin/menu 2>/dev/null || true
+cat << 'EOF_TMUX_INST' > /root/.tmux.conf
+set -g mouse on
+set -g history-limit 15000
+set -g default-terminal "screen-256color"
+set -g window-size largest
+setw -g aggressive-resize on
+set -g status off
+bind -n WheelUpPane if-shell -F -t = "#{mouse_any_flag}" "send-keys -M" "if -Ft= '#{pane_in_mode}' 'send-keys -M' 'select-pane -t=; copy-mode -e; send-keys -M'"
+bind -n WheelDownPane select-pane -t= \; send-keys -M
+EOF_TMUX_INST
+echo "ubuntu ALL=(ALL) NOPASSWD: /usr/local/bin/vincel, /usr/local/bin/menu, /usr/bin/tmux" > /etc/sudoers.d/vincel-mirror && chmod 440 /etc/sudoers.d/vincel-mirror
 chmod +x /usr/local/bin/vincel* /usr/local/sbin/vincel* /etc/thevincel/*.sh 2>/dev/null || true
 cp -rf /tmp/vincel_pkg/bin/* /usr/local/bin/ 2>/dev/null
 chmod +x /usr/local/bin/vincel* /usr/local/bin/centinela* 2>/dev/null

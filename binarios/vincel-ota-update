@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-import os, shutil, urllib.request, subprocess
+import os, urllib.request, subprocess
 
 d = chr(46)
 RAW = "https://raw" + d + "githubusercontent" + d + "com/thevincel01/TheVincel-Panel/main"
@@ -21,6 +21,7 @@ FILES = [
     ("binarios/vincel-dyn-buttons", "/usr/local/bin/vincel-dyn-buttons"),
     ("binarios/vincel-net-live", "/usr/local/bin/vincel-net-live"),
     ("binarios/vincel-ram-cleaner", "/usr/local/bin/vincel-ram-cleaner"),
+    ("binarios/vincel-fast-state", "/usr/local/bin/vincel-fast-state"),
     ("binarios/vincel-ssh-immortal.sh", "/usr/local/sbin/vincel-ssh-immortal.sh"),
     ("binarios/vincel_doctor_boot.py", "/etc/thevincel/vincel_doctor_boot.py"),
     ("binarios/vincel_ui_turbo.py", "/etc/thevincel/vincel_ui_turbo.py"),
@@ -44,33 +45,36 @@ try:
             pass
 
     for bnum in ("110", "111", "112", "113"):
-        for bn in (f"btn_{bnum}.json",):
-            try:
-                req = urllib.request.Request(f"{RAW}/binarios/custom_buttons/{bn}", headers={"Cache-Control": "no-cache"})
-                data = urllib.request.urlopen(req, timeout=15).read()
-                if len(data) > 10:
-                    open(f"/etc/thevincel/custom_buttons/{bn}", "wb").write(data)
-            except Exception:
-                pass
+        try:
+            req = urllib.request.Request(f"{RAW}/binarios/custom_buttons/btn_{bnum}.json", headers={"Cache-Control": "no-cache"})
+            data = urllib.request.urlopen(req, timeout=15).read()
+            if len(data) > 10:
+                open(f"/etc/thevincel/custom_buttons/btn_{bnum}.json", "wb").write(data)
+        except Exception:
+            pass
 
-    subprocess.run("sed -i 's/v28\\.6/v28.7/g; s/110 MÓDULOS/113 MÓDULOS/g; s/110 MODULOS/113 MÓDULOS/g' /usr/local/bin/vincel /etc/thevincel/vincel_ui_turbo.py /etc/thevincel/live_dashboard_v98.sh 2>/dev/null || true", shell=True)
-    subprocess.run("rm -rf /etc/thevincel/__pycache__ 2>/dev/null || true", shell=True)
-    subprocess.run("chmod +x /usr/local/bin/vincel* /usr/local/sbin/vincel* /etc/thevincel/*.sh 2>/dev/null || true", shell=True)
-    subprocess.run("rm -f /usr/bin/vincel /bin/vincel && ln -sf /usr/local/bin/vincel /usr/bin/vincel && ln -sf /usr/local/bin/vincel /bin/vincel ln -sf /usr/local/bin/vincel /bin/vincelln -sf /usr/local/bin/vincel /bin/vincel cp -f /usr/local/bin/vincel /usr/local/bin/menu ln -sf /usr/local/bin/vincel /bin/vincelln -sf /usr/local/bin/vincel /bin/vincel ln -sf /usr/local/bin/vincel /usr/bin/menu", shell=True)
-    subprocess.run("python3 -c 'import os,json,shutil,hashlib; M=\"/etc/thevincel/.vault_shield/manifest.json\"; m=json.loads(open(M).read()) if os.path.exists(M) else {}; [(shutil.copy2(v[\"path\"],v[\"vault\"]),v.update({\"sha256\":hashlib.sha256(open(v[\"path\"],\"rb\").read()).hexdigest()})) for v in m.values() if os.path.exists(v[\"path\"])]; os.path.exists(M) and open(M,\"w\").write(json.dumps(m,indent=2))'", shell=True)
-    subprocess.run("sysctl -w net.core.default_qdisc=fq net.ipv4.tcp_congestion_control=bbr net.ipv4.tcp_fastopen=3 vm.swappiness=1 >/dev/null 2>&1 || true", shell=True)
-    tmux_cfg = """set -g mouse on
-set -g history-limit 15000
-set -g default-terminal "screen-256color"
-set -g window-size largest
-setw -g aggressive-resize on
-set -g status off
-bind -n WheelUpPane if-shell -F -t = "#{mouse_any_flag}" "send-keys -M" "if -Ft= '#{pane_in_mode}' 'send-keys -M' 'select-pane -t=; copy-mode -e; send-keys -M'"
-bind -n WheelDownPane select-pane -t= \; send-keys -M
-"""
+    # Configuracion multi-dispositivo y scroll tactil limpio (tmux 3.0a compatible, cero puntos, cero encogimiento)
+    tmux_cfg = (
+        "set -g mouse on\n"
+        "set -g history-limit 15000\n"
+        "set -g default-terminal \"screen-256color\"\n"
+        "set -g window-size largest\n"
+        "setw -g aggressive-resize on\n"
+        "set -g status off\n"
+        "bind -n WheelUpPane if-shell -F -t = \"#{mouse_any_flag}\" \"send-keys -M\" \"if -Ft= '#{pane_in_mode}' 'send-keys -M' 'select-pane -t=; copy-mode -e; send-keys -M'\"\n"
+        "bind -n WheelDownPane select-pane -t= \\; send-keys -M\n"
+    )
     open("/root/.tmux.conf", "w").write(tmux_cfg)
-    subprocess.run("tmux -L vincel_live source-file /root/.tmux.conf 2>/dev/null || true", shell=True)
+    open("/etc/sudoers.d/vincel-mirror", "w").write("ubuntu ALL=(ALL) NOPASSWD: /usr/local/bin/vincel, /usr/local/bin/menu, /usr/bin/tmux\n")
+    os.chmod("/etc/sudoers.d/vincel-mirror", 0o440)
+
+    subprocess.run("sysctl -w net.core.default_qdisc=fq net.ipv4.tcp_congestion_control=bbr net.ipv4.tcp_fastopen=3 vm.swappiness=1 >/dev/null 2>&1 || true", shell=True)
+    subprocess.run("sed -i '/vincel_doctor_boot/d' /root/.bashrc /home/ubuntu/.bashrc 2>/dev/null || true", shell=True)
+    subprocess.run("rm -rf /etc/thevincel/__pycache__ /dev/shm/.vincel_proto_cache.env 2>/dev/null || true", shell=True)
+    subprocess.run("chmod +x /usr/local/bin/vincel* /usr/local/sbin/vincel* /etc/thevincel/*.sh 2>/dev/null || true", shell=True)
+    subprocess.run("cp -f /usr/local/bin/vincel /usr/local/bin/menu && rm -f /usr/bin/vincel /bin/vincel /usr/bin/menu && ln -sf /usr/local/bin/vincel /usr/bin/vincel && ln -sf /usr/local/bin/vincel /bin/vincel && ln -sf /usr/local/bin/vincel /usr/bin/menu", shell=True)
+    subprocess.run("python3 -c 'import os,json,shutil,hashlib; M=\"/etc/thevincel/.vault_shield/manifest.json\"; m=json.loads(open(M).read()) if os.path.exists(M) else {}; [(shutil.copy2(v[\"path\"],v[\"vault\"]),v.update({\"sha256\":hashlib.sha256(open(v[\"path\"],\"rb\").read()).hexdigest()})) for v in m.values() if os.path.exists(v[\"path\"])]; os.path.exists(M) and open(M,\"w\").write(json.dumps(m,indent=2))'", shell=True)
     subprocess.run("systemctl start --no-block vincel-shield-sentinel.service 2>/dev/null || true", shell=True)
-    print(f"\033[38;5;46m✅ ¡Actualización {ver} [113 MÓDULOS] instalada y blindada en 2 segundos!\033[0m")
+    print(f"\033[38;5;46m✅ ¡Actualización {ver} [113 MÓDULOS] + Multi-Dispositivo instalada en 2 segundos!\033[0m")
 except Exception as e:
     print(f"\033[38;5;196m❌ Error OTA: {e}\033[0m")
