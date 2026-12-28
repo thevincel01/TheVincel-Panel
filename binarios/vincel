@@ -1,10 +1,13 @@
 #!/bin/bash
 # === ESPEJO MULTI-DISPOSITIVO EN TIEMPO REAL (100% SINCRONIZADO) ===
 if [ -z "$TMUX" ] && [ -t 0 ] && command -v tmux >/dev/null 2>&1; then
-    if tmux has-session -t vincel_mirror 2>/dev/null; then
-        exec tmux attach-session -t vincel_mirror
+    _SOCK="/tmp/vincel_shared.sock"
+    if tmux -S "$_SOCK" has-session -t vincel_mirror 2>/dev/null; then
+        exec tmux -S "$_SOCK" attach-session -t vincel_mirror
     else
-        exec tmux new-session -s vincel_mirror "/usr/local/bin/vincel"
+        tmux -S "$_SOCK" new-session -d -s vincel_mirror "/usr/local/bin/vincel"
+        chmod 777 "$_SOCK" 2>/dev/null || true
+        exec tmux -S "$_SOCK" attach-session -t vincel_mirror
     fi
 fi
 [ -f /etc/thevincel/active_theme.sh ] && source /etc/thevincel/active_theme.sh
