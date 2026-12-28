@@ -110,6 +110,7 @@ try:
             force_clean_exit(fd, old)
         elif ch.isalnum() and len(buf) < 8:
             buf.append(ch)
+            os.write(2, b"\033[999;1H")
             render_line()
 finally:
     STATE["alive"] = False
