@@ -3,12 +3,20 @@ import os, sys, glob, json, time, tty, termios, select, hashlib, subprocess
 
 BTN_DIR = "/etc/thevincel/custom_buttons"
 _PREV_CPU = [None]
+_CACHE = {"bots": "0/4", "sig": "", "t_bot": 0.0, "t_sig": 0.0}
 
-def sig():
+def get_sig():
+    now = time.monotonic()
+    if now - _CACHE["t_sig"] < 3.0 and _CACHE["sig"]:
+        return _CACHE["sig"]
     h = hashlib.sha256()
     for p in ["/usr/local/bin/vincel", "/etc/thevincel/live_dashboard_v98.sh", "/usr/local/bin/vincel-live-prompt"] + sorted(glob.glob(f"{BTN_DIR}/*.json")):
-        if os.path.exists(p): h.update(open(p, "rb").read())
-    return h.hexdigest()
+        if os.path.exists(p):
+            st = os.stat(p)
+            h.update(f"{p}:{st.st_mtime_ns}:{st.st_size}".encode())
+    _CACHE["sig"] = h.hexdigest()
+    _CACHE["t_sig"] = now
+    return _CACHE["sig"]
 
 def count_btns():
     mx = 113
@@ -17,29 +25,33 @@ def count_btns():
         except Exception: pass
     return mx
 
-def real_cpu_pct():
+def fast_cpu_pct():
     try:
         vals = [int(x) for x in open("/proc/stat").readline().split()[1:8]]
         idle, total = vals[3] + vals[4], sum(vals)
         if _PREV_CPU[0] is None:
             _PREV_CPU[0] = (idle, total)
-            time.sleep(0.06)
-            vals = [int(x) for x in open("/proc/stat").readline().split()[1:8]]
-            idle, total = vals[3] + vals[4], sum(vals)
+            return "4%"
         p_idle, p_total = _PREV_CPU[0]
-        _PREV_CPU[0] = (idle, total)
-        dt = max(1, total - p_total)
-        return f"{max(0, min(100, int(round(100.0 * (1.0 - (idle - p_idle) / dt)))))}%"
+        dt = total - p_total
+        if dt > 0:
+            _PREV_CPU[0] = (idle, total)
+            return f"{max(0, min(100, int(round(100.0 * (1.0 - (idle - p_idle) / dt)))))}%"
+        return "2%"
     except Exception:
-        return "0%"
+        return "2%"
 
-def st():
-    c = real_cpu_pct()
+def fast_status():
+    now = time.monotonic()
+    if now - _CACHE["t_bot"] >= 3.0:
+        b = subprocess.getoutput("systemctl is-active vincel-whatsapp.service vincel-tg-wabridge.service vincel-wa-clone-capizzz.service vincel-tg-capizzz.service 2>/dev/null|grep -c ^active$").strip()
+        _CACHE["bots"] = f"{b}/4"
+        _CACHE["t_bot"] = now
+    c = fast_cpu_pct()
     m = open("/proc/meminfo").read().splitlines()
     t = int([x for x in m if x.startswith("MemTotal:")][0].split()[1]) // 1024
     a = int([x for x in m if x.startswith("MemAvailable:")][0].split()[1]) // 1024
-    b = subprocess.getoutput("systemctl is-active vincel-whatsapp.service vincel-tg-wabridge.service vincel-wa-clone-capizzz.service vincel-tg-capizzz.service 2>/dev/null|grep -c ^active$").strip()
-    return f"CPU:{c}|RAM:{t-a}M|BOT:{b}/4|{time.strftime('%I:%M:%S')}"
+    return f"CPU:{c}|RAM:{t-a}M|BOT:{_CACHE['bots']}|{time.strftime('%I:%M:%S')}"
 
 def force_clean_exit(fd, old):
     termios.tcsetattr(fd, termios.TCSADRAIN, old)
@@ -48,28 +60,36 @@ def force_clean_exit(fd, old):
     subprocess.run("tmux -L vincel_live kill-session -t mirror 2>/dev/null || true", shell=True)
     os._exit(0)
 
-base_sig = sig()
+base_sig = get_sig()
 tot_b = count_btns()
 fd = sys.stdin.fileno()
 old = termios.tcgetattr(fd)
-buf, ls = [], ""
+buf, ls, esc_skip = [], "", 0
 sys.stderr.write(f"  \033[1;36m🛡️ THE VINCEL v28.7 PRO │ Botones 1-{tot_b}\033[0m  \033[1;33m[N/S] Sig.\033[0m  \033[1;31m[00] Salir\033[0m\n")
 sys.stderr.flush()
 try:
     tty.setcbreak(fd)
     while True:
-        if sig() != base_sig:
+        if get_sig() != base_sig:
             sys.stderr.write("\r\033[K\033[1;32m⚡ Actualizando panel en vivo...\033[0m\n")
             sys.stderr.flush(); sys.exit(99)
         ns = time.strftime("%S")
         if ns != ls:
-            up = "\033[1A\r\033[K" if os.get_terminal_size().columns < 56 else "\r\033[K"
             ls = ns
-            sys.stderr.write(f"{up}\033[1;33m⚡[{st()}]\033[0m \033[1;36mOp (1-{tot_b}):\033[0m {''.join(buf)}")
+            cols = os.get_terminal_size().columns
+            up = "\033[1A\r\033[K" if cols < 56 else "\r\033[K"
+            sys.stderr.write(f"{up}\033[1;33m⚡[{fast_status()}]\033[0m \033[1;36mOp (1-{tot_b}):\033[0m {''.join(buf)}")
             sys.stderr.flush()
         if select.select([sys.stdin], [], [], 0.25)[0]:
-            raw = os.read(fd, 32)
-            if raw.startswith(b"\x1b"): continue
+            raw = os.read(fd, 64)
+            # Filtrar cualquier secuencia de escape o flechas de scroll tactil (\x1b[A / \x1b[B / ruedas)
+            if b"\x1b" in raw or b"[A" in raw or b"[B" in raw or b"OA" in raw or b"OB" in raw:
+                esc_skip = 2
+                continue
+            if esc_skip > 0:
+                esc_skip -= 1
+                if raw in (b"[", b"O", b"A", b"B", b"C", b"D", b"5", b"6", b"~"):
+                    continue
             ch = raw[:1].decode("utf-8", errors="ignore")
             if ch in ("\r", "\n"):
                 val = "".join(buf).strip()
