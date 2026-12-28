@@ -1437,7 +1437,7 @@ _v_rt() {
       echo -e "  ${C_YELLOW}[ A ]${C_PINK} Anterior  [N] Sig.     ${C_CYAN}[ 99 ]${C_PINK} 🔍 Buscar   ${C_RED}[ 0 ]${C_PINK} Salir${C_RESET}"
     fi
     echo ""
-    main_opt=$(/usr/local/bin/vincel-live-prompt); _rc=$?; [ $_rc -eq 99 ] && exec /usr/local/bin/vincel; [ -z "$main_opt" ] && continue
+    main_opt=$(/usr/local/bin/vincel-live-prompt); _rc=$?;  [ -z "$main_opt" ] && continue
     [[ "${main_opt,,}" == "n" ]] && { MENU_PAGE=2; continue; }
     [[ "${main_opt,,}" == "a" ]] && { MENU_PAGE=1; continue; }
     [[ "${main_opt,,}" == "on" ]] && { bash /etc/thevincel/live_dashboard_v98.sh; [ -f /etc/thevincel/active_theme.sh ] && source /etc/thevincel/active_theme.sh; [ -f /etc/thevincel/active_theme.sh ] && source /etc/thevincel/active_theme.sh START_ALL; continue; }

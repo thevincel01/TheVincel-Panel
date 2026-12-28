@@ -52,7 +52,6 @@ fd = sys.stdin.fileno()
 old = termios.tcgetattr(fd)
 buf, ls, esc_skip = [], "", 0
 
-# Barra fija superior al prompt (se imprime una sola vez, no parpadea ni recarga)
 sys.stderr.write(f"  \033[1;36m🛡️ THE VINCEL v28.7 PRO │ Botones 1-{tot_b}\033[0m  \033[1;33m[N/S] Sig.\033[0m  \033[1;31m[00] Salir\033[0m\n")
 sys.stderr.flush()
 
@@ -78,6 +77,8 @@ try:
             ch = raw[:1].decode("utf-8", errors="ignore")
             if ch in ("\r", "\n"):
                 val = "".join(buf).strip()
+                if not val:
+                    continue
                 if val in ("00", "0"):
                     force_clean_exit(fd, old)
                 sys.stderr.write("\n"); sys.stderr.flush()
