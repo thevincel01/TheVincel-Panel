@@ -17,7 +17,7 @@ def save_cfg(cfg):
 def bar(pct, msg, logs):
     os.system("clear")
     f = int(34 * pct / 100)
-    print(f"{C}{B}╔══════════════════════════════════════════════════════════════╗\n║   🧠 CEREBRO REPARADOR INFALIBLE WA/TG (11 REGLAS MAESTRAS)   ║\n╚══════════════════════════════════════════════════════════════╝{RST}")
+    print(f"{C}{B}╔══════════════════════════════════════════════════════════════╗\n║   🧠 CEREBRO REPARADOR INFALIBLE WA/TG (12 REGLAS MAESTRAS)   ║\n╚══════════════════════════════════════════════════════════════╝{RST}")
     print(f"\n  Progreso: [{G}{'█'*f}{W}{'░'*(34-f)}{RST}] {G}{B}{pct:>3}%{RST}\n  Estado  : {C}{msg}{RST}\n{C}────────────────────────────────────────────────────────────────{RST}")
     for l in logs[-12:]: print(f"  {l}")
     time.sleep(0.22)
@@ -46,6 +46,8 @@ def run_audit():
             culpables.append((f"Sesión cerrada (401) en {label}", "Requiere regenerar QR en Opción [2]"))
         elif "440" in jl:
             culpables.append((f"Conflicto de sesión duplicada (440) en {label}", "Otra instancia abierta usando la misma sesión"))
+        if "_getVisCfg is not defined" in jl or "[WA REJ]" in jl:
+            culpables.append((f"Función _getVisCfg ausente en {label}", "Falta definición en cabecera index.js bloqueando envío a Telegram"))
 
     for idx_p, nombre in (("/etc/thevincel/whatsapp_bot/index.js", "Vincel 203"), ("/etc/thevincel/whatsapp_bot_clone_capizzz/index.js", "Capizzz")):
         if os.path.exists(idx_p):
@@ -99,7 +101,10 @@ def run_audit():
                 for _fn in ('sock.sendPresenceUpdate', 'sock.updateLastSeenPrivacy', 'sock.updateOnlinePrivacy'):
                     _st = _st.replace('await ' + _fn, _fn)
                 open(_ip, 'w', encoding='utf-8').write(_st)
-        rep_steps.append('Sintaxis async/await en index.js verificada y reparada')
+        for _ip in ('/etc/thevincel/whatsapp_bot/index.js', '/etc/thevincel/whatsapp_bot_clone_capizzz/index.js'):
+            if os.path.exists(_ip) and 'function _getVisCfg()' not in open(_ip, encoding='utf-8', errors='ignore').read():
+                open(_ip, 'w', encoding='utf-8').write("const _fsVis = require('fs');\nfunction _getVisCfg() { try { return JSON.parse(_fsVis.readFileSync('/etc/thevincel/wa_visibility_shield.json', 'utf8')); } catch (e) { return { hide_my_online: true, watch_others_online: true, extreme_ghost: false, one_tick_mode: false, hide_read_receipts: true }; } }\n" + open(_ip, encoding='utf-8', errors='ignore').read())
+        rep_steps.append('Sintaxis async/await y _getVisCfg en index.js verificados y reparados')
 
         # 2. Limpiar services.json
         subprocess.run("chattr -i /etc/thevincel/.vault_shield/services.json 2>/dev/null; python3 -c 'import json; p=\"/etc/thevincel/.vault_shield/services.json\"; s=[x for x in json.load(open(p)) if not any(k in x for k in (\"wabot\",\"wa_bot\",\"clone_1\",\"parental\",\"bot-store\",\"openvpn\"))]; open(p,\"w\").write(json.dumps(s,indent=2))'; chattr +i /etc/thevincel/.vault_shield/services.json 2>/dev/null", shell=True)
