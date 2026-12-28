@@ -1,11 +1,19 @@
 #!/usr/bin/env python3
-import os, sys, time, tty, termios, select, hashlib, subprocess
+import os, re, sys, time, tty, termios, select, hashlib, subprocess
 
 def sig():
     h = hashlib.sha256()
     for p in ("/usr/local/bin/vincel", "/etc/thevincel/live_dashboard_v98.sh"):
         if os.path.exists(p): h.update(open(p, "rb").read())
     return h.hexdigest()
+
+def count_btns():
+    try:
+        t = open("/usr/local/bin/vincel", encoding="utf-8", errors="ignore").read()
+        nums = [int(x) for x in re.findall(r'^\s*(\d+)\)', t, flags=re.M) if int(x) > 0]
+        return max(nums) if nums else 113
+    except Exception:
+        return 113
 
 def st():
     c = open("/proc/loadavg").read().split()[0]
@@ -16,19 +24,22 @@ def st():
     return f"CPU:{c} | RAM:{t-a}/{t}M | BOTS:{b}/4 | {time.strftime('%I:%M:%S %p')}"
 
 base_sig = sig()
+tot_b = count_btns()
 fd = sys.stdin.fileno()
 old = termios.tcgetattr(fd)
 buf, ls = [], ""
+sys.stderr.write(f"  \033[1;36m📦 MÓDULOS DISPONIBLES:\033[0m \033[1;32mBotones del 1 al {tot_b}\033[0m \033[1;33m({tot_b} Módulos Activos • Tiempo Real)\033[0m\n")
+sys.stderr.flush()
 try:
     tty.setcbreak(fd)
     while True:
         if sig() != base_sig:
-            sys.stderr.write("\r\033[K\033[1;32m⚡ Nuevo cambio detectado en otro dispositivo -> Actualizando menú...\033[0m\n")
+            sys.stderr.write("\r\033[K\033[1;32m⚡ Nuevo cambio detectado -> Actualizando menú y contador de botones...\033[0m\n")
             sys.stderr.flush(); sys.exit(99)
         ns = time.strftime("%S")
         if ns != ls:
             ls = ns
-            sys.stderr.write(f"\r\033[K\033[1;33m⚡[{st()}]\033[0m \033[1;36mOpción:\033[0m {''.join(buf)}")
+            sys.stderr.write(f"\r\033[K\033[1;33m⚡[{st()}]\033[0m \033[1;36mOpción (1-{tot_b}):\033[0m {''.join(buf)}")
             sys.stderr.flush()
         if select.select([sys.stdin], [], [], 0.25)[0]:
             ch = os.read(fd, 1).decode("utf-8", errors="ignore")
