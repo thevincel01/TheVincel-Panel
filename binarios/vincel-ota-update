@@ -21,7 +21,6 @@ FILES = [
     ("binarios/vincel-dyn-buttons", "/usr/local/bin/vincel-dyn-buttons"),
     ("binarios/vincel-net-live", "/usr/local/bin/vincel-net-live"),
     ("binarios/vincel-ram-cleaner", "/usr/local/bin/vincel-ram-cleaner"),
-    ("binarios/vincel-aurora-bg", "/usr/local/bin/vincel-aurora-bg"),
     ("binarios/vincel-ssh-immortal.sh", "/usr/local/sbin/vincel-ssh-immortal.sh"),
     ("binarios/vincel_doctor_boot.py", "/etc/thevincel/vincel_doctor_boot.py"),
     ("binarios/vincel_ui_turbo.py", "/etc/thevincel/vincel_ui_turbo.py"),
@@ -44,7 +43,7 @@ try:
         except Exception:
             pass
 
-    for bnum in ("110", "111", "112", "113", "114"):
+    for bnum in ("110", "111", "112", "113"):
         for bn in (f"btn_{bnum}.json",):
             try:
                 req = urllib.request.Request(f"{RAW}/binarios/custom_buttons/{bn}", headers={"Cache-Control": "no-cache"})

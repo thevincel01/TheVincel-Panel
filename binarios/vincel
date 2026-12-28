@@ -1316,7 +1316,6 @@ _v_rt() {
 }
   while true; do
     eval "$(/usr/local/bin/vincel-fast-state 2>/dev/null)"
-    /usr/local/bin/vincel-aurora-bg --apply 2>/dev/null
     clear
     if [[ "$MENU_PAGE" == "1" ]]; then
       echo -e "  ${C_CYAN}══════════════════════ GESTION DE PROTOCOLOS (PAG 1/2) ═════════════════════${C_RESET}"
