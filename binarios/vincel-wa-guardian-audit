@@ -33,6 +33,12 @@ BASE_RULES = [
     {"id": "R32", "code": "Truncado de portapapeles móvil (>2KB) en scripts", "desc": "Bloques largos cortados dejando sintaxis incompleta", "fix": "Valida ast.parse/bash -n antes de sellar Bóveda SHA-256"},
     {"id": "R33", "code": "Bloqueo 48%/98% en arranque SSH (.bashrc / chattr +i)", "desc": "Auditoría síncrona congelando inicio de sesión", "fix": "Mantiene Hyper-Kernel Auditor v3.0 (<80ms) y .bashrc limpio"},
     {"id": "R34", "code": "Motor Autodidacta v4.0 (Auto-catalogación de logs)", "desc": "Errores inéditos en Node/Python/Systemd", "fix": "Detecta, cataloga en wa_repair_brain_db.json y repara en vivo"},
+    {"id": "R35", "code": "Bucle EOF / exit 99 en vincel-live-prompt (100% CPU)", "desc": "Lectura stdin vacía provocando redibujo infinito", "fix": "Lee directo de /dev/tty, descarta EOF vacío y usa hilo asíncrono"},
+    {"id": "R36", "code": "Lentitud por 20 llamadas systemctl al dibujar menú", "desc": "Retraso de 1.5s al abrir o cambiar de página", "fix": "Caché RAM en /dev/shm (<5ms) y reloj cronométrico ZERO-LATENCY"},
+    {"id": "R37", "code": "Puntos ...... y encogimiento en tmux 3.0a multi-pantalla", "desc": "Opciones de tmux 3.2+ inválidas y relleno entre PC y móvil", "fix": "Aplica window-size largest, aggressive-resize on y status off"},
+    {"id": "R38", "code": "Desborde visual Uno x Uno en live_dashboard_v98.sh", "desc": "Etiqueta sobresaliendo a la izquierda en pantalla móvil", "fix": "Sustituye por Uno/Uno en dashboard, UI y menú principal"},
+    {"id": "R39", "code": "OTA HTTP 404 o versión v28.6 persistente en clientes", "desc": "Caché CDN o falta de sincronía en /usr/local/bin/menu", "fix": "Descarga directa de binarios/ en 2s + puente OTA y sello SHA-256"},
+    {"id": "R40", "code": "Latencia de red o caída de prioridad CPU/IO en puentes", "desc": "Tráfico sin TCP BBR o procesos secundarios compitiendo", "fix": "Aplica TCP BBR + FastOpen y renice -10 / ionice -c 1 a WA/TG"},
 ]
 
 HUD = {
