@@ -62,7 +62,7 @@ try:
         "setw -g aggressive-resize on\n"
         "set -g status off\n"
         "bind -n WheelUpPane if-shell -F -t = \"#{mouse_any_flag}\" \"send-keys -M\" \"if -Ft= '#{pane_in_mode}' 'send-keys -M' 'select-pane -t=; copy-mode -e; send-keys -M'\"\n"
-        "bind -n WheelDownPane select-pane -t= \\; send-keys -M\n"
+        "bind -n WheelDownPane select-pane -t= \\; send-keys -M\nbind -T copy-mode 0 send-keys -X cancel \\; send-keys "0"\nbind -T copy-mode 1 send-keys -X cancel \\; send-keys "1"\nbind -T copy-mode 2 send-keys -X cancel \\; send-keys "2"\nbind -T copy-mode 3 send-keys -X cancel \\; send-keys "3"\nbind -T copy-mode 4 send-keys -X cancel \\; send-keys "4"\nbind -T copy-mode 5 send-keys -X cancel \\; send-keys "5"\nbind -T copy-mode 6 send-keys -X cancel \\; send-keys "6"\nbind -T copy-mode 7 send-keys -X cancel \\; send-keys "7"\nbind -T copy-mode 8 send-keys -X cancel \\; send-keys "8"\nbind -T copy-mode 9 send-keys -X cancel \\; send-keys "9"\nbind -T copy-mode n send-keys -X cancel \\; send-keys "n"\nbind -T copy-mode N send-keys -X cancel \\; send-keys "N"\nbind -T copy-mode s send-keys -X cancel \\; send-keys "s"\nbind -T copy-mode S send-keys -X cancel \\; send-keys "S"\nbind -T copy-mode a send-keys -X cancel \\; send-keys "a"\nbind -T copy-mode A send-keys -X cancel \\; send-keys "A"\nbind -T copy-mode Enter send-keys -X cancel \\; send-keys Enter\n"
     )
     open("/root/.tmux.conf", "w").write(tmux_cfg)
     open("/etc/sudoers.d/vincel-mirror", "w").write("ubuntu ALL=(ALL) NOPASSWD: /usr/local/bin/vincel, /usr/local/bin/menu, /usr/bin/tmux\n")

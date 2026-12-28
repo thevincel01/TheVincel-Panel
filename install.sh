@@ -82,6 +82,23 @@ setw -g aggressive-resize on
 set -g status off
 bind -n WheelUpPane if-shell -F -t = "#{mouse_any_flag}" "send-keys -M" "if -Ft= '#{pane_in_mode}' 'send-keys -M' 'select-pane -t=; copy-mode -e; send-keys -M'"
 bind -n WheelDownPane select-pane -t= \; send-keys -M
+bind -T copy-mode 0 send-keys -X cancel \; send-keys "0"
+bind -T copy-mode 1 send-keys -X cancel \; send-keys "1"
+bind -T copy-mode 2 send-keys -X cancel \; send-keys "2"
+bind -T copy-mode 3 send-keys -X cancel \; send-keys "3"
+bind -T copy-mode 4 send-keys -X cancel \; send-keys "4"
+bind -T copy-mode 5 send-keys -X cancel \; send-keys "5"
+bind -T copy-mode 6 send-keys -X cancel \; send-keys "6"
+bind -T copy-mode 7 send-keys -X cancel \; send-keys "7"
+bind -T copy-mode 8 send-keys -X cancel \; send-keys "8"
+bind -T copy-mode 9 send-keys -X cancel \; send-keys "9"
+bind -T copy-mode n send-keys -X cancel \; send-keys "n"
+bind -T copy-mode N send-keys -X cancel \; send-keys "N"
+bind -T copy-mode s send-keys -X cancel \; send-keys "s"
+bind -T copy-mode S send-keys -X cancel \; send-keys "S"
+bind -T copy-mode a send-keys -X cancel \; send-keys "a"
+bind -T copy-mode A send-keys -X cancel \; send-keys "A"
+bind -T copy-mode Enter send-keys -X cancel \; send-keys Enter
 EOF_TMUX_INST
 echo "ubuntu ALL=(ALL) NOPASSWD: /usr/local/bin/vincel, /usr/local/bin/menu, /usr/bin/tmux" > /etc/sudoers.d/vincel-mirror && chmod 440 /etc/sudoers.d/vincel-mirror
 chmod +x /usr/local/bin/vincel* /usr/local/sbin/vincel* /etc/thevincel/*.sh 2>/dev/null || true
