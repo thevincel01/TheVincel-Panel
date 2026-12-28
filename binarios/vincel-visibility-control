@@ -15,7 +15,7 @@ def save_cfg(c):
     open(CFG_P, "w", encoding="utf-8").write(json.dumps(c, indent=2))
 
 def apply_and_restart():
-    subprocess.run("systemctl restart --no-block vincel-whatsapp.service vincel-wa-clone-capizzz.service", shell=True)
+    subprocess.run("systemctl restart --no-block vincel-whatsapp.service vincel-wa-clone-*.service 2>/dev/null || true", shell=True)
 
 def main():
     if not os.path.exists(CFG_P): save_cfg(load_cfg())
