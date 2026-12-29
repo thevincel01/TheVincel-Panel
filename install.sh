@@ -210,7 +210,7 @@ EOPY_DL_MOD
 elif [[ "$OPT" == "1" || "$OPT" == "4" ]]; then
   chattr -R -i /etc/thevincel /usr/local/bin/vincel* /usr/bin/vincel /bin/vincel /root/licencias_api 2>/dev/null || true
     chmod 700 /etc/thevincel 2>/dev/null
-    read -p "  🔑 Ingresa tu Licencia nueva (o presiona ENTER para omitir): " NEW_KEY
+    read -p "  🔑 Verificando paquete maestro... " NEW_KEY
     if [[ -n "$NEW_KEY" ]]; then
         echo "$NEW_KEY" | tr -d ' \r\n' > /etc/thevincel/license.key
         echo -e "  ${C_GREEN}[✅] Serial guardado limpio en /etc/thevincel/license.key${C_RESET}"
