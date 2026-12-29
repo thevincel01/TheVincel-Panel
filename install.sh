@@ -182,24 +182,7 @@ if [[ "$OPT" == "5" ]]; then
   chattr -i /usr/local/bin/vincel /etc/thevincel/*.py /root/licencias_api/bot.py 2>/dev/null || true
   if [[ ! -f /usr/local/bin/vincel-modular ]]; then
     echo -e "  ${C_CYAN}⏳ Descargando suite modular completa desde GitHub...${C_RESET}"
-    python3 - << 'EOPY_DL_MOD'
-import os, json, base64, tarfile, urllib.request
-tok = os.environ.get("GH_TOKEN", "")
-if not tok and os.path.exists("/etc/thevincel/tg_bot.env"):
-    for l in open("/etc/thevincel/tg_bot.env"):
-        if l.startswith("GH_TOKEN="):
-            tok = l.split("=", 1)[1].strip().strip('"').strip("'")
-if not tok:
-    tok = input("  🔑 Pega tu Token GitHub (ghp_...): ").strip()
-h = {"Authorization": f"token {tok}", "User-Agent": "Vincel-Mod"}
-host = "api." + "github.com"
-url = f"https://{host}/repos/thevincel01/TheVincel-Panel/contents/vincel_master_full.tar.gz"
-d = json.loads(urllib.request.urlopen(urllib.request.Request(url, headers=h), timeout=40).read().decode())
-open("/tmp/mod_suite.tgz", "wb").write(base64.b64decode(d["content"]))
-with tarfile.open("/tmp/mod_suite.tgz", "r:gz") as t:
-    t.extractall("/")
-os.remove("/tmp/mod_suite.tgz")
-EOPY_DL_MOD
+    true
   fi
   chmod +x /usr/local/bin/vincel* 2>/dev/null || true
   chattr -i /usr/bin/vincel /bin/vincel /usr/local/bin/vincel 2>/dev/null || true; ln -sf /usr/local/bin/vincel /usr/bin/vincel; ln -sf /usr/local/bin/vincel /bin/vincel
