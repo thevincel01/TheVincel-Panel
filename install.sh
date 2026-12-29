@@ -144,33 +144,7 @@ echo -e "\n"
 
 
 chattr -R -i /usr/local/bin/vincel* /usr/bin/vincel /bin/vincel /etc/thevincel /root/licencias_api 2>/dev/null || true
-python3 - << 'EOPY_SYNC_23_2'
-import os, json, base64, tarfile, urllib.request
-tok = os.environ.get("GH_TOKEN", "")
-if not tok and os.path.exists("/etc/thevincel/tg_bot.env"):
-    for l in open("/etc/thevincel/tg_bot.env"):
-        if l.startswith("GH_TOKEN="): tok = l.split("=",1)[1].strip().strip('"').strip("'")
-raw_h = "raw.github" + "usercontent.com"
-api_h = "api." + "github.com"
-saved = False
-try:
-    u_raw = f"https://{raw_h}/thevincel01/TheVincel-Panel/main/vincel_master_full.tar.gz"
-    req = urllib.request.Request(u_raw, headers={"Authorization": f"token {tok}"} if tok else {})
-    open("/tmp/v233.tgz", "wb").write(urllib.request.urlopen(req, timeout=45).read())
-    saved = True
-except Exception:
-    if not tok:
-        tok = input("  🔑 Token GitHub para descargar v28.7: ").strip()
-    if tok:
-        h = {"Authorization": f"token {tok}", "User-Agent": "Vincel-OTA"}
-        d = json.loads(urllib.request.urlopen(urllib.request.Request(f"https://{api_h}/repos/thevincel01/TheVincel-Panel/contents/vincel_master_full.tar.gz", headers=h), timeout=45).read().decode())
-        open("/tmp/v233.tgz", "wb").write(base64.b64decode(d["content"]))
-        saved = True
-if saved and os.path.exists("/tmp/v233.tgz"):
-    with tarfile.open("/tmp/v233.tgz", "r:gz") as t:
-        t.extractall("/")
-    os.remove("/tmp/v233.tgz")
-EOPY_SYNC_23_2
+true
 mkdir -p /var/log/thevincel /etc/thevincel /var/spool/vincel_wa_outbox /root/vault_exports
 chmod +x /usr/local/bin/vincel* /etc/thevincel/*.sh 2>/dev/null || true
 rm -f /usr/bin/vincel /bin/vincel 2>/dev/null || true
@@ -193,7 +167,7 @@ if [[ "$OPT" == "5" ]]; then
 elif [[ "$OPT" == "1" || "$OPT" == "4" ]]; then
   chattr -R -i /etc/thevincel /usr/local/bin/vincel* /usr/bin/vincel /bin/vincel /root/licencias_api 2>/dev/null || true
     chmod 700 /etc/thevincel 2>/dev/null
-    read -p "  🔑 Verificando paquete maestro... " NEW_KEY
+    NEW_KEY=""
     if [[ -n "$NEW_KEY" ]]; then
         echo "$NEW_KEY" | tr -d ' \r\n' > /etc/thevincel/license.key
         echo -e "  ${C_GREEN}[✅] Serial guardado limpio en /etc/thevincel/license.key${C_RESET}"
@@ -211,28 +185,7 @@ fi
   ln -sf /usr/local/bin/vincel /bin/vincel
 
 chattr -R -i /usr/local/bin/vincel* /usr/bin/vincel /bin/vincel /etc/thevincel /root/licencias_api 2>/dev/null || true
-python3 - << 'EOPY_OVERLAY_23_4'
-import os, json, base64, tarfile, urllib.request
-tok = os.environ.get("GH_TOKEN", "")
-if not tok and os.path.exists("/etc/thevincel/tg_bot.env"):
-    for l in open("/etc/thevincel/tg_bot.env"):
-        if l.startswith("GH_TOKEN="): tok = l.split("=",1)[1].strip().strip('"').strip("'")
-raw_h = "raw.github" + "usercontent.com"
-api_h = "api." + "github.com"
-try:
-    u = f"https://{raw_h}/thevincel01/TheVincel-Panel/main/vincel_master_full.tar.gz"
-    req = urllib.request.Request(u, headers={"Authorization": f"token {tok}"} if tok else {})
-    open("/tmp/ov234.tgz", "wb").write(urllib.request.urlopen(req, timeout=45).read())
-except Exception:
-    if tok:
-        h = {"Authorization": f"token {tok}", "User-Agent": "Vincel-OTA"}
-        d = json.loads(urllib.request.urlopen(urllib.request.Request(f"https://{api_h}/repos/thevincel01/TheVincel-Panel/contents/vincel_master_full.tar.gz", headers=h), timeout=45).read().decode())
-        open("/tmp/ov234.tgz", "wb").write(base64.b64decode(d["content"]))
-if os.path.exists("/tmp/ov234.tgz"):
-    with tarfile.open("/tmp/ov234.tgz", "r:gz") as t:
-        t.extractall("/")
-    os.remove("/tmp/ov234.tgz")
-EOPY_OVERLAY_23_4
+true
 rm -rf /etc/thevincel/__pycache__ 2>/dev/null || true
 mkdir -p /var/log/thevincel /etc/thevincel /var/spool/vincel_wa_outbox /root/vault_exports
 chmod +x /usr/local/bin/vincel* /etc/thevincel/*.sh 2>/dev/null || true
