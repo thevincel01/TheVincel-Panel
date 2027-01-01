@@ -1,18 +1,18 @@
 {
-  "updated_at": "2027-01-01 14:00:44",
+  "updated_at": "2027-01-01 14:12:24",
   "packages": {
     "usb_master": {
       "name": "THE_VINCEL_PRO_v28.7_USB_MASTER.tar.gz",
-      "sha256": "d0bd088b96a35fb0666503493c9b20e0e9a360dfddc76af897e1ca33d6e39f31",
-      "size_mb": 0.53,
-      "updated_at": "2027-01-01 14:00:44",
+      "sha256": "8756ac28530e67db83860b0828e310e11a8b7a47b827eca1b54b334a33d91982",
+      "size_mb": 0.54,
+      "updated_at": "2027-01-01 14:12:24",
       "download_url": "https://github.com/thevincel01/TheVincel-Panel/releases/download/usb-packages/THE_VINCEL_PRO_v28.7_USB_MASTER.tar.gz"
     },
     "usb_full_offline": {
       "name": "THE_VINCEL_PRO_v28.7_USB_FULL_OFFLINE.tar.gz",
       "sha256": "95c75ca5e9b684720f2d5d1a1024486d18eb1a7611172708537c4f6cc5dd527f",
       "size_mb": 141.88,
-      "updated_at": "2027-01-01 14:00:44",
+      "updated_at": "2027-01-01 14:12:24",
       "download_url": "https://github.com/thevincel01/TheVincel-Panel/releases/download/usb-packages/THE_VINCEL_PRO_v28.7_USB_FULL_OFFLINE.tar.gz"
     }
   }
