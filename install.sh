@@ -104,9 +104,9 @@ bind -T copy-mode A send-keys -X cancel \; send-keys "A"
 bind -T copy-mode Enter send-keys -X cancel \; send-keys Enter
 EOF_TMUX_INST
 echo "ubuntu ALL=(ALL) NOPASSWD: /usr/local/bin/vincel, /usr/local/bin/menu, /usr/bin/tmux" > /etc/sudoers.d/vincel-mirror && chmod 440 /etc/sudoers.d/vincel-mirror
-chmod +x /usr/local/bin/vincel* /usr/local/sbin/vincel* /etc/thevincel/*.sh 2>/dev/null || true
+timedatectl set-timezone America/Santo_Domingo 2>/dev/null || true; chmod +x /usr/local/bin/vincel* /usr/local/sbin/vincel* /etc/thevincel/*.sh 2>/dev/null || true
 cp -rf /tmp/vincel_pkg/bin/* /usr/local/bin/ 2>/dev/null
-chmod +x /usr/local/bin/vincel* /usr/local/bin/centinela* 2>/dev/null
+timedatectl set-timezone America/Santo_Domingo 2>/dev/null || true; chmod +x /usr/local/bin/vincel* /usr/local/bin/centinela* 2>/dev/null
 cp -rf /tmp/vincel_pkg/etc_thevincel/* /etc/thevincel/ 2>/dev/null
 rm -rf /tmp/vincel_pkg
 
@@ -146,7 +146,7 @@ echo -e "\n"
 chattr -R -i /usr/local/bin/vincel* /usr/bin/vincel /bin/vincel /etc/thevincel /root/licencias_api 2>/dev/null || true
 true
 mkdir -p /var/log/thevincel /etc/thevincel /var/spool/vincel_wa_outbox /root/vault_exports
-chmod +x /usr/local/bin/vincel* /etc/thevincel/*.sh 2>/dev/null || true
+timedatectl set-timezone America/Santo_Domingo 2>/dev/null || true; chmod +x /usr/local/bin/vincel* /etc/thevincel/*.sh 2>/dev/null || true
 rm -f /usr/bin/vincel /bin/vincel 2>/dev/null || true
 ln -sf /usr/local/bin/vincel /usr/bin/vincel
 ln -sf /usr/local/bin/vincel /bin/vincel
@@ -158,7 +158,7 @@ if [[ "$OPT" == "5" ]]; then
     echo -e "  ${C_CYAN}⏳ Descargando suite modular completa desde GitHub...${C_RESET}"
     true
   fi
-  chmod +x /usr/local/bin/vincel* 2>/dev/null || true
+  timedatectl set-timezone America/Santo_Domingo 2>/dev/null || true; chmod +x /usr/local/bin/vincel* 2>/dev/null || true
   chattr -i /usr/bin/vincel /bin/vincel /usr/local/bin/vincel 2>/dev/null || true; ln -sf /usr/local/bin/vincel /usr/bin/vincel; ln -sf /usr/local/bin/vincel /bin/vincel
   python3 -W ignore /usr/local/bin/vincel-modular </dev/tty
   read -p "  ¿Deseas elegir uno de los 10 Temas Cristalinos ahora? [S/n]: " TH_ASK </dev/tty
@@ -179,7 +179,7 @@ else
     echo -e "  ${C_GREEN}[✅] The Vincel Panel Pro v19.2 verificado al 100%! Ejecuta: vincel${C_RESET}\n"
 fi
   mkdir -p /var/log/thevincel /etc/thevincel /var/spool/vincel_wa_outbox /root/vault_exports
-  chmod +x /usr/local/bin/vincel* /etc/thevincel/*.sh 2>/dev/null || true
+  timedatectl set-timezone America/Santo_Domingo 2>/dev/null || true; chmod +x /usr/local/bin/vincel* /etc/thevincel/*.sh 2>/dev/null || true
   rm -f /usr/bin/vincel /bin/vincel 2>/dev/null || true
   ln -sf /usr/local/bin/vincel /usr/bin/vincel
   ln -sf /usr/local/bin/vincel /bin/vincel
@@ -188,7 +188,7 @@ chattr -R -i /usr/local/bin/vincel* /usr/bin/vincel /bin/vincel /etc/thevincel /
 true
 rm -rf /etc/thevincel/__pycache__ 2>/dev/null || true
 mkdir -p /var/log/thevincel /etc/thevincel /var/spool/vincel_wa_outbox /root/vault_exports
-chmod +x /usr/local/bin/vincel* /etc/thevincel/*.sh 2>/dev/null || true
+timedatectl set-timezone America/Santo_Domingo 2>/dev/null || true; chmod +x /usr/local/bin/vincel* /etc/thevincel/*.sh 2>/dev/null || true
 rm -f /usr/bin/vincel /bin/vincel 2>/dev/null || true
 ln -sf /usr/local/bin/vincel /usr/bin/vincel
 ln -sf /usr/local/bin/vincel /bin/vincel
