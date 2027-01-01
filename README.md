@@ -882,3 +882,19 @@ Inspección en tiempo real de sockets activos, túneles, latencia hacia **Telegr
 #### 6. 🧹 `Botón 113` — Limpiador Turbo de RAM, Caché & Logs (`1-Click`)
 Liberación instantánea de memoria caché del kernel (`drop_caches`), limpieza de logs antiguos y optimización de RAM para mantener el servidor fluido las 24 horas.
 ![Limpiador RAM Botón 113](assets/captures/limpiador_ram_113.png)
+
+
+---
+
+## 🚀 Novedades v28.7 · Modo 3D Crystal, Recovery OS v2.0 PRO & Guardián Autónomo v6.0
+
+* **Menú Principal Completo en Modo 3D Crystal (130 Módulos):** Arranque instantáneo (`0.1s`), transición cristalina sin pantalla negra, modo sin recarga completa y barra inteligente de solicitudes en vivo.
+* **VINCEL RECOVERY OS v2.0 PRO (`vincel-recovery`):** Consola independiente de diagnóstico militar módulo por módulo (`1–130`), comandos exactos listos para copiar/pegar, cerebro auto-didacta 24/7, resurrección de servicios, radar de red, purgador RAM, snapshots con progreso real y enlace directo con `vincel-rescue`.
+* **Guardián Autónomo v6.0 (`Botón 130`):** Enciclopedia forense con 27 soluciones activas, auto-reparación en tiempo real y Bóveda SHA-256 inmutable (`chattr +i`).
+* **Gestor DNS Maestro (`Botón 19`) y Lista de Proxies/Payloads (`Botón 10`):** Vista en vivo del DNS activo, DNS personalizados, estado de puertos proxy y payloads listos.
+
+![Menú Principal Completo Modo 3D](screenshots/menu_principal_3d_completo.png)
+![Vincel Recovery OS v2.0 PRO](screenshots/vincel_recovery_os_v2.png)
+![Guardián Autónomo v6.0](screenshots/guardian_autonomo_v6.png)
+![Gestor y Selector de DNS Maestro](screenshots/gestor_dns_maestro.png)
+![Lista de Proxies y Payloads](screenshots/lista_proxies_payloads.png)
