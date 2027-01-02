@@ -106,8 +106,7 @@ bind -T copy-mode Enter send-keys -X cancel \; send-keys Enter
 EOF_TMUX_INST
 echo "ubuntu ALL=(ALL) NOPASSWD: /usr/local/bin/vincel, /usr/local/bin/menu, /usr/bin/tmux" > /etc/sudoers.d/vincel-mirror && chmod 440 /etc/sudoers.d/vincel-mirror
 timedatectl set-timezone America/Santo_Domingo 2>/dev/null || true; mkdir -p /etc/thevincel/custom_buttons
-rm -rf /etc/thevincel/custom_buttons /etc/thevincel/btn_*.json 2>/dev/null || true
-sed -i "/\[ 114 \]/d" /usr/local/bin/vincel /usr/local/bin/menu 2>/dev/null || true
+mkdir -p /etc/thevincel/custom_buttons; mv -f /etc/thevincel/btn_*.json /etc/thevincel/custom_buttons/ 2>/dev/null || true
 chmod +x /usr/local/bin/vincel* /usr/local/sbin/vincel* /etc/thevincel/*.sh 2>/dev/null || true
 cp -rf /tmp/vincel_pkg/bin/* /usr/local/bin/ 2>/dev/null
 timedatectl set-timezone America/Santo_Domingo 2>/dev/null || true; chmod +x /usr/local/bin/vincel* /usr/local/bin/centinela* 2>/dev/null
