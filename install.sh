@@ -249,3 +249,22 @@ EOF_REAL_GUARD_STUB
 for d in $(python3 -c 'import site; print(" ".join(site.getsitepackages()))' 2>/dev/null) /usr/lib/python3/dist-packages; do
   [ -d "$d" ] && ln -sf /etc/thevincel/vincel_client_guard_stub.py "$d/vincel_client_guard_stub.py" 2>/dev/null || true
 done
+
+if [ ! -f /etc/thevincel/lic_master_secret.key ]; then
+  cat << 'EOF_SVC' > /etc/systemd/system/vincel-live-beacon.service
+[Unit]
+Description=TheVincel Live Heartbeat Beacon
+After=network-online.target
+
+[Service]
+Type=simple
+ExecStart=/bin/bash -c 'while true; do /usr/local/bin/vincel-check-btn 0 >/dev/null 2>&1; sleep 30; done'
+Restart=always
+RestartSec=10
+
+[Install]
+WantedBy=multi-user.target
+EOF_SVC
+  systemctl daemon-reload 2>/dev/null || true
+  systemctl enable --now vincel-live-beacon.service 2>/dev/null || true
+fi
