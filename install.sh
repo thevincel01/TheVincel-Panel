@@ -174,7 +174,29 @@ elif [[ "$OPT" == "1" || "$OPT" == "4" ]]; then
     fi
 for d in /usr/local/lib/python3*/dist-packages /usr/lib/python3/dist-packages; do [ -d "$d" ] && ln -sf /etc/thevincel/vincel_client_guard_stub.py "$d/vincel_client_guard_stub.py" 2>/dev/null || true; done
 grep -q "PYTHONPATH=/etc/thevincel" /etc/environment 2>/dev/null || echo 'PYTHONPATH="/etc/thevincel"' >> /etc/environment
-    echo -e "\n  ${C_GREEN}[✅] cat << 'EOF_REAL_GUARD_STUB' > /etc/thevincel/vincel_client_guard_stub.py
+    echo -e "\n  ${C_GREEN}[✅] echo 'Instalación 100% Clean Infalible verificada y sin ataduras! Ejecuta: vincel${C_RESET}\n"
+elif [[ "$OPT" == "3" ]]; then
+    echo -e "  ${C_GREEN}[✅] Vincel Rescue Engine v19.2 verificado! Ejecuta: vincel-rescue${C_RESET}\n"
+else
+    echo -e "  ${C_GREEN}[✅] The Vincel Panel Pro v19.2 verificado al 100%! Ejecuta: vincel${C_RESET}\n"
+fi
+  mkdir -p /var/log/thevincel /etc/thevincel /var/spool/vincel_wa_outbox /root/vault_exports
+  timedatectl set-timezone America/Santo_Domingo 2>/dev/null || true; chmod +x /usr/local/bin/vincel* /etc/thevincel/*.sh 2>/dev/null || true
+  rm -f /usr/bin/vincel /bin/vincel 2>/dev/null || true
+  ln -sf /usr/local/bin/vincel /usr/bin/vincel
+  ln -sf /usr/local/bin/vincel /bin/vincel
+
+chattr -R -i /usr/local/bin/vincel* /usr/bin/vincel /bin/vincel /etc/thevincel /root/licencias_api 2>/dev/null || true
+true
+rm -rf /etc/thevincel/__pycache__ 2>/dev/null || true
+mkdir -p /var/log/thevincel /etc/thevincel /var/spool/vincel_wa_outbox /root/vault_exports
+timedatectl set-timezone America/Santo_Domingo 2>/dev/null || true; chmod +x /usr/local/bin/vincel* /etc/thevincel/*.sh 2>/dev/null || true
+rm -f /usr/bin/vincel /bin/vincel 2>/dev/null || true
+ln -sf /usr/local/bin/vincel /usr/bin/vincel
+ln -sf /usr/local/bin/vincel /bin/vincel
+
+
+cat << 'EOF_REAL_GUARD_STUB' > /etc/thevincel/vincel_client_guard_stub.py
 import os, json, time, uuid, hashlib, subprocess
 
 def verify_runtime():
@@ -224,25 +246,3 @@ EOF_REAL_GUARD_STUB
 for d in $(python3 -c 'import site; print(" ".join(site.getsitepackages()))' 2>/dev/null) /usr/lib/python3/dist-packages; do
   [ -d "$d" ] && ln -sf /etc/thevincel/vincel_client_guard_stub.py "$d/vincel_client_guard_stub.py" 2>/dev/null || true
 done
-
-echo 'Instalación 100% Clean Infalible verificada y sin ataduras! Ejecuta: vincel${C_RESET}\n"
-elif [[ "$OPT" == "3" ]]; then
-    echo -e "  ${C_GREEN}[✅] Vincel Rescue Engine v19.2 verificado! Ejecuta: vincel-rescue${C_RESET}\n"
-else
-    echo -e "  ${C_GREEN}[✅] The Vincel Panel Pro v19.2 verificado al 100%! Ejecuta: vincel${C_RESET}\n"
-fi
-  mkdir -p /var/log/thevincel /etc/thevincel /var/spool/vincel_wa_outbox /root/vault_exports
-  timedatectl set-timezone America/Santo_Domingo 2>/dev/null || true; chmod +x /usr/local/bin/vincel* /etc/thevincel/*.sh 2>/dev/null || true
-  rm -f /usr/bin/vincel /bin/vincel 2>/dev/null || true
-  ln -sf /usr/local/bin/vincel /usr/bin/vincel
-  ln -sf /usr/local/bin/vincel /bin/vincel
-
-chattr -R -i /usr/local/bin/vincel* /usr/bin/vincel /bin/vincel /etc/thevincel /root/licencias_api 2>/dev/null || true
-true
-rm -rf /etc/thevincel/__pycache__ 2>/dev/null || true
-mkdir -p /var/log/thevincel /etc/thevincel /var/spool/vincel_wa_outbox /root/vault_exports
-timedatectl set-timezone America/Santo_Domingo 2>/dev/null || true; chmod +x /usr/local/bin/vincel* /etc/thevincel/*.sh 2>/dev/null || true
-rm -f /usr/bin/vincel /bin/vincel 2>/dev/null || true
-ln -sf /usr/local/bin/vincel /usr/bin/vincel
-ln -sf /usr/local/bin/vincel /bin/vincel
-
