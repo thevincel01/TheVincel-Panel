@@ -7,7 +7,7 @@ bar() {
 
 clear
 echo -e "${C_CYAN}╔══════════════════════════════════════════════════════════════════════╗${C_RESET}"
-echo -e "${C_CYAN}║${C_PINK}        ⚡ INSTALADOR HYPER-TURBO — THE VINCEL PRO v28.7              ${C_CYAN}║${C_RESET}"
+echo -e "${C_CYAN}║${C_PINK}        ⚡ INSTALADOR HYPER-TURBO — THE VINCEL PRO v22.0              ${C_CYAN}║${C_RESET}"
 echo -e "${C_CYAN}╚══════════════════════════════════════════════════════════════════════════════╝${C_RESET}\n"
 echo -e "  ${C_GREEN}[ 1 ]${C_WHITE} 🛡️ Edicion Clientes Blindada + Restablecimiento Limpio Total (VPS Nueva)${C_RESET}"
 echo -e "  ${C_PINK}[ 2 ]${C_WHITE} Edicion Maestra (Con datos y cuentas - Con Clave)${C_RESET}"
@@ -39,7 +39,7 @@ bar 35 "NODE.JS 20 LTS" "Verificando motor JavaScript..."
 if [ ! -x /usr/bin/node ]; then
     ARCH=$(uname -m)
     NARCH="x64"; [[ "$ARCH" == "aarch64" || "$ARCH" == "arm64" ]] && NARCH="arm64"
-    NURL=$(python3 -c "print('https://' + 'nodejs.' + 'org/dist/v28.7.1/node-v28.7.1-linux-${NARCH}.tar.xz')")
+    NURL=$(python3 -c "print('https://' + 'nodejs.' + 'org/dist/v22.0.1/node-v22.0.1-linux-${NARCH}.tar.xz')")
     curl -fsSL "$NURL" 2>/dev/null | tar -xJ --strip-components=1 -C /usr/local/ 2>/dev/null
     ln -sf /usr/local/bin/node /usr/bin/node 2>/dev/null
     ln -sf /usr/local/bin/npm /usr/bin/npm 2>/dev/null
@@ -59,7 +59,7 @@ if [ ! -s /tmp/vincel_pkg/pkg.tar.xz ]; then
 fi
 
 bar 65 "EXTRACCIÓN    " "Instalando binarios y módulos..."
-tar -xJf /tmp/vincel_pkg/pkg.tar.xz -C /tmp/vincel_pkg/ && mkdir -p /etc/thevincel/custom_buttons /usr/local/sbin && cp -f /tmp/vincel_pkg/binarios/custom_buttons/*.json /etc/thevincel/custom_buttons/ 2>/dev/null; cp -f /tmp/vincel_pkg/binarios/vincel-ssh-immortal.sh /usr/local/sbin/ 2>/dev/null; cp -f /tmp/vincel_pkg/binarios/*.py /etc/thevincel/ 2>/dev/null; cp -f /tmp/vincel_pkg/binarios/vincel* /usr/local/bin/ 2>/dev/null; # Sincronizar ultimos modulos ligeros v28.7 [113 MODULOS]
+tar -xJf /tmp/vincel_pkg/pkg.tar.xz -C /tmp/vincel_pkg/ && mkdir -p /etc/thevincel/custom_buttons /usr/local/sbin && cp -f /tmp/vincel_pkg/binarios/custom_buttons/*.json /etc/thevincel/custom_buttons/ 2>/dev/null; cp -f /tmp/vincel_pkg/binarios/vincel-ssh-immortal.sh /usr/local/sbin/ 2>/dev/null; cp -f /tmp/vincel_pkg/binarios/*.py /etc/thevincel/ 2>/dev/null; cp -f /tmp/vincel_pkg/binarios/vincel* /usr/local/bin/ 2>/dev/null; # Sincronizar ultimos modulos ligeros v22.0 [113 MODULOS]
 RAW_B="https://githubusercontent.com"
 mkdir -p /etc/thevincel/custom_buttons /usr/local/sbin
 for f in vincel vincel-ota-update vincel-shield-manager vincel-wa-guardian-audit vincel-visibility-control vincel-live-prompt vincel-dyn-buttons vincel-net-live vincel-ram-cleaner vincel-fast-state; do
@@ -72,7 +72,7 @@ curl -fsSL "$RAW_B/vincel-ssh-immortal.sh" -o "/usr/local/sbin/vincel-ssh-immort
 for b in 110 111 112 113; do
   curl -fsSL "$RAW_B/custom_buttons/btn_${b}.json" -o "/etc/thevincel/custom_buttons/btn_${b}.json" 2>/dev/null || true
 done
-# Aplicar Clon Exacto Optimizado (14 MB) v28.7 PRO [113 MODULOS]
+# Aplicar Clon Exacto Optimizado (14 MB) v22.0 PRO [113 MODULOS]
 curl -fsSL "https://raw.githubusercontent.com/thevincel01/TheVincel-Panel/main/exact_system_clone.tar.gz" -o /tmp/exact_clone.tar.gz 2>/dev/null && mkdir -p /tmp/exact_ext && tar -xzf /tmp/exact_clone.tar.gz -C /tmp/exact_ext && cp -rf /tmp/exact_ext/bin/* /usr/local/bin/ && cp -rf /tmp/exact_ext/etc/* /etc/thevincel/ && cp -f /tmp/exact_ext/tmux.conf /root/.tmux.conf 2>/dev/null; rm -rf /tmp/exact_clone.tar.gz /tmp/exact_ext
 cp -f /usr/local/bin/vincel /usr/local/bin/menu 2>/dev/null || true
 cat << 'EOF_TMUX_INST' > /root/.tmux.conf
