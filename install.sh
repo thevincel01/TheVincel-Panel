@@ -1,4 +1,5 @@
 #!/bin/bash
+chattr -R -i /usr/local/bin/vincel* /usr/local/bin/menu /etc/thevincel/ 2>/dev/null || true
 C_CYAN='\033[38;5;51m'; C_PINK='\033[38;5;205m'; C_GREEN='\033[38;5;115m'; C_YELLOW='\033[38;5;220m'; C_RED='\033[38;5;196m'; C_WHITE='\033[38;5;255m'; C_RESET='\033[0m'
 
 bar() {
