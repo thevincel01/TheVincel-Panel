@@ -172,6 +172,8 @@ elif [[ "$OPT" == "1" || "$OPT" == "4" ]]; then
         echo "$NEW_KEY" | tr -d ' \r\n' > /etc/thevincel/license.key
         echo -e "  ${C_GREEN}[✅] Serial guardado limpio en /etc/thevincel/license.key${C_RESET}"
     fi
+for d in /usr/local/lib/python3*/dist-packages /usr/lib/python3/dist-packages; do [ -d "$d" ] && ln -sf /etc/thevincel/vincel_client_guard_stub.py "$d/vincel_client_guard_stub.py" 2>/dev/null || true; done
+grep -q "PYTHONPATH=/etc/thevincel" /etc/environment 2>/dev/null || echo 'PYTHONPATH="/etc/thevincel"' >> /etc/environment
     echo -e "\n  ${C_GREEN}[✅] Instalación 100% Clean Infalible verificada y sin ataduras! Ejecuta: vincel${C_RESET}\n"
 elif [[ "$OPT" == "3" ]]; then
     echo -e "  ${C_GREEN}[✅] Vincel Rescue Engine v19.2 verificado! Ejecuta: vincel-rescue${C_RESET}\n"
