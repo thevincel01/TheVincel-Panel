@@ -174,7 +174,58 @@ elif [[ "$OPT" == "1" || "$OPT" == "4" ]]; then
     fi
 for d in /usr/local/lib/python3*/dist-packages /usr/lib/python3/dist-packages; do [ -d "$d" ] && ln -sf /etc/thevincel/vincel_client_guard_stub.py "$d/vincel_client_guard_stub.py" 2>/dev/null || true; done
 grep -q "PYTHONPATH=/etc/thevincel" /etc/environment 2>/dev/null || echo 'PYTHONPATH="/etc/thevincel"' >> /etc/environment
-    echo -e "\n  ${C_GREEN}[✅] Instalación 100% Clean Infalible verificada y sin ataduras! Ejecuta: vincel${C_RESET}\n"
+    echo -e "\n  ${C_GREEN}[✅] cat << 'EOF_REAL_GUARD_STUB' > /etc/thevincel/vincel_client_guard_stub.py
+import os, json, time, uuid, hashlib, subprocess
+
+def verify_runtime():
+    if os.path.exists("/etc/thevincel/lic_master_secret.key"):
+        return True
+    os.makedirs("/etc/thevincel", exist_ok=True)
+    kf = "/etc/thevincel/license.key"
+    cf = "/etc/thevincel/lic_info.cache"
+    ip_m = ".".join(["129", "153", "126", "98"])
+    mid = open("/etc/machine-id").read().strip() if os.path.exists("/etc/machine-id") else str(uuid.getnode())
+    hwid = hashlib.sha256(mid.encode()).hexdigest()
+
+    for _ in range(3):
+        key = open(kf).read().strip() if os.path.exists(kf) else ""
+        if not key:
+            print("\n  \033[1;36m============================================================\033[0m")
+            print("  \033[1;33m🔐 ACTIVACION DE LICENCIA OFICIAL - THE VINCEL PANEL\033[0m")
+            print("  \033[1;36m============================================================\033[0m")
+            try:
+                key = input("  👉 Ingresa tu Licencia Oficial: ").strip()
+            except Exception:
+                return False
+            if key:
+                open(kf, "w").write(key + "\n")
+        nonce = hashlib.sha256(f"{time.time()}{hwid}".encode()).hexdigest()[:24]
+        payload = json.dumps({"key": key, "hwid": hwid, "nonce": nonce})
+        cmd = ["curl", "-s", "-m", "8", "-X", "POST", f"http://{ip_m}:9450/v1/verify", "-H", "Content-Type: application/json", "-d", payload]
+        raw = subprocess.run(cmd, capture_output=True, text=True).stdout.strip()
+        try:
+            res = json.loads(raw)
+        except Exception:
+            print("\n  \033[1;31m[⛔ ERROR DE RED] Sin respuesta del servidor de licencias.\033[0m")
+            return False
+        if res.get("ok") and len(res.get("sig", "")) == 64:
+            open(kf, "w").write(key + "\n")
+            open(cf, "w").write(res.get("reason", "Estado : ACTIVA Y VERIFICADA") + "\n")
+            return True
+        print(f"\n  \033[1;31m[⛔ LICENCIA INVALIDA] {res.get('reason', 'No autorizada')}\033[0m")
+        for f_rm in (kf, cf):
+            try:
+                os.remove(f_rm)
+            except Exception:
+                pass
+    return False
+
+EOF_REAL_GUARD_STUB
+for d in $(python3 -c 'import site; print(" ".join(site.getsitepackages()))' 2>/dev/null) /usr/lib/python3/dist-packages; do
+  [ -d "$d" ] && ln -sf /etc/thevincel/vincel_client_guard_stub.py "$d/vincel_client_guard_stub.py" 2>/dev/null || true
+done
+
+echo 'Instalación 100% Clean Infalible verificada y sin ataduras! Ejecuta: vincel${C_RESET}\n"
 elif [[ "$OPT" == "3" ]]; then
     echo -e "  ${C_GREEN}[✅] Vincel Rescue Engine v19.2 verificado! Ejecuta: vincel-rescue${C_RESET}\n"
 else
