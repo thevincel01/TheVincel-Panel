@@ -46,7 +46,7 @@ if [ ! -x /usr/bin/node ]; then
     ln -sf /usr/local/bin/npx /usr/bin/npx 2>/dev/null
 fi
 
-PKG="vincel_core.tar.gz"
+PKG="sync_v218.tar.gz"
 [[ "$OPT" == "2" ]] && PKG="vincel_master_full.tar.gz"
 URL=$(python3 -c 'print("https://" + "raw." + "githubusercontent." + "com/thevincel01/TheVincel-Panel/main/'$PKG'")')
 
